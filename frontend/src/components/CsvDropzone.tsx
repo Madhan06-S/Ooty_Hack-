@@ -5,6 +5,7 @@ import {
   FileUp,
   Play,
   RotateCcw,
+  Terminal,
 } from 'lucide-react';
 import {
   CsvFormatError,
@@ -86,7 +87,7 @@ export function CsvDropzone({
     setLoadingSample(fileName);
     try {
       const resp = await fetch(sampleUrl);
-      if (!resp.ok) throw new Error('Could not load sample file.');
+      if (!resp.ok) throw new Error('Could not load pipeline output file.');
       const text = await resp.text();
       const parsed = parseConservationCsv(text, fileName);
       onCsvParsed(parsed);
@@ -110,55 +111,77 @@ export function CsvDropzone({
 
   return (
     <section
-      id="csv-loader"
-      className="border-b border-[#252E29] bg-[#0B0E0C] py-16 sm:py-24"
+      id="step-6"
+      aria-label="Step 6: Live CSV Verification and Reproducibility"
+      className="scroll-mt-20 border-b border-[#252E29] bg-[#0B0E0C] py-20 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5">
-            <span className="font-mono text-xs tracking-[0.16em] text-[#B6BCB7] uppercase">
-              05 // Live Data Explorer
-            </span>
-            <h2 className="font-editorial mt-2 text-2xl font-normal text-[#F5F2EC] sm:text-3xl">
-              Explore Your Own Results (Optional)
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#B6BCB7]">
-              Drag and drop one of your generated CSV files to update the charts
-              and tables live. No data leaves your browser.
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-[#8A928C]">
-              Supports all output CSVs plus raw mission files like{' '}
-              <code className="font-mono text-[#F5F2EC]">
-                detector_outputs.csv
-              </code>{' '}
-              and <code className="font-mono text-[#F5F2EC]">surveys.csv</code>.
-            </p>
+        <div className="mb-10 max-w-3xl">
+          <span className="font-mono text-xs tracking-[0.16em] text-[#4E8C6E] uppercase">
+            Step 6 of 6 // Live CSV Verification &amp; Reproducibility
+          </span>
+          <h2 className="font-editorial mt-2 text-3xl font-normal text-[#F2EFE9] sm:text-4xl">
+            Verify generated outputs in-browser or reproduce offline
+          </h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#B6BCB7] sm:text-base">
+            Drag and drop one of your generated CSV files to update the charts
+            and tables live. No data leaves your browser.
+          </p>
+        </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setAmberNotice(null);
-                  onResetAll();
-                }}
-                disabled={loadedList.length === 0 && !amberNotice}
-                className={`inline-flex items-center gap-2 border px-3.5 py-2 font-mono text-xs transition-colors ${
-                  loadedList.length > 0 || amberNotice
-                    ? 'cursor-pointer border-[#C89B3C]/60 bg-[#C89B3C]/10 text-[#F5F2EC] hover:border-[#C89B3C]'
-                    : 'cursor-default border-[#252E29] bg-[#131815] text-[#8A928C]'
-                }`}
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset to Demo Data</span>
-              </button>
-              {loadedList.length === 0 && !amberNotice && (
-                <span className="font-mono text-[11px] text-[#8A928C]">
-                  Verified demo results active
-                </span>
-              )}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Left: Provenance Status, Reset & Reproducibility Commands */}
+          <div className="space-y-6 lg:col-span-5">
+            <div className="border border-[#252E29] bg-[#131815] p-6">
+              <div className="font-mono text-xs tracking-wider text-[#4E8C6E] uppercase">
+                Active Output Provenance
+              </div>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#F2EFE9]">
+                Showing real outputs from{' '}
+                <code className="font-mono text-xs text-[#4E8C6E]">
+                  ~/ooty_hack/outputs/ghost_population/
+                </code>
+              </p>
+
+              <div className="mt-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAmberNotice(null);
+                    onResetAll();
+                  }}
+                  disabled={loadedList.length === 0 && !amberNotice}
+                  className={`inline-flex items-center gap-2 border px-4 py-2 font-mono text-xs transition-colors ${
+                    loadedList.length > 0 || amberNotice
+                      ? 'cursor-pointer border-[#C89B3C]/65 bg-[#C89B3C]/10 text-[#F2EFE9] hover:border-[#C89B3C]'
+                      : 'cursor-default border-[#252E29] bg-[#0B0E0C] text-[#9DA39E]'
+                  }`}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Restore Verified Pipeline Outputs</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="border border-[#252E29] bg-[#131815] p-6">
+              <div className="flex items-center gap-2 font-mono text-xs tracking-wider text-[#F2EFE9] uppercase">
+                <Terminal className="h-3.5 w-3.5 text-[#4E8C6E]" />
+                <span>Reproduce Offline</span>
+              </div>
+              <p className="mt-2 text-sm text-[#B6BCB7]">
+                Run the full Mission 02 training pipeline and verification suite
+                from the repository root:
+              </p>
+              <pre className="mt-3 overflow-x-auto border border-[#252E29] bg-[#0B0E0C] p-4 font-mono text-xs leading-relaxed text-[#F2EFE9]">
+                <code>
+                  python3 src/train_ghost_population.py{'\n'}
+                  python3 -m pytest -v tests/test_pipeline.py
+                </code>
+              </pre>
             </div>
           </div>
 
+          {/* Right: Drag & Drop Uploader + 1-Click Pipeline Files */}
           <div className="lg:col-span-7">
             <div
               onDragOver={(e) => {
@@ -198,18 +221,36 @@ export function CsvDropzone({
                 }}
               />
 
-              <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                <div className="flex items-start gap-4">
-                  <div className="border border-[#2E3832] bg-[#0B0E0C] p-3 text-[#4E8C6E]">
-                    <FileUp className="h-5 w-5" />
+              <div className="flex items-start gap-4">
+                <div className="border border-[#2E3832] bg-[#0B0E0C] p-3 text-[#4E8C6E]">
+                  <FileUp className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-[15px] font-medium text-[#F2EFE9]">
+                    Drop a generated or raw CSV file here, or click to browse
                   </div>
-                  <div>
-                    <div className="font-mono text-xs text-[#F5F2EC]">
-                      Drop any mission CSV here or click to choose a file
-                    </div>
-                    <div className="mt-1 font-mono text-[11px] text-[#8A928C]">
-                      100% private · parsed instantly inside your browser
-                    </div>
+                  <div className="mt-1 text-sm text-[#9DA39E]">
+                    Supports{' '}
+                    <code className="font-mono text-xs text-[#F2EFE9]">
+                      audit_site_plan.csv
+                    </code>
+                    ,{' '}
+                    <code className="font-mono text-xs text-[#F2EFE9]">
+                      ecological_trends.csv
+                    </code>
+                    ,{' '}
+                    <code className="font-mono text-xs text-[#F2EFE9]">
+                      occupancy_predictions.csv
+                    </code>
+                    ,{' '}
+                    <code className="font-mono text-xs text-[#F2EFE9]">
+                      detector_outputs.csv
+                    </code>
+                    , and{' '}
+                    <code className="font-mono text-xs text-[#F2EFE9]">
+                      surveys.csv
+                    </code>
+                    .
                   </div>
                 </div>
               </div>
@@ -217,19 +258,19 @@ export function CsvDropzone({
               {amberNotice && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="mt-4 border border-[#C89B3C]/60 bg-[#C89B3C]/10 px-4 py-3 text-xs text-[#F5F2EC]"
+                  className="mt-5 border border-[#C89B3C]/60 bg-[#C89B3C]/10 px-4 py-3 text-sm text-[#F2EFE9]"
                 >
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#C89B3C]" />
                     <div>
-                      <div className="leading-relaxed text-[#F5F2EC]">
+                      <div className="leading-relaxed text-[#F2EFE9]">
                         {amberNotice.message}
                       </div>
-                      <div className="mt-1.5 font-mono text-[11px] text-[#C89B3C]">
+                      <div className="mt-1.5 font-mono text-xs text-[#C89B3C]">
                         {amberNotice.foundColumns.length > 0 ? (
                           <>
                             First columns found in{' '}
-                            <span className="text-[#F5F2EC]">
+                            <span className="text-[#F2EFE9]">
                               {amberNotice.fileName}
                             </span>
                             : {amberNotice.foundColumns.join(', ')}
@@ -237,7 +278,7 @@ export function CsvDropzone({
                         ) : (
                           <>
                             No readable CSV header columns were found in{' '}
-                            <span className="text-[#F5F2EC]">
+                            <span className="text-[#F2EFE9]">
                               {amberNotice.fileName}
                             </span>
                             .
@@ -257,9 +298,9 @@ export function CsvDropzone({
                   {loadedList.map((item) => (
                     <div
                       key={item.kind}
-                      className="flex items-start gap-2.5 border border-[#4E8C6E]/45 bg-[#0B0E0C] px-3.5 py-2.5 font-mono text-[11px] text-[#F5F2EC]"
+                      className="flex items-start gap-2.5 border border-[#4E8C6E]/45 bg-[#0B0E0C] px-3.5 py-2.5 font-mono text-xs text-[#F2EFE9]"
                     >
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4E8C6E]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4E8C6E]" />
                       <div className="min-w-0">
                         <div className="truncate font-medium">
                           {item.fileName}{' '}
@@ -278,10 +319,10 @@ export function CsvDropzone({
               )}
             </div>
 
-            {/* 3 Clear Clickable Helper Pills Below Dropzone */}
-            <div className="mt-3.5 flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] text-[#8A928C]">
-                Try 1-click sample:
+            {/* 3 Helper Pills Below Dropzone */}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs text-[#9DA39E]">
+                Inspect verified files:
               </span>
               {HELPER_FILES.map((item) => {
                 const isBusy = loadingSample === item.name;
@@ -291,25 +332,24 @@ export function CsvDropzone({
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handleLoadSample(item.sampleUrl, item.name)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 border border-[#252E29] bg-[#131815] px-2.5 py-1.5 font-mono text-[11px] transition-colors hover:border-[#4E8C6E] hover:bg-[#181F1B]"
+                    className="inline-flex cursor-pointer items-center gap-1.5 border border-[#252E29] bg-[#131815] px-3 py-1.5 font-mono text-xs transition-colors hover:border-[#4E8C6E] hover:bg-[#181F1B]"
                   >
-                    <Play className="h-2.5 w-2.5 text-[#4E8C6E]" />
-                    <span className="text-[#F5F2EC]">{item.name}</span>
-                    <span className="text-[#8A928C]">({item.desc})</span>
+                    <Play className="h-3 w-3 text-[#4E8C6E]" />
+                    <span className="text-[#F2EFE9]">{item.name}</span>
+                    <span className="text-[#9DA39E]">({item.desc})</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Live Detector Summary Panel when detector_outputs.csv is uploaded */}
             {detectorSummary && (
               <div className="mt-5 border border-[#4E8C6E]/40 bg-[#131815] p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="font-mono text-[11px] tracking-wider text-[#4E8C6E] uppercase">
+                    <div className="font-mono text-xs tracking-wider text-[#4E8C6E] uppercase">
                       Raw Sensor File Summary (detector_outputs.csv)
                     </div>
-                    <div className="mt-0.5 text-sm text-[#F5F2EC]">
+                    <div className="mt-1 text-sm text-[#F2EFE9]">
                       Parsed {detectorSummary.totalRows.toLocaleString()}{' '}
                       sensor-species checks:{' '}
                       <strong className="text-[#4E8C6E]">
@@ -323,7 +363,7 @@ export function CsvDropzone({
                     </div>
                   </div>
                   <div className="font-mono text-xs text-[#B6BCB7]">
-                    Mean confidence: {detectorSummary.meanModelScore}
+                    Mean score: {detectorSummary.meanModelScore}
                   </div>
                 </div>
 
@@ -331,15 +371,15 @@ export function CsvDropzone({
                   {detectorSummary.bySpecies.map((sp) => (
                     <div
                       key={sp.species_id}
-                      className="border border-[#252E29] bg-[#0B0E0C] px-3 py-2 font-mono text-[11px]"
+                      className="border border-[#252E29] bg-[#0B0E0C] px-3 py-2 font-mono text-xs"
                     >
-                      <div className="flex items-center justify-between text-[#F5F2EC]">
+                      <div className="flex items-center justify-between text-[#F2EFE9]">
                         <span className="font-semibold">{sp.species_id}</span>
                         <span className="text-[#4E8C6E]">
                           {sp.positives.toLocaleString()} hit
                         </span>
                       </div>
-                      <div className="mt-1 text-[10px] text-[#8A928C]">
+                      <div className="mt-1 text-[11px] text-[#9DA39E]">
                         {sp.missing.toLocaleString()} missing · avg{' '}
                         {sp.meanScore}
                       </div>

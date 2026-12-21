@@ -3,6 +3,7 @@ import Lenis from 'lenis';
 import { MotionConfig } from 'framer-motion';
 import { ReadingProgressBar } from './components/ReadingProgressBar';
 import { HeroSection } from './components/HeroSection';
+import { ProblemSolutionStep1 } from './components/ProblemSolutionStep1';
 import { EvidenceStrip } from './components/EvidenceStrip';
 import { GhostScrollytelling } from './components/GhostScrollytelling';
 import { CaseStudySite074 } from './components/CaseStudySite074';
@@ -24,7 +25,7 @@ export default function App() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.0,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -172,7 +173,11 @@ export default function App() {
         />
 
         <main>
-          <HeroSection datasetStats={summary.dataset} />
+          <HeroSection
+            datasetStats={summary.dataset}
+            cameraTrapStats={summary.cameraTrapValidation}
+          />
+          <ProblemSolutionStep1 summary={summary} />
           <EvidenceStrip summary={summary} />
           <GhostScrollytelling
             waves={waveDiagnostics}

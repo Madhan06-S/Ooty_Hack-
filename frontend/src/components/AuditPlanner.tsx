@@ -109,35 +109,41 @@ export function AuditPlanner({
 
   return (
     <section
-      id="audit-planner"
-      className="border-b border-[#252E29] bg-[#0B0E0C] py-20 sm:py-28"
+      id="step-5"
+      aria-label="Step 5: Action Plan — 26 Sites Within 30/30 Budget"
+      className="scroll-mt-20 border-b border-[#252E29] bg-[#0B0E0C] py-20 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
             <span className="font-mono text-xs tracking-[0.16em] text-[#4E8C6E] uppercase">
-              04 // Ranger Field-Visit Planner
+              Step 5 of 6 // Action Plan — {sitesSelected} Sites Within {budgetUsed}/{budgetLimit} Budget
             </span>
-            <h2 className="font-editorial mt-3 text-3xl font-normal text-[#F5F2EC] sm:text-5xl">
-              Sending field teams to the {sitesSelected} highest-impact sites
+            <h2 className="font-editorial mt-2 text-3xl font-normal text-[#F2EFE9] sm:text-4xl">
+              Field-verification schedule under strict regional &amp; cost constraints
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#B6BCB7]">
-              Conservation teams only have{' '}
-              <span className="font-mono text-[#F5F2EC]">
-                {budgetLimit} resource units
-              </span>{' '}
-              and must check{' '}
-              <span className="font-mono text-[#F5F2EC]">
-                at least 2 sites per region
-              </span>
-              . Our planner picks the most urgent sites per unit of cost—putting{' '}
-              <span className="font-mono text-[#F5F2EC]">SITE-074</span> at #1.
+            <p className="mt-3 text-[15px] leading-relaxed text-[#B6BCB7] sm:text-base">
+              Constraints: total cost{' '}
+              <strong className="font-mono text-[#F2EFE9]">
+                ≤ {budgetLimit} resource units
+              </strong>{' '}
+              and{' '}
+              <strong className="font-mono text-[#F2EFE9]">
+                ≥ 2 sites per region
+              </strong>
+              . The optimizer selects{' '}
+              <strong className="text-[#F2EFE9]">
+                {sitesSelected} sites ({budgetUsed}/{budgetLimit} units)
+              </strong>{' '}
+              across SOUTH ({regionsCount.SOUTH ?? 0}), NORTH (
+              {regionsCount.NORTH ?? 0}), and CENTRAL (
+              {regionsCount.CENTRAL ?? 0}).
             </p>
           </div>
 
           <div className="border border-[#252E29] bg-[#131815] px-5 py-3.5 font-mono text-xs">
-            <div className="text-[#8A928C]">FIELD PLAN TOTAL</div>
-            <div className="mt-1 flex items-baseline gap-2 text-[#F5F2EC] tabular-nums">
+            <div className="text-[#8A928C]">OPTIMIZER OUTPUT</div>
+            <div className="mt-1 flex items-baseline gap-2 text-[#F2EFE9] tabular-nums">
               <span className="font-editorial text-2xl text-[#4E8C6E]">
                 {budgetUsed}/{budgetLimit}
               </span>
@@ -148,7 +154,7 @@ export function AuditPlanner({
           </div>
         </div>
 
-        {/* Top 5 Ranked Sites Quick Summary Strip */}
+        {/* Top 5 Ranked Sites Quick Summary */}
         <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {topFive.map((site, i) => {
             const isFirst = site.site_id === 'SITE-074';
@@ -164,13 +170,13 @@ export function AuditPlanner({
                     : 'border-[#252E29] bg-[#131815] hover:border-[#4E8C6E]'
                 }`}
               >
-                <div className="flex items-center justify-between font-mono text-[11px]">
+                <div className="flex items-center justify-between font-mono text-xs">
                   <span className={isFirst ? 'text-[#C84B31]' : 'text-[#4E8C6E]'}>
-                    TOP #{i + 1}
+                    RANK #{i + 1}
                   </span>
-                  <span className="text-[#8A928C]">{site.region}</span>
+                  <span className="text-[#9DA39E]">{site.region}</span>
                 </div>
-                <div className="mt-1.5 font-mono text-base font-semibold text-[#F5F2EC]">
+                <div className="mt-1.5 font-mono text-base font-semibold text-[#F2EFE9]">
                   {site.site_id}
                 </div>
                 <div className="mt-1 font-mono text-xs text-[#B6BCB7] tabular-nums">
@@ -186,11 +192,11 @@ export function AuditPlanner({
           <div className="border border-[#252E29] bg-[#131815] p-6 lg:col-span-7">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="font-editorial text-xl text-[#F5F2EC]">
+                <h3 className="font-editorial text-xl text-[#F2EFE9]">
                   Budget Allocation Bar ({budgetUsed} / {budgetLimit} units)
                 </h3>
-                <p className="mt-0.5 font-mono text-[11px] text-[#8A928C]">
-                  Hover over any block to see why that forest site was picked
+                <p className="mt-0.5 text-sm text-[#9DA39E]">
+                  Hover any segment to inspect cost, priority score, and reason
                 </p>
               </div>
               <span className="font-mono text-xs text-[#4E8C6E] tabular-nums">
@@ -224,13 +230,13 @@ export function AuditPlanner({
                           : site.region === 'NORTH'
                             ? 'bg-[#6F8D7E]'
                             : 'bg-[#C89B3C]'
-                    } ${isActive ? 'ring-1 ring-[#F5F2EC]' : 'opacity-85 hover:opacity-100'}`}
+                    } ${isActive ? 'ring-1 ring-[#F2EFE9]' : 'opacity-85 hover:opacity-100'}`}
                   />
                 );
               })}
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-4 font-mono text-[11px] text-[#B6BCB7]">
+            <div className="mt-3 flex flex-wrap items-center gap-4 font-mono text-xs text-[#B6BCB7]">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 bg-[#C84B31]" /> SITE-074 Loss Hotspot
               </span>
@@ -253,24 +259,24 @@ export function AuditPlanner({
                       className="h-3.5 w-3.5"
                       style={{ color: REGION_COLORS[activeHovered.region] }}
                     />
-                    <span className="font-mono text-sm font-semibold text-[#F5F2EC]">
+                    <span className="font-mono text-sm font-semibold text-[#F2EFE9]">
                       {activeHovered.site_id}
                     </span>
-                    <span className="border border-[#252E29] px-1.5 py-0.5 font-mono text-[10px] text-[#B6BCB7]">
+                    <span className="border border-[#252E29] px-1.5 py-0.5 font-mono text-[11px] text-[#B6BCB7]">
                       {activeHovered.region}
                     </span>
-                    <span className="font-mono text-xs text-[#8A928C]">
+                    <span className="font-mono text-xs text-[#9DA39E]">
                       Rank #{activeHovered.rank}
                     </span>
                   </div>
-                  <div className="font-mono text-xs text-[#F5F2EC] tabular-nums">
+                  <div className="font-mono text-xs text-[#F2EFE9] tabular-nums">
                     Cost: {activeHovered.audit_cost} · Score:{' '}
                     {activeHovered.priority_score.toFixed(2)} · Value/Cost:{' '}
                     {activeHovered.value_per_cost.toFixed(2)}
                   </div>
                 </div>
-                <p className="mt-2 font-mono text-xs text-[#B6BCB7]">
-                  Why picked: {activeHovered.reason}
+                <p className="mt-2 text-sm text-[#B6BCB7]">
+                  Selection rationale: {activeHovered.reason}
                 </p>
               </div>
             )}
@@ -279,11 +285,11 @@ export function AuditPlanner({
           <div className="border border-[#252E29] bg-[#131815] p-6 lg:col-span-5">
             <div className="mb-3 flex items-baseline justify-between">
               <div>
-                <h3 className="font-editorial text-xl text-[#F5F2EC]">
-                  Sites Picked by Region
+                <h3 className="font-editorial text-xl text-[#F2EFE9]">
+                  Sites by Region
                 </h3>
-                <p className="mt-0.5 font-mono text-[11px] text-[#8A928C]">
-                  Balanced across South, North, and Central (at least 2 each)
+                <p className="mt-0.5 text-sm text-[#9DA39E]">
+                  Minimum ≥ 2 sites per region satisfied
                 </p>
               </div>
               <span className="font-mono text-xs text-[#B6BCB7]">
@@ -311,7 +317,7 @@ export function AuditPlanner({
                     dataKey="region"
                     width={68}
                     stroke="#8A928C"
-                    tick={{ fill: '#F5F2EC', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                    tick={{ fill: '#F2EFE9', fontSize: 11, fontFamily: 'JetBrains Mono' }}
                     axisLine={{ stroke: '#252E29' }}
                     tickLine={false}
                   />
@@ -324,7 +330,7 @@ export function AuditPlanner({
                         sites: number;
                       };
                       return (
-                        <div className="border border-[#252E29] bg-[#0B0E0C] px-3 py-2 font-mono text-xs text-[#F5F2EC]">
+                        <div className="border border-[#252E29] bg-[#0B0E0C] px-3 py-2 font-mono text-xs text-[#F2EFE9]">
                           <div>{d.region}</div>
                           <div className="text-[#4E8C6E]">
                             Selected Sites: {d.sites}
@@ -344,16 +350,16 @@ export function AuditPlanner({
 
             <div className="mt-2 grid grid-cols-3 gap-2 border-t border-[#252E29] pt-3 font-mono text-xs tabular-nums">
               <div>
-                <span className="text-[#8A928C]">SOUTH </span>
-                <span className="text-[#F5F2EC]">{regionsCount.SOUTH ?? 0}</span>
+                <span className="text-[#9DA39E]">SOUTH </span>
+                <span className="text-[#F2EFE9]">{regionsCount.SOUTH ?? 0}</span>
               </div>
               <div>
-                <span className="text-[#8A928C]">NORTH </span>
-                <span className="text-[#F5F2EC]">{regionsCount.NORTH ?? 0}</span>
+                <span className="text-[#9DA39E]">NORTH </span>
+                <span className="text-[#F2EFE9]">{regionsCount.NORTH ?? 0}</span>
               </div>
               <div>
-                <span className="text-[#8A928C]">CENTRAL </span>
-                <span className="text-[#F5F2EC]">{regionsCount.CENTRAL ?? 0}</span>
+                <span className="text-[#9DA39E]">CENTRAL </span>
+                <span className="text-[#F2EFE9]">{regionsCount.CENTRAL ?? 0}</span>
               </div>
             </div>
           </div>
@@ -372,8 +378,8 @@ export function AuditPlanner({
                     onClick={() => setRegionFilter(reg)}
                     className={`relative cursor-pointer px-3 py-1.5 font-mono text-xs transition-colors ${
                       active
-                        ? 'text-[#F5F2EC]'
-                        : 'text-[#8A928C] hover:text-[#B6BCB7]'
+                        ? 'text-[#F2EFE9]'
+                        : 'text-[#9DA39E] hover:text-[#F2EFE9]'
                     }`}
                   >
                     {active && (
@@ -399,8 +405,8 @@ export function AuditPlanner({
                 onClick={() => setSelectedOnly((v) => !v)}
                 className={`inline-flex cursor-pointer items-center gap-2 border px-3 py-1.5 font-mono text-xs transition-colors ${
                   selectedOnly
-                    ? 'border-[#4E8C6E] bg-[#4E8C6E]/10 text-[#F5F2EC]'
-                    : 'border-[#252E29] bg-[#0B0E0C] text-[#B6BCB7] hover:text-[#F5F2EC]'
+                    ? 'border-[#4E8C6E] bg-[#4E8C6E]/10 text-[#F2EFE9]'
+                    : 'border-[#252E29] bg-[#0B0E0C] text-[#B6BCB7] hover:text-[#F2EFE9]'
                 }`}
               >
                 <Check
@@ -418,64 +424,64 @@ export function AuditPlanner({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#252E29] bg-[#0B0E0C]/80 font-mono text-[11px] tracking-wider text-[#8A928C] uppercase">
-                  <th className="px-4 py-3.5 sm:px-6">
+                <tr className="border-b border-[#252E29] bg-[#131815] font-mono text-xs tracking-wider text-[#9DA39E] uppercase">
+                  <th className="bg-[#131815] px-4 py-3.5 sm:px-6">
                     <button
                       type="button"
                       onClick={() => handleSort('rank')}
-                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F2EC]"
+                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F2EFE9]"
                     >
                       Rank <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-4 py-3.5">
+                  <th className="bg-[#131815] px-4 py-3.5">
                     <button
                       type="button"
                       onClick={() => handleSort('site_id')}
-                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F2EC]"
+                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F2EFE9]"
                     >
-                      Site <ArrowUpDown className="h-3 w-3" />
+                      Site ID <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-4 py-3.5">Region</th>
-                  <th className="px-4 py-3.5 text-right">
+                  <th className="bg-[#131815] px-4 py-3.5">Region</th>
+                  <th className="bg-[#131815] px-4 py-3.5 text-right">
                     <button
                       type="button"
                       onClick={() => handleSort('elevation_m')}
-                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F2EC]"
+                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F2EFE9]"
                     >
                       Elev (m) <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-4 py-3.5 text-right">
+                  <th className="bg-[#131815] px-4 py-3.5 text-right">
                     <button
                       type="button"
                       onClick={() => handleSort('audit_cost')}
-                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F2EC]"
+                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F2EFE9]"
                     >
                       Cost <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-4 py-3.5 text-right">
+                  <th className="bg-[#131815] px-4 py-3.5 text-right">
                     <button
                       type="button"
                       onClick={() => handleSort('priority_score')}
-                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F2EC]"
+                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F2EFE9]"
                     >
-                      Urgency Score <ArrowUpDown className="h-3 w-3" />
+                      Priority <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-4 py-3.5 text-right">
+                  <th className="bg-[#131815] px-4 py-3.5 text-right">
                     <button
                       type="button"
                       onClick={() => handleSort('value_per_cost')}
-                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F2EC]"
+                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F2EFE9]"
                     >
                       Val/Cost <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-4 py-3.5">Visit?</th>
-                  <th className="px-4 py-3.5 sm:pr-6">Why Picked</th>
+                  <th className="bg-[#131815] px-4 py-3.5">Selected</th>
+                  <th className="bg-[#131815] px-4 py-3.5 sm:pr-6">Reason</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#252E29]/70 text-sm">
@@ -491,10 +497,10 @@ export function AuditPlanner({
                           : 'hover:bg-[#181F1B]'
                       }`}
                     >
-                      <td className="px-4 py-3.5 font-mono text-xs text-[#8A928C] tabular-nums sm:px-6">
+                      <td className="px-4 py-3.5 font-mono text-xs text-[#9DA39E] tabular-nums sm:px-6">
                         #{row.rank}
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#F5F2EC]">
+                      <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#F2EFE9]">
                         {row.site_id}
                       </td>
                       <td className="px-4 py-3.5 font-mono text-xs">
@@ -513,10 +519,10 @@ export function AuditPlanner({
                       <td className="px-4 py-3.5 text-right font-mono text-xs text-[#B6BCB7] tabular-nums">
                         {row.elevation_m.toLocaleString()}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono text-xs text-[#F5F2EC] tabular-nums">
+                      <td className="px-4 py-3.5 text-right font-mono text-xs text-[#F2EFE9] tabular-nums">
                         {row.audit_cost}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono text-xs font-medium text-[#F5F2EC] tabular-nums">
+                      <td className="px-4 py-3.5 text-right font-mono text-xs font-medium text-[#F2EFE9] tabular-nums">
                         {row.priority_score.toFixed(2)}
                       </td>
                       <td className="px-4 py-3.5 text-right font-mono text-xs text-[#B6BCB7] tabular-nums">
@@ -528,14 +534,14 @@ export function AuditPlanner({
                             Yes
                           </span>
                         ) : (
-                          <span className="font-mono text-[11px] text-[#8A928C]">
+                          <span className="font-mono text-[11px] text-[#9DA39E]">
                             No
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-[#B6BCB7] sm:pr-6">
+                      <td className="px-4 py-3.5 text-sm text-[#B6BCB7] sm:pr-6">
                         {isSpot ? (
-                          <span className="font-medium text-[#F5F2EC]">
+                          <span className="font-medium text-[#F2EFE9]">
                             {row.reason}
                           </span>
                         ) : (
