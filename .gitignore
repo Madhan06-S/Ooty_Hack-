@@ -14,4 +14,6 @@ frontend/dist/
 # Downloaded model weights & raw streamed image cache
 *.pt
 *.tar.gz
+models/ghost_population_ens5.joblib
+outputs/datasets/
 data/01_raw/hf_images/

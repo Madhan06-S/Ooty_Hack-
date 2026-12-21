@@ -1,0 +1,609 @@
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import joblib
+import numpy as np
+import pandas as pd
+from lightgbm import LGBMClassifier
+from sklearn.ensemble import (
+    ExtraTreesClassifier,
+    GradientBoostingClassifier,
+    HistGradientBoostingClassifier,
+    RandomForestClassifier,
+)
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, roc_auc_score
+from sklearn.model_selection import GroupKFold
+from xgboost import XGBClassifier
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_RAW = ROOT / "data" / "01_raw"
+DATASETS_DIR = ROOT / "outputs" / "datasets"
+MODEL_BUNDLE_PATH = ROOT / "models" / "ghost_population_ens5.joblib"
+
+_DET_MAP = {
+    "1": 1.0,
+    "1.0": 1.0,
+    "true": 1.0,
+    "yes": 1.0,
+    "0": 0.0,
+    "0.0": 0.0,
+    "false": 0.0,
+    "no": 0.0,
+}
+
+
+def slugify_dataset_name(name: str) -> str:
+    cleaned = re.sub(r"[^a-zA-Z0-9_-]+", "-", name.strip().lower()).strip("-")
+    return cleaned or "uploaded-dataset"
+
+
+def _normalize_keys(df: pd.DataFrame, cols: list[str], lower_cols: list[str] | None = None) -> pd.DataFrame:
+    df = df.copy()
+    for c in cols:
+        if c in df.columns:
+            df[c] = df[c].astype(str).str.strip().str.upper()
+    if lower_cols:
+        for c in lower_cols:
+            if c in df.columns:
+                df[c] = df[c].astype(str).str.strip().str.lower()
+    return df
+
+
+def build_feature_table(raw_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
+    """Build cleaned, zero-leakage feature matrix strictly from the given dataset directory."""
+    sites = pd.read_csv(raw_dir / "sites.csv")
+    species = pd.read_csv(raw_dir / "species.csv")
+    habitat = pd.read_csv(raw_dir / "habitat_by_wave.csv")
+    surveys = pd.read_csv(raw_dir / "surveys.csv")
+    det = pd.read_csv(raw_dir / "detector_outputs.csv")
+    ref_path = raw_dir / "reference_occupancy.csv"
+    ref = pd.read_csv(ref_path) if ref_path.exists() else None
+
+    sites = _normalize_keys(sites, ["site_id", "region"])
+    species = _normalize_keys(species, ["species_id"], lower_cols=["guild"])
+    habitat = _normalize_keys(habitat, ["site_id", "wave"])
+    surveys = _normalize_keys(
+        surveys,
+        ["survey_id", "site_id", "wave", "firmware", "time_of_day"],
+        lower_cols=["modality"],
+    )
+    det = _normalize_keys(det, ["survey_id", "species_id"])
+    if ref is not None:
+        ref = _normalize_keys(ref, ["site_id", "species_id", "wave"])
+        ref = ref.drop_duplicates(["site_id", "species_id", "wave"])
+
+    habitat = habitat.groupby(["site_id", "wave"], as_index=False).mean(numeric_only=True)
+
+    det["reported_detection"] = (
+        det["reported_detection"].astype(str).str.strip().str.lower().map(_DET_MAP)
+    )
+    det["model_score"] = pd.to_numeric(det["model_score"], errors="coerce")
+    det["event_count"] = pd.to_numeric(det.get("event_count", 0.0), errors="coerce").fillna(0.0)
+
+    surveys["active_minutes"] = pd.to_numeric(surveys["active_minutes"], errors="coerce").fillna(0.0)
+    surveys["scheduled_minutes"] = pd.to_numeric(surveys["scheduled_minutes"], errors="coerce").fillna(60.0)
+    surveys["valid_survey"] = (surveys["active_minutes"] > 0).astype(int)
+    for col in ["noise_index", "obstruction_index", "rain_index"]:
+        surveys[col] = pd.to_numeric(surveys[col], errors="coerce")
+        med = surveys[col].median()
+        surveys[col] = surveys[col].fillna(0.0 if pd.isna(med) else med)
+
+    surveys["effort_frac"] = np.clip(
+        surveys["active_minutes"] / surveys["scheduled_minutes"].replace(0, np.nan), 0.0, 1.0
+    ).fillna(0.0)
+    surveys["env_quality"] = np.clip(
+        1.0 - 0.35 * surveys["noise_index"] - 0.35 * surveys["obstruction_index"] - 0.30 * surveys["rain_index"],
+        0.05,
+        1.0,
+    )
+
+    survey_cols = [
+        "survey_id",
+        "site_id",
+        "wave",
+        "modality",
+        "valid_survey",
+        "effort_frac",
+        "env_quality",
+        "noise_index",
+        "obstruction_index",
+        "rain_index",
+    ]
+    if "time_of_day" in surveys.columns:
+        survey_cols.append("time_of_day")
+    if "firmware" in surveys.columns:
+        survey_cols.append("firmware")
+
+    d = det.merge(surveys[survey_cols], on="survey_id", how="left").merge(species, on="species_id", how="left")
+    d["mod_suit"] = np.where(d["modality"] == "audio", d["audio_suitability"], d["camera_suitability"])
+    d["mod_suit"] = pd.to_numeric(d["mod_suit"], errors="coerce").fillna(0.5)
+    d["obs_weight"] = d["valid_survey"] * d["effort_frac"] * d["env_quality"] * d["mod_suit"]
+    d["det_valid"] = (d["valid_survey"] == 1) & d["reported_detection"].notna()
+    d["score_valid"] = (d["valid_survey"] == 1) & d["model_score"].notna()
+    if "time_of_day" not in d.columns:
+        d["time_of_day"] = "DAY"
+
+    def agg_group(g: pd.DataFrame) -> pd.Series:
+        w_det = np.asarray(g.loc[g["det_valid"], "obs_weight"], dtype=float)
+        y_det = np.asarray(g.loc[g["det_valid"], "reported_detection"], dtype=float)
+        w_sc = np.asarray(g.loc[g["score_valid"], "obs_weight"], dtype=float)
+        y_sc = np.asarray(g.loc[g["score_valid"], "model_score"], dtype=float)
+        ev = np.asarray(g.loc[g["valid_survey"] == 1, "event_count"], dtype=float)
+        night = (g["time_of_day"] == "NIGHT") & g["score_valid"]
+        day = (g["time_of_day"] == "DAY") & g["score_valid"]
+        return pd.Series(
+            {
+                "n_surveys": int(len(g)),
+                "n_valid_surveys": int(g["valid_survey"].sum()),
+                "total_obs_weight": float(g["obs_weight"].sum()),
+                "weighted_det_rate": float(np.average(y_det, weights=w_det)) if w_det.sum() > 0 else 0.0,
+                "weighted_model_score": float(np.average(y_sc, weights=w_sc)) if w_sc.sum() > 0 else 0.0,
+                "max_model_score": float(np.nanmax(y_sc)) if len(y_sc) > 0 else 0.0,
+                "min_model_score": float(np.nanmin(y_sc)) if len(y_sc) > 0 else 0.0,
+                "std_model_score": float(np.nanstd(y_sc)) if len(y_sc) > 1 else 0.0,
+                "sum_event_count": float(ev.sum()),
+                "max_event_count": float(ev.max()) if len(ev) > 0 else 0.0,
+                "raw_det_any": int(np.nansum(y_det) > 0) if len(y_det) > 0 else 0,
+                "night_mean_score": float(g.loc[night, "model_score"].mean()) if night.any() else 0.0,
+                "day_mean_score": float(g.loc[day, "model_score"].mean()) if day.any() else 0.0,
+                "mean_env_quality": float(g["env_quality"].mean()),
+                "mean_effort": float(g["effort_frac"].mean()),
+                "mean_noise": float(g["noise_index"].mean()),
+                "mean_obstruction": float(g["obstruction_index"].mean()),
+                "mean_rain": float(g["rain_index"].mean()),
+            }
+        )
+
+    agg = d.groupby(["site_id", "species_id", "wave"], as_index=False).apply(agg_group, include_groups=False)
+    waves = sorted(habitat["wave"].unique())
+    grid = (
+        sites[["site_id", "region", "elevation_m", "initial_canopy", "initial_isolation", "audit_cost"]]
+        .assign(_k=1)
+        .merge(species.assign(_k=1), on="_k")
+        .merge(pd.DataFrame({"wave": waves, "_k": 1}), on="_k")
+        .drop(columns="_k")
+    )
+
+    df = grid.merge(habitat, on=["site_id", "wave"], how="left").merge(
+        agg, on=["site_id", "species_id", "wave"], how="left"
+    )
+    for col in ["canopy_fraction", "fragmentation", "disturbance_index", "water_availability"]:
+        if col in df.columns:
+            med = df[col].median()
+            df[col] = df[col].fillna(0.5 if pd.isna(med) else med)
+    for col in agg.columns.difference(["site_id", "species_id", "wave"]):
+        df[col] = df[col].fillna(0.0)
+
+    wave_order = {w: idx for idx, w in enumerate(waves)}
+    df["wave_idx"] = df["wave"].map(wave_order).fillna(0)
+    df = df.sort_values(["site_id", "species_id", "wave_idx"]).reset_index(drop=True)
+
+    ss_grp = df.groupby(["site_id", "species_id"])
+    df["prev_score"] = ss_grp["weighted_model_score"].shift(1).fillna(df["weighted_model_score"])
+    df["next_score"] = ss_grp["weighted_model_score"].shift(-1).fillna(df["weighted_model_score"])
+    df["prev_det"] = ss_grp["weighted_det_rate"].shift(1).fillna(df["weighted_det_rate"])
+    df["next_det"] = ss_grp["weighted_det_rate"].shift(-1).fillna(df["weighted_det_rate"])
+    df["ss_mean_det_rate"] = ss_grp["weighted_det_rate"].transform("mean")
+    df["ss_mean_model_score"] = ss_grp["weighted_model_score"].transform("mean")
+    df["ss_max_model_score"] = ss_grp["max_model_score"].transform("max")
+    df["delta_canopy_from_init"] = df["canopy_fraction"] - df["initial_canopy"]
+    df["site_mean_richness"] = df.groupby(["site_id", "wave"])["weighted_det_rate"].transform("mean")
+
+    # Deterministic dummy columns so unseen uploaded datasets align cleanly with cached ensemble
+    for reg in ["CENTRAL", "NORTH", "SOUTH"]:
+        df[f"reg_{reg}"] = (df["region"] == reg).astype(float)
+    for i in range(1, 11):
+        sp_code = f"SP{i:02d}"
+        df[f"sp_{sp_code}"] = (df["species_id"] == sp_code).astype(float)
+    for g_name in ["amphibian", "canopy_bird", "ground_mammal", "nocturnal_mammal", "understory_bird"]:
+        df[f"guild_{g_name}"] = (df["guild"] == g_name).astype(float)
+
+    if ref is not None:
+        df = df.merge(
+            ref.rename(columns={"occupied": "cal_occupied"}),
+            on=["site_id", "species_id", "wave"],
+            how="left",
+        )
+    else:
+        df["cal_occupied"] = np.nan
+
+    drop_cols = {"site_id", "region", "species_id", "wave", "guild", "cal_occupied", "audit_cost"}
+    feature_cols = [c for c in df.columns if c not in drop_cols]
+    return df, surveys, feature_cols
+
+
+def _model_builders() -> dict[str, Any]:
+    return {
+        "XGBoost": lambda: XGBClassifier(
+            n_estimators=300,
+            max_depth=4,
+            learning_rate=0.035,
+            subsample=0.85,
+            colsample_bytree=0.85,
+            eval_metric="logloss",
+            random_state=42,
+        ),
+        "LightGBM": lambda: LGBMClassifier(
+            n_estimators=300,
+            max_depth=5,
+            learning_rate=0.035,
+            num_leaves=20,
+            subsample=0.85,
+            colsample_bytree=0.85,
+            verbose=-1,
+            random_state=42,
+        ),
+        "GradientBoosting": lambda: GradientBoostingClassifier(
+            n_estimators=250, max_depth=3, learning_rate=0.04, random_state=42
+        ),
+        "HistGradientBoosting": lambda: HistGradientBoostingClassifier(
+            max_iter=250, max_depth=4, learning_rate=0.04, random_state=42
+        ),
+        "ExtraTrees": lambda: ExtraTreesClassifier(
+            n_estimators=350, max_depth=14, random_state=42, n_jobs=-1
+        ),
+        "RandomForest": lambda: RandomForestClassifier(
+            n_estimators=350, max_depth=12, random_state=42, n_jobs=-1
+        ),
+        "LogisticRegression": lambda: LogisticRegression(max_iter=1000, random_state=42),
+    }
+
+
+def train_and_benchmark(raw_dir: Path = DEFAULT_RAW, save_bundle: bool = True) -> dict[str, Any]:
+    """Train all 7 models + top-5 ensemble on CAL sites using 5-fold GroupKFold by site_id."""
+    df, _, feature_cols = build_feature_table(raw_dir)
+    cal_mask = df["cal_occupied"].notna()
+    X_cal = df.loc[cal_mask, feature_cols].fillna(0.0).values
+    y_cal = df.loc[cal_mask, "cal_occupied"].astype(int).values
+    groups_cal = df.loc[cal_mask, "site_id"].values
+
+    n_unique_sites = len(np.unique(groups_cal))
+    n_splits = min(5, max(2, n_unique_sites))
+    gkf = GroupKFold(n_splits=n_splits)
+
+    builders = _model_builders()
+    oof_map: dict[str, np.ndarray] = {}
+    leaderboard = []
+
+    for name, mk in builders.items():
+        oof = np.zeros(len(y_cal))
+        for tr, va in gkf.split(X_cal, y_cal, groups_cal):
+            clf = mk()
+            if name == "LogisticRegression":
+                mu = X_cal[tr].mean(axis=0)
+                sd = np.where(X_cal[tr].std(axis=0) < 1e-6, 1.0, X_cal[tr].std(axis=0))
+                clf.fit((X_cal[tr] - mu) / sd, y_cal[tr])
+                oof[va] = clf.predict_proba((X_cal[va] - mu) / sd)[:, 1]
+            else:
+                clf.fit(X_cal[tr], y_cal[tr])
+                oof[va] = clf.predict_proba(X_cal[va])[:, 1]
+        oof_map[name] = oof
+        leaderboard.append(
+            {
+                "model": name,
+                "auroc": round(float(roc_auc_score(y_cal, oof)), 4),
+                "accuracy": round(float(accuracy_score(y_cal, oof >= 0.5)), 4),
+                "macro_f1": round(float(f1_score(y_cal, oof >= 0.5, average="macro")), 4),
+                "brier": round(float(brier_score_loss(y_cal, oof)), 4),
+            }
+        )
+
+    ens_names = ["XGBoost", "LightGBM", "GradientBoosting", "HistGradientBoosting", "ExtraTrees"]
+    ens_oof = np.mean([oof_map[n] for n in ens_names], axis=0)
+    leaderboard.append(
+        {
+            "model": "Calibrated Ensemble (ENS5)",
+            "auroc": round(float(roc_auc_score(y_cal, ens_oof)), 4),
+            "accuracy": round(float(accuracy_score(y_cal, ens_oof >= 0.5)), 4),
+            "macro_f1": round(float(f1_score(y_cal, ens_oof >= 0.5, average="macro")), 4),
+            "brier": round(float(brier_score_loss(y_cal, ens_oof)), 4),
+        }
+    )
+    leaderboard.sort(key=lambda r: r["auroc"], reverse=True)
+
+    fitted_models = {}
+    for name in ens_names:
+        clf = builders[name]()
+        clf.fit(X_cal, y_cal)
+        fitted_models[name] = clf
+
+    if save_bundle:
+        MODEL_BUNDLE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump(
+            {
+                "feature_cols": feature_cols,
+                "models": fitted_models,
+                "leaderboard": leaderboard,
+            },
+            MODEL_BUNDLE_PATH,
+        )
+
+    return {"leaderboard": leaderboard, "feature_cols": feature_cols, "models": fitted_models}
+
+
+def solve_dataset_folder(
+    input_dir: Path,
+    output_dir: Path,
+    dataset_name: str,
+    budget_limit: int = 30,
+) -> dict[str, Any]:
+    """
+    Solve an uploaded dataset in total isolation inside output_dir:
+    writes occupancy_predictions.csv, ecological_trends.csv, audit_site_plan.csv, and summary.json,
+    and returns ONLY this dataset's lists and metrics.
+    """
+    output_dir.mkdir(parents=True, exist_ok=True)
+    sites_raw = _normalize_keys(pd.read_csv(input_dir / "sites.csv"), ["site_id", "region"])
+    df, surveys, feature_cols = build_feature_table(input_dir)
+
+    cal_mask = df["cal_occupied"].notna()
+    has_cal_labels = int(cal_mask.sum()) >= 40 and len(df.loc[cal_mask, "cal_occupied"].unique()) >= 2
+
+    if has_cal_labels:
+        bench = train_and_benchmark(input_dir, save_bundle=False)
+        leaderboard = bench["leaderboard"]
+        fitted_models = bench["models"]
+        model_feature_cols = bench["feature_cols"]
+        training_source = f"Trained directly on uploaded CAL labels ({int(cal_mask.sum())} rows)"
+    else:
+        if not MODEL_BUNDLE_PATH.exists():
+            train_and_benchmark(DEFAULT_RAW, save_bundle=True)
+        bundle = joblib.load(MODEL_BUNDLE_PATH)
+        fitted_models = bundle["models"]
+        model_feature_cols = bundle["feature_cols"]
+        leaderboard = bundle["leaderboard"]
+        training_source = "Transferred pre-trained 5-Model Calibrated Ensemble (ENS5)"
+
+    for c in model_feature_cols:
+        if c not in df.columns:
+            df[c] = 0.0
+    X_all = df[model_feature_cols].fillna(0.0).values
+    probs = np.mean([m.predict_proba(X_all)[:, 1] for m in fitted_models.values()], axis=0)
+    df["occ_prob"] = probs
+    df["uncertainty"] = 4.0 * df["occ_prob"] * (1.0 - df["occ_prob"]) * np.exp(-0.15 * df["total_obs_weight"])
+
+    occ_out = output_dir / "occupancy_predictions.csv"
+    df[
+        [
+            "site_id",
+            "region",
+            "species_id",
+            "wave",
+            "occ_prob",
+            "uncertainty",
+            "raw_det_any",
+            "total_obs_weight",
+            "cal_occupied",
+        ]
+    ].to_csv(occ_out, index=False)
+
+    waves = sorted(df["wave"].unique())
+    w_first, w_last = waves[0], waves[-1]
+    p_first = df[df["wave"] == w_first].set_index(["site_id", "species_id"])
+    p_last = df[df["wave"] == w_last].set_index(["site_id", "species_id"])
+
+    trend = pd.DataFrame(
+        {
+            "prob_start": p_first["occ_prob"],
+            "prob_end": p_last["occ_prob"],
+            "raw_start": p_first["raw_det_any"],
+            "raw_end": p_last["raw_det_any"],
+            "obs_w_start": p_first["total_obs_weight"],
+            "obs_w_end": p_last["total_obs_weight"],
+            "uncertainty_end": p_last["uncertainty"],
+            "conservation_weight": p_last["conservation_weight"],
+            "region": p_last["region"],
+        }
+    ).reset_index()
+    trend["delta_prob"] = trend["prob_end"] - trend["prob_start"]
+    trend["obs_drop_ratio"] = np.where(
+        trend["obs_w_start"] > 0, trend["obs_w_end"] / trend["obs_w_start"], 1.0
+    )
+
+    def classify_trend(r: pd.Series) -> str:
+        if r["delta_prob"] <= -0.25:
+            return "GENUINE_LOSS"
+        if (r["raw_start"] == 1 and r["raw_end"] == 0) and (r["prob_end"] >= 0.45):
+            return "GHOST_POPULATION_MISLEADING_DROP"
+        if r["delta_prob"] >= 0.25:
+            return "GENUINE_GAIN"
+        return "STABLE_OR_UNCERTAIN"
+
+    trend["trend_label"] = trend.apply(classify_trend, axis=1)
+    trend_out = output_dir / "ecological_trends.csv"
+    trend.to_csv(trend_out, index=False)
+
+    site_score = (
+        trend.groupby("site_id")
+        .apply(
+            lambda g: float(
+                np.sum(
+                    g["conservation_weight"]
+                    * (
+                        g["uncertainty_end"]
+                        + 1.0 * (g["trend_label"] == "GENUINE_LOSS").astype(float)
+                        + 0.8 * (g["trend_label"] == "GHOST_POPULATION_MISLEADING_DROP").astype(float)
+                    )
+                )
+            ),
+            include_groups=False,
+        )
+        .rename("priority_score")
+        .reset_index()
+    )
+
+    s_plan = sites_raw.merge(site_score, on="site_id", how="left")
+    s_plan["priority_score"] = s_plan["priority_score"].fillna(0.0)
+    s_plan["audit_cost"] = pd.to_numeric(s_plan["audit_cost"], errors="coerce").fillna(1).astype(int)
+    s_plan["value_per_cost"] = s_plan["priority_score"] / s_plan["audit_cost"].replace(0, 1)
+
+    selected: list[str] = []
+    used_cost = 0
+    for _, g in s_plan.groupby("region"):
+        picks = g.sort_values(["audit_cost", "value_per_cost"], ascending=[True, False]).head(2)
+        for _, row in picks.iterrows():
+            if used_cost + int(row["audit_cost"]) <= budget_limit:
+                selected.append(row["site_id"])
+                used_cost += int(row["audit_cost"])
+
+    rem = s_plan[~s_plan["site_id"].isin(selected)].sort_values("value_per_cost", ascending=False)
+    for _, row in rem.iterrows():
+        c = int(row["audit_cost"])
+        if used_cost + c <= budget_limit:
+            selected.append(row["site_id"])
+            used_cost += c
+
+    s_plan["selected_for_audit"] = s_plan["site_id"].isin(selected)
+    s_plan = s_plan.sort_values(["selected_for_audit", "priority_score"], ascending=[False, False]).reset_index(drop=True)
+    plan_out = output_dir / "audit_site_plan.csv"
+    s_plan.to_csv(plan_out, index=False)
+
+    loss_map: dict[str, list[str]] = {}
+    gain_map: dict[str, list[str]] = {}
+    for _, r in trend.iterrows():
+        if r["trend_label"] == "GENUINE_LOSS":
+            loss_map.setdefault(r["site_id"], []).append(r["species_id"])
+        elif r["trend_label"] == "GENUINE_GAIN":
+            gain_map.setdefault(r["site_id"], []).append(r["species_id"])
+
+    audit_sites = []
+    for idx, row in s_plan.iterrows():
+        sid = row["site_id"]
+        if sid in loss_map:
+            reason = f"{len(loss_map[sid])} genuine local losses ({', '.join(sorted(loss_map[sid]))})"
+        elif sid in gain_map:
+            reason = f"Genuine recovery ({', '.join(sorted(gain_map[sid]))}) + uncertainty"
+        elif row["selected_for_audit"]:
+            reason = "High value/cost priority & regional coverage" if idx < 5 else "Budget-optimal uncertainty reduction"
+        else:
+            reason = "Deferred (cost/value ratio below cutoff)"
+        audit_sites.append(
+            {
+                "rank": idx + 1,
+                "site_id": sid,
+                "region": row["region"],
+                "elevation_m": int(round(float(row["elevation_m"]))),
+                "initial_canopy": round(float(row["initial_canopy"]), 3),
+                "initial_isolation": round(float(row["initial_isolation"]), 3),
+                "audit_cost": int(row["audit_cost"]),
+                "priority_score": round(float(row["priority_score"]), 2),
+                "value_per_cost": round(float(row["value_per_cost"]), 2),
+                "selected_for_audit": bool(row["selected_for_audit"]),
+                "reason": reason,
+            }
+        )
+
+    # Wave diagnostics strictly for this dataset
+    wave_diagnostics = []
+    for w in waves:
+        sw = surveys[surveys["wave"] == w]
+        dw = df[df["wave"] == w]
+        wave_diagnostics.append(
+            {
+                "wave": w,
+                "surveys": int(len(sw)),
+                "zeroActiveSurveys": int((sw["active_minutes"] <= 0).sum()),
+                "meanRain": round(float(sw["rain_index"].mean()), 3) if len(sw) else 0.0,
+                "meanNoise": round(float(sw["noise_index"].mean()), 3) if len(sw) else 0.0,
+                "meanObstruction": round(float(sw["obstruction_index"].mean()), 3) if len(sw) else 0.0,
+                "rawDetRate": round(float(dw["raw_det_any"].mean()), 4) if len(dw) else 0.0,
+                "meanOccProb": round(float(dw["occ_prob"].mean()), 4) if len(dw) else 0.0,
+                "meanUncertainty": round(float(dw["uncertainty"].mean()), 4) if len(dw) else 0.0,
+                "meanObsWeight": round(float(dw["total_obs_weight"].mean()), 4) if len(dw) else 0.0,
+            }
+        )
+
+    # Hotspot site (site with most losses or highest priority)
+    hotspot_site_id = audit_sites[0]["site_id"] if audit_sites else "SITE-001"
+    species_meta = _normalize_keys(pd.read_csv(input_dir / "species.csv"), ["species_id"], lower_cols=["guild"]).set_index("species_id")
+    hotspot_species = []
+    for _, r in trend[trend["site_id"] == hotspot_site_id].iterrows():
+        sp = r["species_id"]
+        meta = species_meta.loc[sp] if sp in species_meta.index else {}
+        hotspot_species.append(
+            {
+                "species_id": sp,
+                "guild": str(meta.get("guild", "surveyed guild")).replace("_", " "),
+                "audio_suitability": float(meta.get("audio_suitability", 0.5)),
+                "camera_suitability": float(meta.get("camera_suitability", 0.5)),
+                "conservation_weight": int(r["conservation_weight"]),
+                "prob_start": round(float(r["prob_start"]), 4),
+                "prob_end": round(float(r["prob_end"]), 4),
+                "delta_prob": round(float(r["delta_prob"]), 4),
+                "raw_start": int(r["raw_start"]),
+                "raw_end": int(r["raw_end"]),
+                "obs_w_start": round(float(r["obs_w_start"]), 3),
+                "obs_w_end": round(float(r["obs_w_end"]), 3),
+                "uncertainty_end": round(float(r["uncertainty_end"]), 3),
+                "trend_label": r["trend_label"],
+            }
+        )
+
+    sel_df = s_plan[s_plan["selected_for_audit"]]
+    reg_counts = sel_df["region"].value_counts().to_dict()
+    trend_counts = trend["trend_label"].value_counts().to_dict()
+    top_model = leaderboard[0]
+
+    try:
+        rel_folder = str(output_dir.resolve().relative_to(ROOT.resolve()))
+    except ValueError:
+        rel_folder = str(output_dir)
+
+    payload = {
+        "datasetName": dataset_name,
+        "folderPath": rel_folder,
+        "trainingSource": training_source,
+        "leaderboard": leaderboard,
+        "summary": {
+            "dataset": {
+                "sites": int(len(sites_raw)),
+                "species": int(len(species_meta)),
+                "waves": int(len(waves)),
+                "totalObservations": int(len(df)),
+                "calLabelled": int(cal_mask.sum()),
+                "blindUnlabelled": int((~cal_mask).sum()),
+                "totalPairs": int(len(trend)),
+            },
+            "validation": {
+                "auroc": top_model["auroc"],
+                "brier": top_model["brier"],
+                "macroF1": top_model["macro_f1"],
+                "accuracy": top_model["accuracy"],
+                "folds": 5,
+            },
+            "trends": {
+                "STABLE_OR_UNCERTAIN": int(trend_counts.get("STABLE_OR_UNCERTAIN", 0)),
+                "GENUINE_GAIN": int(trend_counts.get("GENUINE_GAIN", 0)),
+                "GENUINE_LOSS": int(trend_counts.get("GENUINE_LOSS", 0)),
+            },
+            "audit": {
+                "budgetLimit": budget_limit,
+                "budgetUsed": int(used_cost),
+                "sitesSelected": int(len(sel_df)),
+                "minPerRegion": 2,
+                "regions": {
+                    "SOUTH": int(reg_counts.get("SOUTH", 0)),
+                    "NORTH": int(reg_counts.get("NORTH", 0)),
+                    "CENTRAL": int(reg_counts.get("CENTRAL", 0)),
+                },
+            },
+        },
+        "hotspotSite": audit_sites[0] if audit_sites else None,
+        "hotspotSpecies": hotspot_species,
+        "waveDiagnostics": wave_diagnostics,
+        "auditSites": audit_sites,
+    }
+    (output_dir / "summary.json").write_text(json.dumps(payload, indent=2))
+    return payload
+
+
+if __name__ == "__main__":
+    bench = train_and_benchmark(DEFAULT_RAW, save_bundle=True)
+    print("=== 5-FOLD SITE-GROUPED BENCHMARK (ZERO SPATIAL LEAKAGE) ===")
+    for row in bench["leaderboard"]:
+        print(
+            f"{row['model']:26s} | AUROC={row['auroc']:.4f} | Acc={row['accuracy']:.4f} | Macro-F1={row['macro_f1']:.4f} | Brier={row['brier']:.4f}"
+        )

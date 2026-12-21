@@ -1,27 +1,39 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
-import type { SiteSpeciesTrend } from '../types/data';
+import type { AuditSiteRow, SiteSpeciesTrend } from '../types/data';
 
 interface CaseStudySite074Props {
+  hotspotSite: AuditSiteRow | null;
   speciesTrends: SiteSpeciesTrend[];
 }
 
-export function CaseStudySite074({ speciesTrends }: CaseStudySite074Props) {
+export function CaseStudySite074({
+  hotspotSite,
+  speciesTrends,
+}: CaseStudySite074Props) {
   const [showAllSpecies, setShowAllSpecies] = useState(false);
 
   const losses = speciesTrends.filter((s) => s.trend_label === 'GENUINE_LOSS');
-  const displayList = showAllSpecies ? speciesTrends : losses;
+  const displayList =
+    showAllSpecies || losses.length === 0 ? speciesTrends : losses;
+
+  const siteId = hotspotSite?.site_id ?? 'SITE-074';
+  const region = hotspotSite?.region ?? 'CENTRAL';
+  const elev = hotspotSite?.elevation_m ?? 1143;
+  const canopy = hotspotSite?.initial_canopy ?? 0.644;
+  const isolation = hotspotSite?.initial_isolation ?? 0.614;
+  const score = hotspotSite?.priority_score ?? 16.49;
+  const cost = hotspotSite?.audit_cost ?? 1;
 
   return (
     <section
       id="step-4"
-      aria-label="Step 4: Where Animals Are Really Disappearing — SITE-074 Case Study"
+      aria-label={`Step 4: Where Animals Are Really Disappearing — ${siteId} Case Study`}
       className="scroll-mt-20 border-b border-[#252E29] bg-[#0B0E0C] py-20 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Editorial Spotlight Header */}
           <div className="lg:col-span-5">
             <div className="inline-flex items-center gap-2 border border-[#C84B31]/50 bg-[#C84B31]/10 px-3 py-1 font-mono text-xs tracking-wider text-[#C84B31] uppercase">
               <AlertTriangle className="h-3.5 w-3.5" />
@@ -29,15 +41,26 @@ export function CaseStudySite074({ speciesTrends }: CaseStudySite074Props) {
             </div>
 
             <h2 className="font-editorial mt-4 text-4xl font-normal text-[#F2EFE9] sm:text-5xl">
-              SITE-074 <span className="text-[#C84B31]">(CENTRAL)</span>
+              {siteId} <span className="text-[#C84B31]">({region})</span>
             </h2>
 
             <p className="mt-4 text-[15px] leading-relaxed text-[#B6BCB7] sm:text-base">
-              All three genuine local losses across the entire 1,200-pair matrix
-              converge at <strong className="text-[#F2EFE9]">SITE-074</strong>{' '}
-              (elevation 1,143 m, canopy 0.644, isolation 0.614). Three separate
-              species guilds—SP06, SP08, and SP09—declined steeply between W0
-              and W3.
+              {losses.length > 0 ? (
+                <>
+                  {losses.length} genuine local species losses in this dataset
+                  concentrate at{' '}
+                  <strong className="text-[#F2EFE9]">{siteId}</strong> (elevation{' '}
+                  {elev.toLocaleString()} m, canopy {canopy}, isolation{' '}
+                  {isolation}).
+                </>
+              ) : (
+                <>
+                  Highest-priority site in this dataset:{' '}
+                  <strong className="text-[#F2EFE9]">{siteId}</strong> (elevation{' '}
+                  {elev.toLocaleString()} m, canopy {canopy}, isolation{' '}
+                  {isolation}).
+                </>
+              )}
             </p>
 
             <div className="mt-8 grid grid-cols-2 gap-px border border-[#252E29] bg-[#252E29]">
@@ -46,10 +69,10 @@ export function CaseStudySite074({ speciesTrends }: CaseStudySite074Props) {
                   PRIORITY SCORE
                 </div>
                 <div className="font-editorial mt-1 text-4xl text-[#C84B31] tabular-nums">
-                  16.49
+                  {score.toFixed(2)}
                 </div>
                 <div className="mt-1 text-sm text-[#B6BCB7]">
-                  Rank #1 of 120 sites
+                  Rank #1 priority site
                 </div>
               </div>
               <div className="bg-[#131815] p-5">
@@ -57,7 +80,7 @@ export function CaseStudySite074({ speciesTrends }: CaseStudySite074Props) {
                   VISIT COST
                 </div>
                 <div className="font-editorial mt-1 text-4xl text-[#F2EFE9] tabular-nums">
-                  1 unit
+                  {cost} {cost === 1 ? 'unit' : 'units'}
                 </div>
                 <div className="mt-1 text-sm text-[#4E8C6E]">
                   Selected for first audit
@@ -65,44 +88,49 @@ export function CaseStudySite074({ speciesTrends }: CaseStudySite074Props) {
               </div>
             </div>
 
-            <div className="mt-6 border border-[#252E29] bg-[#131815] p-5">
-              <h3 className="font-mono text-xs tracking-wider text-[#C89B3C] uppercase">
-                Why Raw Counts Missed SP06 &amp; SP09
-              </h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#B6BCB7]">
-                Raw sensors logged{' '}
-                <code className="font-mono text-xs text-[#F2EFE9]">0 → 0</code>{' '}
-                for both{' '}
-                <strong className="text-[#F2EFE9]">SP06</strong> (canopy bird)
-                and <strong className="text-[#F2EFE9]">SP09</strong> (nocturnal
-                mammal). Adjusting for habitat and weak W0 effort exposed their
-                steep drop before they disappeared silently.
-              </p>
-            </div>
+            {siteId === 'SITE-074' && (
+              <div className="mt-6 border border-[#252E29] bg-[#131815] p-5">
+                <h3 className="font-mono text-xs tracking-wider text-[#C89B3C] uppercase">
+                  Why Raw Counts Missed SP06 &amp; SP09
+                </h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#B6BCB7]">
+                  Raw sensors logged{' '}
+                  <code className="font-mono text-xs text-[#F2EFE9]">0 → 0</code>{' '}
+                  for both{' '}
+                  <strong className="text-[#F2EFE9]">SP06</strong> (canopy bird)
+                  and <strong className="text-[#F2EFE9]">SP09</strong> (nocturnal
+                  mammal). Adjusting for habitat and weak W0 effort exposed their
+                  steep drop before they disappeared silently.
+                </p>
+              </div>
+            )}
           </div>
 
-          {/* W0 -> W3 Species Drop Cards */}
           <div className="lg:col-span-7">
             <div className="border border-[#252E29] bg-[#131815] p-6 sm:p-8">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#252E29] pb-4">
                 <div>
                   <h3 className="font-editorial text-2xl text-[#F2EFE9]">
-                    W0 → W3 Occupancy Drop Bars (SITE-074)
+                    W0 → W3 Occupancy Drop Bars ({siteId})
                   </h3>
                   <p className="mt-1 text-sm text-[#9DA39E]">
-                    Showing 3 genuine local losses (SP06, SP08, SP09)
+                    {losses.length > 0 && !showAllSpecies
+                      ? `Showing ${losses.length} genuine local losses (${losses.map((l) => l.species_id).join(', ')})`
+                      : `Showing all ${speciesTrends.length} species at ${siteId}`}
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setShowAllSpecies((v) => !v)}
-                  className="cursor-pointer border border-[#252E29] bg-[#0B0E0C] px-3.5 py-2 font-mono text-xs text-[#B6BCB7] transition-colors hover:border-[#4E8C6E] hover:text-[#F2EFE9]"
-                >
-                  {showAllSpecies
-                    ? 'Show 3 Genuine Losses Only'
-                    : `Show All ${speciesTrends.length} Species at SITE-074`}
-                </button>
+                {losses.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSpecies((v) => !v)}
+                    className="cursor-pointer border border-[#252E29] bg-[#0B0E0C] px-3.5 py-2 font-mono text-xs text-[#B6BCB7] transition-colors hover:border-[#4E8C6E] hover:text-[#F2EFE9]"
+                  >
+                    {showAllSpecies
+                      ? `Show ${losses.length} Genuine Losses Only`
+                      : `Show All ${speciesTrends.length} Species at ${siteId}`}
+                  </button>
+                )}
               </div>
 
               <div className="space-y-4">
