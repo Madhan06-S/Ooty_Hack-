@@ -1,5 +1,15 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import type { VerifiedSummary, WaveDiagnostic } from '../types/data';
 
 interface GhostScrollytellingProps {
@@ -49,22 +59,102 @@ export function GhostScrollytelling({
   const [activeTab, setActiveTab] = useState(0);
   const current = TABS[activeTab];
 
+  const chartData = waves.map((w) => ({
+    wave: w.wave,
+    rawDetPct: Number((w.rawDetRate * 100).toFixed(1)),
+    occProbPct: Number((w.meanOccProb * 100).toFixed(1)),
+    uncertaintyPct: Number((w.meanUncertainty * 100).toFixed(1)),
+  }));
+
   return (
     <section
       aria-label="Why Raw Counts Lie across Waves W0 to W3"
-      className="pt-10 pb-8 sm:pt-12"
+      className="pt-8 pb-6 sm:pt-10"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 max-w-3xl">
+      <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl">
           <h1 className="font-display text-3xl font-semibold text-[#F3F5F7]">
             Sampling Bias &amp; Ecological Trends (W0 → W3)
           </h1>
           <p className="mt-2 text-[15px] text-[#B0BAC5]">
-            Switch across the three diagnostic stages to see how effort weighting
-            separates noisy sensor blind spots from real local species losses.
+            Compare raw detection drops against bias-corrected occupancy and
+            uncertainty across survey waves W0–W3.
           </p>
         </div>
 
+        {/* Multi-series Wave Divergence Chart */}
+        <div className="rounded-xl border border-[#222C36] bg-[#141B22] p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-[#F3F5F7]">
+                Wave W0 → W3 Signal Divergence (%)
+              </h2>
+              <p className="text-xs text-[#7D8996]">
+                Wave 3 raw detections drop to 21.9% while sampling uncertainty
+                rises to 47.6%
+              </p>
+            </div>
+          </div>
+
+          <div className="h-[220px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart
+                data={chartData}
+                margin={{ top: 8, right: 24, left: 0, bottom: 4 }}
+              >
+                <CartesianGrid stroke="#222C36" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="wave"
+                  stroke="#7D8996"
+                  tick={{ fill: '#F3F5F7', fontSize: 12, fontFamily: 'JetBrains Mono' }}
+                />
+                <YAxis
+                  domain={[0, 80]}
+                  stroke="#7D8996"
+                  tick={{ fill: '#B0BAC5', fontSize: 11, fontFamily: 'Inter' }}
+                  unit="%"
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0D1117',
+                    borderColor: '#222C36',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    color: '#F3F5F7',
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Line
+                  type="monotone"
+                  dataKey="rawDetPct"
+                  name="Raw Detection Rate (%)"
+                  stroke="#8B97A4"
+                  strokeWidth={2}
+                  strokeDasharray="5 5"
+                  dot={{ r: 4, fill: '#8B97A4' }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="occProbPct"
+                  name="Corrected Occupancy (%)"
+                  stroke="#2EA073"
+                  strokeWidth={2.5}
+                  dot={{ r: 4, fill: '#2EA073' }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="uncertaintyPct"
+                  name="Sampling Uncertainty (%)"
+                  stroke="#D99B38"
+                  strokeWidth={2.5}
+                  dot={{ r: 4, fill: '#D99B38' }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* 3-Tab Diagnostic Stepper */}
         <div className="overflow-hidden rounded-xl border border-[#222C36] bg-[#141B22]">
           <div
             role="tablist"
@@ -125,7 +215,7 @@ export function GhostScrollytelling({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.25 }}
+                  transition={{ duration: 0.22 }}
                   className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
                 >
                   {waves.map((w) => {
@@ -197,7 +287,7 @@ export function GhostScrollytelling({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.25 }}
+                  transition={{ duration: 0.22 }}
                   className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
                 >
                   {waves.map((w) => {
@@ -264,7 +354,7 @@ export function GhostScrollytelling({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.25 }}
+                  transition={{ duration: 0.22 }}
                   className="space-y-5"
                 >
                   <div className="rounded-lg border border-[#222C36] bg-[#0D1117] p-4">

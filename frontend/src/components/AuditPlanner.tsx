@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ArrowUpDown, Check, MapPin } from 'lucide-react';
+import { ArrowUpDown, Check, MapPin, Search } from 'lucide-react';
 import type { AuditSiteRow, Region } from '../types/data';
 
 interface AuditPlannerProps {
@@ -46,6 +46,7 @@ export function AuditPlanner({
 }: AuditPlannerProps) {
   const [regionFilter, setRegionFilter] = useState<FilterRegion>('ALL');
   const [selectedOnly, setSelectedOnly] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('rank');
   const [sortAsc, setSortAsc] = useState(true);
   const [hoveredSite, setHoveredSite] = useState<AuditSiteRow | null>(null);
@@ -80,9 +81,18 @@ export function AuditPlanner({
   );
 
   const filteredAndSorted = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     const base = sites.filter((s) => {
       if (selectedOnly && !s.selected_for_audit) return false;
       if (regionFilter !== 'ALL' && s.region !== regionFilter) return false;
+      if (
+        q &&
+        !s.site_id.toLowerCase().includes(q) &&
+        !s.reason.toLowerCase().includes(q) &&
+        !s.region.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
       return true;
     });
 
@@ -96,7 +106,7 @@ export function AuditPlanner({
         ? Number(av) - Number(bv)
         : Number(bv) - Number(av);
     });
-  }, [sites, selectedOnly, regionFilter, sortKey, sortAsc]);
+  }, [sites, selectedOnly, regionFilter, searchQuery, sortKey, sortAsc]);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -110,7 +120,7 @@ export function AuditPlanner({
   return (
     <section
       aria-label="Field-Verification Audit Plan"
-      className="py-10 sm:py-12"
+      className="py-8 sm:py-10"
     >
       <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
@@ -144,6 +154,7 @@ export function AuditPlanner({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {topFive.map((site, i) => {
             const isFirst = i === 0;
+            const isSelectedCard = activeHovered?.site_id === site.site_id;
             return (
               <button
                 key={site.site_id}
@@ -153,7 +164,9 @@ export function AuditPlanner({
                 className={`cursor-pointer rounded-xl border p-4 text-left transition-colors ${
                   isFirst
                     ? 'border-[#E05A47]/50 bg-[#E05A47]/10 hover:border-[#E05A47]'
-                    : 'border-[#222C36] bg-[#141B22] hover:border-[#2EA073]'
+                    : isSelectedCard
+                      ? 'border-[#2EA073] bg-[#19222B]'
+                      : 'border-[#222C36] bg-[#141B22] hover:border-[#2EA073]'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-medium">
@@ -182,7 +195,7 @@ export function AuditPlanner({
                   Budget Allocation Bar ({budgetUsed} / {budgetLimit} units)
                 </h2>
                 <p className="mt-0.5 text-xs text-[#7D8996]">
-                  Hover any segment to inspect cost, priority score, and reason
+                  Hover any segment or click a row to inspect details
                 </p>
               </div>
               <span className="font-mono text-xs text-[#2EA073]">
@@ -252,7 +265,9 @@ export function AuditPlanner({
                       {activeHovered.region}
                     </span>
                     <span className="text-xs text-[#7D8996]">
-                      Rank #{activeHovered.rank}
+                      Rank #{activeHovered.rank} · Elev{' '}
+                      {activeHovered.elevation_m}m · Canopy{' '}
+                      {activeHovered.initial_canopy}
                     </span>
                   </div>
                   <div className="font-mono text-xs text-[#F3F5F7] tabular-nums">
@@ -336,38 +351,52 @@ export function AuditPlanner({
           </div>
         </div>
 
-        {/* Filter Controls + Sortable Table */}
+        {/* Filter Controls + Search + Sortable Table */}
         <div className="overflow-hidden rounded-xl border border-[#222C36] bg-[#141B22]">
-          <div className="flex flex-col justify-between gap-4 border-b border-[#222C36] p-4 sm:flex-row sm:items-center sm:px-6">
-            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#222C36] bg-[#0D1117] p-1">
-              {REGION_FILTERS.map((reg) => {
-                const active = regionFilter === reg;
-                return (
-                  <button
-                    key={reg}
-                    type="button"
-                    onClick={() => setRegionFilter(reg)}
-                    className={`relative cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                      active
-                        ? 'text-[#F3F5F7]'
-                        : 'text-[#8B97A4] hover:text-[#F3F5F7]'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="audit-region-tab"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 340,
-                          damping: 32,
-                        }}
-                        className="absolute inset-0 rounded-md bg-[#19222B] ring-1 ring-[#2EA073]/40"
-                      />
-                    )}
-                    <span className="relative z-10">{reg}</span>
-                  </button>
-                );
-              })}
+          <div className="flex flex-col justify-between gap-3 border-b border-[#222C36] p-4 lg:flex-row lg:items-center lg:px-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#222C36] bg-[#0D1117] p-1">
+                {REGION_FILTERS.map((reg) => {
+                  const active = regionFilter === reg;
+                  return (
+                    <button
+                      key={reg}
+                      type="button"
+                      onClick={() => setRegionFilter(reg)}
+                      className={`relative cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                        active
+                          ? 'text-[#F3F5F7]'
+                          : 'text-[#8B97A4] hover:text-[#F3F5F7]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="audit-region-tab"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 340,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 rounded-md bg-[#19222B] ring-1 ring-[#2EA073]/40"
+                        />
+                      )}
+                      <span className="relative z-10">{reg}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="relative">
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#7D8996]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search site ID or reason..."
+                  aria-label="Search audit sites"
+                  className="w-56 rounded-lg border border-[#222C36] bg-[#0D1117] py-1.5 pr-3 pl-8 text-xs text-[#F3F5F7] placeholder:text-[#7D8996] focus:border-[#2EA073] focus:outline-none"
+                />
+              </div>
             </div>
 
             <button
@@ -456,14 +485,18 @@ export function AuditPlanner({
               <tbody className="divide-y divide-[#222C36]/70 text-sm">
                 {filteredAndSorted.map((row) => {
                   const isSpot = row.site_id === 'SITE-074';
+                  const isRowFocused = activeHovered?.site_id === row.site_id;
                   return (
                     <tr
                       key={row.site_id}
+                      onClick={() => setHoveredSite(row)}
                       onMouseEnter={() => setHoveredSite(row)}
-                      className={`transition-colors ${
+                      className={`cursor-pointer transition-colors ${
                         isSpot
                           ? 'bg-[#E05A47]/10 hover:bg-[#E05A47]/15'
-                          : 'hover:bg-[#19222B]/65'
+                          : isRowFocused
+                            ? 'bg-[#19222B]'
+                            : 'hover:bg-[#19222B]/65'
                       }`}
                     >
                       <td className="px-4 py-3 font-mono text-xs text-[#7D8996] tabular-nums sm:px-6">
@@ -518,6 +551,16 @@ export function AuditPlanner({
                     </tr>
                   );
                 })}
+                {filteredAndSorted.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={9}
+                      className="px-6 py-8 text-center text-sm text-[#7D8996]"
+                    >
+                      No sites match "{searchQuery}" in {regionFilter}.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
