@@ -1,0 +1,13 @@
+{
+  "clustering_smoke_test": {
+    "n_clusters": 2,
+    "silhouette_score": 0.9703
+  },
+  "fusion_conflict_smoke_test": {
+    "final_class": "Nilgiritragus hylocrius",
+    "final_status": "AMBIGUOUS",
+    "final_confidence": 0.463,
+    "conflict_detected": true,
+    "explanation": "Evidence from ['audio', 'image']; conflict=YES; ecological_prior=applied."
+  }
+}

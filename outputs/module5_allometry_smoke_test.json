@@ -1,0 +1,16 @@
+{
+  "compatible_case": {
+    "consistency_score": 0.9971,
+    "expected_f0_hz": 79.67,
+    "observed_f0_hz": 85.0,
+    "flag_for_investigation": false,
+    "reason": "Compatible with allometric range (expected ~80 Hz, observed 85 Hz)."
+  },
+  "mismatch_case": {
+    "consistency_score": 0.0003,
+    "expected_f0_hz": 79.67,
+    "observed_f0_hz": 2400.0,
+    "flag_for_investigation": true,
+    "reason": "Acoustic-morphology mismatch (expected ~80 Hz for 250.0 kg, observed 2400 Hz). Flagged for review: possible different vocaliser, call type, or error."
+  }
+}

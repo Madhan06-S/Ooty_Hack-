@@ -1,0 +1,17 @@
+# Python / Virtualenv
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# OS
+.DS_Store
+
+# Downloaded model weights & raw streamed image cache
+*.pt
+*.tar.gz
+data/01_raw/hf_images/

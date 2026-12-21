@@ -1,0 +1,19 @@
+observation_id,audio_path,image_path,timestamp,location,habitat,elevation_m,temp_c,species_label,source
+OBS_0001,data/01_raw/audio/OBS_0001.wav,data/01_raw/images/OBS_0001.jpg,2026-12-19T06:01:00,Forest Zone A,Evergreen forest,2150,14.0,Nilgiri Tahr,Synthetic Benchmark
+OBS_0002,data/01_raw/audio/OBS_0002.wav,data/01_raw/images/OBS_0002.jpg,2026-12-19T06:02:00,Forest Zone A,Evergreen forest,2150,14.0,Nilgiri Tahr,Synthetic Benchmark
+OBS_0003,data/01_raw/audio/OBS_0003.wav,data/01_raw/images/OBS_0003.jpg,2026-12-19T06:03:00,Forest Zone A,Evergreen forest,2150,14.0,Nilgiri Tahr,Synthetic Benchmark
+OBS_0004,data/01_raw/audio/OBS_0004.wav,data/01_raw/images/OBS_0004.jpg,2026-12-19T06:04:00,Forest Zone A,Evergreen forest,2150,14.0,Nilgiri Tahr,Synthetic Benchmark
+OBS_0005,data/01_raw/audio/OBS_0005.wav,data/01_raw/images/OBS_0005.jpg,2026-12-19T06:05:00,Forest Zone A,Evergreen forest,1100,24.0,Asian Elephant,Synthetic Benchmark
+OBS_0006,data/01_raw/audio/OBS_0006.wav,data/01_raw/images/OBS_0006.jpg,2026-12-19T06:06:00,Forest Zone A,Evergreen forest,1100,24.0,Asian Elephant,Synthetic Benchmark
+OBS_0007,data/01_raw/audio/OBS_0007.wav,data/01_raw/images/OBS_0007.jpg,2026-12-19T06:07:00,Forest Zone A,Evergreen forest,1100,24.0,Asian Elephant,Synthetic Benchmark
+OBS_0008,data/01_raw/audio/OBS_0008.wav,data/01_raw/images/OBS_0008.jpg,2026-12-19T06:08:00,Forest Zone A,Evergreen forest,1100,24.0,Asian Elephant,Synthetic Benchmark
+OBS_0009,data/01_raw/audio/OBS_0009.wav,data/01_raw/images/OBS_0009.jpg,2026-12-19T06:09:00,Forest Zone A,Evergreen forest,1450,21.0,Malabar Giant Squirrel,Synthetic Benchmark
+OBS_0010,data/01_raw/audio/OBS_0010.wav,data/01_raw/images/OBS_0010.jpg,2026-12-19T06:10:00,Forest Zone A,Evergreen forest,1450,21.0,Malabar Giant Squirrel,Synthetic Benchmark
+OBS_0011,data/01_raw/audio/OBS_0011.wav,data/01_raw/images/OBS_0011.jpg,2026-12-19T06:11:00,Forest Zone A,Evergreen forest,1450,21.0,Malabar Giant Squirrel,Synthetic Benchmark
+OBS_0012,data/01_raw/audio/OBS_0012.wav,data/01_raw/images/OBS_0012.jpg,2026-12-19T06:12:00,Forest Zone A,Evergreen forest,1450,21.0,Malabar Giant Squirrel,Synthetic Benchmark
+OBS_0013,data/01_raw/audio/OBS_0013.wav,data/01_raw/images/OBS_0013.jpg,2026-12-19T06:13:00,Forest Zone A,Evergreen forest,2200,12.5,Unknown,Synthetic Benchmark
+OBS_0014,data/01_raw/audio/OBS_0014.wav,data/01_raw/images/OBS_0014.jpg,2026-12-19T06:14:00,Forest Zone A,Evergreen forest,2200,12.5,Unknown,Synthetic Benchmark
+OBS_0015,data/01_raw/audio/OBS_0015.wav,data/01_raw/images/OBS_0015.jpg,2026-12-19T06:15:00,Forest Zone A,Evergreen forest,2200,12.5,Unknown,Synthetic Benchmark
+OBS_0016,data/01_raw/audio/OBS_0016.wav,data/01_raw/images/OBS_0016.jpg,2026-12-19T06:16:00,Forest Zone A,Evergreen forest,2200,12.5,Unknown,Synthetic Benchmark
+OBS_0017,data/01_raw/audio/OBS_0017.wav,,2026-12-19T06:17:00,Forest Zone A,Evergreen forest,1900,15.0,NOISE,Synthetic Benchmark
+OBS_0018,data/01_raw/audio/OBS_0018.wav,,2026-12-19T06:18:00,Forest Zone A,Evergreen forest,1900,15.0,NOISE,Synthetic Benchmark

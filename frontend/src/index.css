@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-canvas: #0B0E0C;
+  --color-slate-card: #131815;
+  --color-slate-elevated: #181F1B;
+  --color-hairline: #252E29;
+  --color-parchment: #F2EFE9;
+  --color-stone: #9DA39E;
+  --color-stone-muted: #6C746E;
+  --color-terracotta: #C84B31;
+  --color-sage: #4E8C6E;
+  --color-ochre: #C89B3C;
+}
+
+@layer base {
+  html {
+    background-color: #0B0E0C;
+    color: #9DA39E;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: auto;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: #0B0E0C;
+  }
+}
+
+.font-editorial {
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "opsz" 72;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle paper/field-journal grain */
+.field-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}

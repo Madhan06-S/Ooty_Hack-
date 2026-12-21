@@ -1,0 +1,5 @@
+sample_rate: 16000
+bandpass_low_hz: 100
+bandpass_high_hz: 7500
+n_mels: 64
+noise_snr_threshold_db: 3.0

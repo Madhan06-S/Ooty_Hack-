@@ -1,0 +1,5 @@
+open_set_percentile: 95.0
+ambiguity_ratio: 0.85
+allometry_alpha: 6.2
+allometry_beta: -0.33
+allometry_tolerance_log_std: 0.85

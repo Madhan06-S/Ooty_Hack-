@@ -1,0 +1,11 @@
+{
+  "total_real_images": 200,
+  "n_clusters_found": 3,
+  "outliers_noise": 0,
+  "silhouette_score": 0.819,
+  "cluster_sizes": {
+    "0": 76,
+    "1": 15,
+    "2": 109
+  }
+}

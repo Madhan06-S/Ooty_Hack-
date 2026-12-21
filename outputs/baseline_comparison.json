@@ -1,0 +1,84 @@
+{
+  "audio": {
+    "modality": "audio",
+    "best_model": "random_forest",
+    "best_macro_f1": 1.0,
+    "classes": [
+      "Elephas maximus",
+      "Nilgiritragus hylocrius",
+      "Ratufa indica"
+    ],
+    "n_samples": 12,
+    "embedding_dim": 512,
+    "cv_folds": 3,
+    "seed": 42,
+    "model_path": "models/audio/best_random_forest.joblib",
+    "all_models": {
+      "logistic_regression": {
+        "accuracy": 0.5833,
+        "precision_macro": 0.6333,
+        "recall_macro": 0.5833,
+        "macro_f1": 0.6005
+      },
+      "svm_rbf": {
+        "accuracy": 0.6667,
+        "precision_macro": 0.6667,
+        "recall_macro": 0.6667,
+        "macro_f1": 0.6667
+      },
+      "random_forest": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "macro_f1": 1.0
+      },
+      "mlp_small": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "macro_f1": 1.0
+      }
+    }
+  },
+  "image": {
+    "modality": "image",
+    "best_model": "random_forest",
+    "best_macro_f1": 0.8333,
+    "classes": [
+      "Elephas maximus",
+      "Nilgiritragus hylocrius",
+      "Ratufa indica"
+    ],
+    "n_samples": 12,
+    "embedding_dim": 512,
+    "cv_folds": 3,
+    "seed": 42,
+    "model_path": "models/image/best_random_forest.joblib",
+    "all_models": {
+      "logistic_regression": {
+        "accuracy": 0.5,
+        "precision_macro": 0.5,
+        "recall_macro": 0.5,
+        "macro_f1": 0.5
+      },
+      "svm_rbf": {
+        "accuracy": 0.5,
+        "precision_macro": 0.5,
+        "recall_macro": 0.5,
+        "macro_f1": 0.5
+      },
+      "random_forest": {
+        "accuracy": 0.8333,
+        "precision_macro": 0.8333,
+        "recall_macro": 0.8333,
+        "macro_f1": 0.8333
+      },
+      "mlp_small": {
+        "accuracy": 0.8333,
+        "precision_macro": 0.8333,
+        "recall_macro": 0.8333,
+        "macro_f1": 0.8333
+      }
+    }
+  }
+}

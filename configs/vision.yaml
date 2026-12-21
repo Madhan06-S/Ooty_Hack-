@@ -1,0 +1,4 @@
+image_size: 224
+encoder: "open_clip/ViT-B-32"
+detector: "yolo11n.pt"
+blur_laplacian_min: 50.0

@@ -1,0 +1,19 @@
+observation_id,ground_truth,predicted_class,status,confidence,cluster_id,f0_median_hz,allometry_score,allometry_flag,audio_quality
+OBS_0001,Nilgiritragus hylocrius,Nilgiritragus hylocrius,KNOWN_SPECIES,0.6878,-1,224.83,0.7122,False,0.145
+OBS_0002,Nilgiritragus hylocrius,Nilgiritragus hylocrius,KNOWN_SPECIES,0.6156,-1,219.01,0.7302,False,0.144
+OBS_0003,Nilgiritragus hylocrius,Nilgiritragus hylocrius,KNOWN_SPECIES,0.6657,-1,217.01,0.7364,False,0.145
+OBS_0004,Nilgiritragus hylocrius,Nilgiritragus hylocrius,KNOWN_SPECIES,0.6293,-1,223.5,0.7163,False,0.145
+OBS_0005,Elephas maximus,Elephas maximus,KNOWN_SPECIES,0.6288,-1,79.56,0.5926,False,0.148
+OBS_0006,Elephas maximus,Elephas maximus,KNOWN_SPECIES,0.6141,-1,106.16,0.3954,False,0.145
+OBS_0007,Elephas maximus,Elephas maximus,KNOWN_SPECIES,0.6073,-1,98.66,0.443,False,0.145
+OBS_0008,Elephas maximus,UNKNOWN,UNKNOWN_CANDIDATE,0.6055,0,74.34,,False,0.149
+OBS_0009,Ratufa indica,Ratufa indica,KNOWN_SPECIES,0.6657,-1,1243.14,0.3978,False,0.144
+OBS_0010,Ratufa indica,Ratufa indica,KNOWN_SPECIES,0.673,-1,1239.72,0.3995,False,0.145
+OBS_0011,Ratufa indica,Ratufa indica,KNOWN_SPECIES,0.6147,-1,1248.09,0.3953,False,0.144
+OBS_0012,Ratufa indica,Ratufa indica,KNOWN_SPECIES,0.6309,-1,1239.37,0.3997,False,0.144
+OBS_0013,UNKNOWN,UNKNOWN,UNKNOWN_CANDIDATE,0.0002,1,3168.84,,False,0.144
+OBS_0014,UNKNOWN,UNKNOWN,UNKNOWN_CANDIDATE,0.0002,1,3180.26,,False,0.144
+OBS_0015,UNKNOWN,UNKNOWN,UNKNOWN_CANDIDATE,0.0018,1,3140.96,,False,0.145
+OBS_0016,UNKNOWN,UNKNOWN,UNKNOWN_CANDIDATE,0.0015,1,3162.38,,False,0.144
+OBS_0017,NOISE,UNKNOWN,UNKNOWN_CANDIDATE,0.0,0,60.27,,False,0.154
+OBS_0018,NOISE,UNKNOWN,UNKNOWN_CANDIDATE,0.0001,0,61.11,,False,0.153

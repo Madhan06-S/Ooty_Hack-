@@ -1,0 +1,23 @@
+{
+  "cal_cv_auroc": 0.9161,
+  "cal_cv_brier": 0.1138,
+  "cal_cv_macro_f1": 0.8424,
+  "trends": {
+    "STABLE_OR_UNCERTAIN": 1185,
+    "GENUINE_GAIN": 12,
+    "GENUINE_LOSS": 3
+  },
+  "audit_budget_limit": 30,
+  "audit_cost_used": 30,
+  "audit_sites_selected": 26,
+  "audit_regions_count": {
+    "SOUTH": 10,
+    "NORTH": 9,
+    "CENTRAL": 7
+  },
+  "outputs": {
+    "occupancy_predictions": "outputs/ghost_population/occupancy_predictions.csv",
+    "ecological_trends": "outputs/ghost_population/ecological_trends.csv",
+    "audit_site_plan": "outputs/ghost_population/audit_site_plan.csv"
+  }
+}

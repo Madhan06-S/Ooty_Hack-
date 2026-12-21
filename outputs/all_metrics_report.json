@@ -1,0 +1,61 @@
+{
+  "known_species_metrics": {
+    "n_known_samples": 12,
+    "accuracy": 0.9167,
+    "balanced_accuracy": 0.9167,
+    "precision_macro": 0.75,
+    "recall_macro": 0.6875,
+    "macro_f1": 0.7143,
+    "confusion_matrix_labels": [
+      "Elephas maximus",
+      "Nilgiritragus hylocrius",
+      "Ratufa indica",
+      "UNKNOWN"
+    ],
+    "confusion_matrix": [
+      [
+        3,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "open_set_metrics": {
+    "auroc": 1.0,
+    "aupr": 1.0,
+    "unknown_detection_recall": 1.0,
+    "known_rejection_rate": 0.0833,
+    "brier_score_osr": 0.0886
+  },
+  "clustering_and_allometry": {
+    "unknown_clusters_found": 2,
+    "unknown_silhouette": 0.6008,
+    "allometry_mean_score": 0.538,
+    "allometry_flags": 0
+  },
+  "baseline_cv_models": {
+    "audio_best": "random_forest",
+    "audio_macro_f1": 1.0,
+    "image_best": "random_forest",
+    "image_macro_f1": 0.8333
+  }
+}

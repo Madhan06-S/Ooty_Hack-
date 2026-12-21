@@ -1,0 +1,11 @@
+{
+  "total_processed": 18,
+  "status_counts": {
+    "KNOWN_SPECIES": 11,
+    "UNKNOWN_CANDIDATE": 7
+  },
+  "unknown_clusters_found": 2,
+  "unknown_silhouette": 0.6008,
+  "allometry_flags": 0,
+  "predictions_csv": "outputs/pipeline_predictions.csv"
+}
