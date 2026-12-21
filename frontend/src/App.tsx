@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
-import Lenis from 'lenis';
-import { MotionConfig } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { FolderOpen, RotateCcw } from 'lucide-react';
 import {
   ReadingProgressBar,
   type WorkspaceView,
 } from './components/ReadingProgressBar';
-import { HeroSection } from './components/HeroSection';
-import { ProblemSolutionStep1 } from './components/ProblemSolutionStep1';
-import { EvidenceStrip } from './components/EvidenceStrip';
+import { OverviewPanel } from './components/OverviewPanel';
 import { ModelBenchmarkView } from './components/ModelBenchmarkView';
 import { GhostScrollytelling } from './components/GhostScrollytelling';
 import { CaseStudySite074 } from './components/CaseStudySite074';
@@ -31,7 +28,7 @@ const BASELINE_WORKSPACE: IsolatedDatasetWorkspace = {
   folderPath: '~/ooty_hack/outputs/ghost_population/',
   sourceMode: 'baseline',
   trainingSource:
-    'Verified offline outputs (0.9161 baseline / 0.9645 normalized GroupKFold)',
+    'Offline verified (0.9161 baseline / 0.9645 normalized GroupKFold)',
   createdAt: 'Offline Verified',
   inputFiles: [
     'sites.csv',
@@ -56,37 +53,9 @@ export default function App() {
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>(
     BASELINE_WORKSPACE.id
   );
-  const [activeView, setActiveView] = useState<WorkspaceView>('all');
+  const [activeView, setActiveView] = useState<WorkspaceView>('overview');
 
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 0.95,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
-    const handleAnchorClick = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement | null)?.closest('a[href^="#"]');
-      if (!target) return;
-      const href = target.getAttribute('href');
-      if (!href || href === '#') return;
-      const el = document.querySelector(href);
-      if (el instanceof HTMLElement) {
-        e.preventDefault();
-        lenis.scrollTo(el, { offset: -76 });
-      }
-    };
-
-    document.addEventListener('click', handleAnchorClick);
-
-    // Sync any persisted isolated dataset folders from backend if FastAPI server is running
     fetch('/api/datasets')
       .then((r) => (r.ok ? r.json() : null))
       .then(async (data) => {
@@ -120,15 +89,7 @@ export default function App() {
           setWorkspaces([BASELINE_WORKSPACE, ...loaded]);
         }
       })
-      .catch(() => {
-        // Standalone frontend mode (backend not started) — completely normal
-      });
-
-    return () => {
-      document.removeEventListener('click', handleAnchorClick);
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
+      .catch(() => {});
   }, []);
 
   const activeWs =
@@ -156,12 +117,9 @@ export default function App() {
     }
   };
 
-  const show = (section: WorkspaceView) =>
-    activeView === 'all' || activeView === section;
-
   return (
     <MotionConfig reducedMotion="user">
-      <div className="field-grain relative min-h-screen bg-[#0B0E0C] text-[#B6BCB7]">
+      <div className="flex min-h-screen flex-col bg-[#0D1117] text-[#B0BAC5]">
         <ReadingProgressBar
           workspaces={workspaces}
           activeWorkspaceId={activeWorkspaceId}
@@ -170,19 +128,19 @@ export default function App() {
           onSelectView={setActiveView}
         />
 
-        {/* Isolated Active Dataset Banner */}
-        <div className="border-b border-[#252E29] bg-[#131815] pt-16">
+        {/* Isolated Active Dataset Status Bar */}
+        <div className="border-b border-[#222C36] bg-[#141B22] pt-28 md:pt-16">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs">
-              <FolderOpen className="h-3.5 w-3.5 text-[#4E8C6E]" />
-              <span className="text-[#9DA39E]">Active Folder:</span>
-              <span className="font-semibold text-[#F2EFE9]">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs">
+              <FolderOpen className="h-3.5 w-3.5 text-[#2EA073]" />
+              <span className="text-[#7D8996]">Active Dataset:</span>
+              <span className="font-mono font-medium text-[#F3F5F7]">
                 {activeWs.folderPath}
               </span>
-              <span className="border border-[#4E8C6E]/40 bg-[#4E8C6E]/10 px-2 py-0.5 text-[11px] text-[#4E8C6E]">
+              <span className="rounded bg-[#2EA073]/15 px-2 py-0.5 text-[11px] font-medium text-[#2EA073]">
                 {activeWs.auditSites.length} sites ·{' '}
                 {activeWs.summary.audit.sitesSelected} selected ·{' '}
-                {activeWs.summary.trends.GENUINE_LOSS} losses (isolated)
+                {activeWs.summary.trends.GENUINE_LOSS} losses
               </span>
             </div>
 
@@ -191,84 +149,115 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveWorkspaceId(BASELINE_WORKSPACE.id)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 border border-[#C89B3C]/60 bg-[#C89B3C]/10 px-2.5 py-1 font-mono text-[11px] text-[#F2EFE9] hover:border-[#C89B3C]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#D99B38]/50 bg-[#D99B38]/10 px-2.5 py-1 text-xs font-medium text-[#F3F5F7] hover:border-[#D99B38]"
                 >
                   <RotateCcw className="h-3 w-3" />
-                  <span>Restore Verified Pipeline Outputs</span>
+                  <span>Restore Verified Baseline</span>
                 </button>
               )}
               <button
                 type="button"
-                onClick={() => {
-                  setActiveView('solver');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="cursor-pointer border border-[#252E29] bg-[#0B0E0C] px-2.5 py-1 font-mono text-[11px] text-[#B6BCB7] hover:border-[#4E8C6E] hover:text-[#F2EFE9]"
+                onClick={() => setActiveView('solver')}
+                className="cursor-pointer rounded-md border border-[#222C36] bg-[#19222B] px-2.5 py-1 text-xs font-medium text-[#F3F5F7] hover:border-[#2EA073]"
               >
-                + Upload New Dataset Folder
+                + Upload Dataset Folder
               </button>
             </div>
           </div>
         </div>
 
-        <main>
-          {show('overview') && (
-            <>
-              <HeroSection
-                datasetStats={activeWs.summary.dataset}
-                cameraTrapStats={activeWs.summary.cameraTrapValidation}
-              />
-              <ProblemSolutionStep1 summary={activeWs.summary} />
-              <EvidenceStrip summary={activeWs.summary} />
-            </>
-          )}
+        <main className="flex-1">
+          <AnimatePresence mode="wait">
+            {activeView === 'overview' && (
+              <motion.div
+                key="view-overview"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
+                <OverviewPanel
+                  workspace={activeWs}
+                  onNavigate={setActiveView}
+                />
+              </motion.div>
+            )}
 
-          {show('models') && (
-            <div className="border-b border-[#252E29]">
-              <ModelBenchmarkView
-                leaderboard={activeWs.leaderboard}
-                cameraTrapStats={activeWs.summary.cameraTrapValidation}
-                trainingSource={activeWs.trainingSource}
-              />
-            </div>
-          )}
+            {activeView === 'models' && (
+              <motion.div
+                key="view-models"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
+                <ModelBenchmarkView
+                  leaderboard={activeWs.leaderboard}
+                  cameraTrapStats={activeWs.summary.cameraTrapValidation}
+                  trainingSource={activeWs.trainingSource}
+                />
+              </motion.div>
+            )}
 
-          {show('trends') && (
-            <>
-              <GhostScrollytelling
-                waves={activeWs.waveDiagnostics}
-                trends={activeWs.summary.trends}
-                totalPairs={activeWs.summary.dataset.totalPairs}
-              />
-              <CaseStudySite074
-                hotspotSite={activeWs.hotspotSite}
-                speciesTrends={activeWs.hotspotSpecies}
-              />
-            </>
-          )}
+            {activeView === 'trends' && (
+              <motion.div
+                key="view-trends"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
+                <GhostScrollytelling
+                  waves={activeWs.waveDiagnostics}
+                  trends={activeWs.summary.trends}
+                  totalPairs={activeWs.summary.dataset.totalPairs}
+                />
+                <CaseStudySite074
+                  hotspotSite={activeWs.hotspotSite}
+                  speciesTrends={activeWs.hotspotSpecies}
+                />
+              </motion.div>
+            )}
 
-          {show('audit') && (
-            <AuditPlanner
-              sites={activeWs.auditSites}
-              budgetLimit={activeWs.summary.audit.budgetLimit}
-              budgetUsed={activeWs.summary.audit.budgetUsed}
-              sitesSelected={activeWs.summary.audit.sitesSelected}
-              regionsCount={activeWs.summary.audit.regions}
-            />
-          )}
+            {activeView === 'audit' && (
+              <motion.div
+                key="view-audit"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
+                <AuditPlanner
+                  sites={activeWs.auditSites}
+                  budgetLimit={activeWs.summary.audit.budgetLimit}
+                  budgetUsed={activeWs.summary.audit.budgetUsed}
+                  sitesSelected={activeWs.summary.audit.sitesSelected}
+                  regionsCount={activeWs.summary.audit.regions}
+                />
+              </motion.div>
+            )}
 
-          {show('solver') && (
-            <DatasetWorkspaceManager
-              workspaces={workspaces}
-              activeWorkspaceId={activeWorkspaceId}
-              onSelectWorkspace={setActiveWorkspaceId}
-              onAddWorkspace={handleAddWorkspace}
-              onDeleteWorkspace={handleDeleteWorkspace}
-            />
-          )}
+            {activeView === 'solver' && (
+              <motion.div
+                key="view-solver"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
+                <DatasetWorkspaceManager
+                  workspaces={workspaces}
+                  activeWorkspaceId={activeWorkspaceId}
+                  onSelectWorkspace={setActiveWorkspaceId}
+                  onAddWorkspace={handleAddWorkspace}
+                  onDeleteWorkspace={handleDeleteWorkspace}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </main>
 
-        <MethodologyFooter summary={activeWs.summary} />
+        <MethodologyFooter />
       </div>
     </MotionConfig>
   );

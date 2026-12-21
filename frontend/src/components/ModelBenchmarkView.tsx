@@ -35,114 +35,106 @@ export function ModelBenchmarkView({
       .replace('Calibrated Ensemble (ENS5)', 'Ensemble (ENS5)')
       .replace('Mission 02 Official Baseline', 'Baseline LR'),
     value: Number((row[chartMetric] * 100).toFixed(2)),
-    raw: row[chartMetric],
     isTop: row.model === best?.model,
   }));
 
   return (
     <section
       aria-label="Model Benchmark and Accuracy Validation"
-      className="py-10 sm:py-14"
+      className="py-10 sm:py-12"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+      <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
-            <span className="font-mono text-xs tracking-[0.16em] text-[#4E8C6E] uppercase">
-              Model Architecture &amp; Cross-Validation Benchmark
-            </span>
-            <h2 className="font-editorial mt-2 text-3xl font-normal text-[#F2EFE9] sm:text-4xl">
-              7-model suite + 5-model ensemble under zero-leakage site CV
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-[#B6BCB7]">
-              Evaluated with 5-fold <code className="font-mono text-xs text-[#F2EFE9]">GroupKFold(groups=site_id)</code>{' '}
-              on held-out sites. Normalizing dirty survey keys and adding
-              wave-neighbor, firmware, and time-of-day context boosted unseen-site
-              AUROC from <strong className="text-[#F2EFE9]">0.9161</strong> to{' '}
-              <strong className="text-[#4E8C6E]">{best?.auroc.toFixed(4)}</strong>{' '}
-              and accuracy to{' '}
-              <strong className="text-[#4E8C6E]">
+            <h1 className="font-display text-3xl font-semibold text-[#F3F5F7]">
+              Model Benchmark &amp; Validation
+            </h1>
+            <p className="mt-2 text-[15px] text-[#B0BAC5]">
+              5-fold site-grouped cross-validation (
+              <span className="font-mono text-xs text-[#F3F5F7]">
+                GroupKFold by site_id
+              </span>
+              ) with zero spatial leakage. Cleaning survey keys and adding
+              wave-neighbor context improved AUROC from{' '}
+              <strong className="text-[#F3F5F7]">0.9161</strong> to{' '}
+              <strong className="text-[#2EA073]">{best?.auroc.toFixed(4)}</strong>{' '}
+              and unseen-site accuracy to{' '}
+              <strong className="text-[#2EA073]">
                 {((best?.accuracy ?? 0) * 100).toFixed(2)}%
               </strong>
               .
             </p>
           </div>
-          <div className="border border-[#252E29] bg-[#131815] px-4 py-2.5 font-mono text-xs text-[#B6BCB7]">
+          <div className="rounded-lg border border-[#222C36] bg-[#141B22] px-4 py-2 text-xs text-[#B0BAC5]">
             {trainingSource}
           </div>
         </div>
 
-        {/* Top Highlight Cards */}
-        <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="border border-[#4E8C6E]/50 bg-[#131815] p-6">
-            <div className="flex items-center justify-between font-mono text-xs text-[#4E8C6E]">
-              <span>BEST HELD-OUT AUROC</span>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="rounded-xl border border-[#2EA073]/40 bg-[#141B22] p-6">
+            <div className="flex items-center justify-between text-xs font-medium text-[#2EA073]">
+              <span>Best Held-Out AUROC</span>
               <Award className="h-4 w-4" />
             </div>
-            <div className="font-editorial mt-3 text-4xl text-[#F2EFE9] tabular-nums">
+            <div className="font-display mt-3 text-4xl font-semibold text-[#F3F5F7] tabular-nums">
               {best?.auroc.toFixed(4)}
             </div>
-            <p className="mt-2 text-sm text-[#B6BCB7]">
+            <p className="mt-2 text-sm text-[#B0BAC5]">
               {best?.model} · {((best?.accuracy ?? 0) * 100).toFixed(2)}%
-              out-of-fold accuracy · {best?.brier.toFixed(4)} Brier calibration
+              accuracy · {best?.brier.toFixed(4)} Brier
             </p>
           </div>
 
-          <div className="border border-[#252E29] bg-[#131815] p-6">
-            <div className="flex items-center justify-between font-mono text-xs text-[#C89B3C]">
-              <span>ENSEMBLE ENGINE (ENS5)</span>
+          <div className="rounded-xl border border-[#222C36] bg-[#141B22] p-6">
+            <div className="flex items-center justify-between text-xs font-medium text-[#D99B38]">
+              <span>5-Model Ensemble (ENS5)</span>
               <Layers className="h-4 w-4" />
             </div>
-            <div className="font-editorial mt-3 text-4xl text-[#F2EFE9] tabular-nums">
+            <div className="font-display mt-3 text-4xl font-semibold text-[#F3F5F7] tabular-nums">
               0.9624
             </div>
-            <p className="mt-2 text-sm text-[#B6BCB7]">
-              Blends XGBoost + LightGBM + GradientBoosting + HistGradientBoosting
-              + ExtraTrees (0.0750 Brier).
+            <p className="mt-2 text-sm text-[#B0BAC5]">
+              XGBoost + LightGBM + GradientBoosting + HistGradientBoosting +
+              ExtraTrees (0.0750 Brier).
             </p>
           </div>
 
-          <div className="border border-[#252E29] bg-[#131815] p-6">
-            <div className="flex items-center justify-between font-mono text-xs text-[#9DA39E]">
-              <span>PS2 MULTIMODAL VISION</span>
-              <Cpu className="h-4 w-4 text-[#4E8C6E]" />
+          <div className="rounded-xl border border-[#222C36] bg-[#141B22] p-6">
+            <div className="flex items-center justify-between text-xs font-medium text-[#7D8996]">
+              <span>LILA BC Camera-Trap Check</span>
+              <Cpu className="h-4 w-4 text-[#2EA073]" />
             </div>
-            <div className="font-editorial mt-3 text-4xl text-[#F2EFE9] tabular-nums">
+            <div className="font-display mt-3 text-4xl font-semibold text-[#F3F5F7] tabular-nums">
               {cameraTrapStats.silhouetteScore}
             </div>
-            <p className="mt-2 text-sm text-[#B6BCB7]">
-              {cameraTrapStats.imagesStreamed} LILA BC images →{' '}
-              {cameraTrapStats.encoder} → {cameraTrapStats.clustering} (
-              {cameraTrapStats.clustersFound} clusters, {cameraTrapStats.outliers}{' '}
-              outliers, {cameraTrapStats.lowQualityFlagged}/200 flagged).
+            <p className="mt-2 text-sm text-[#B0BAC5]">
+              {cameraTrapStats.imagesStreamed} real images ·{' '}
+              {cameraTrapStats.clustersFound} clusters ·{' '}
+              {cameraTrapStats.outliers} outliers ·{' '}
+              {cameraTrapStats.lowQualityFlagged}/200 flagged.
             </p>
           </div>
         </div>
 
-        {/* Scientific Integrity Note */}
-        <div className="mb-8 flex items-start gap-3 border border-[#C89B3C]/40 bg-[#C89B3C]/[0.06] px-5 py-4 text-sm text-[#D4D8D5]">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#C89B3C]" />
+        <div className="flex items-start gap-3 rounded-xl border border-[#D99B38]/35 bg-[#D99B38]/10 px-5 py-4 text-sm text-[#F3F5F7]">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#D99B38]" />
           <div>
-            <strong className="text-[#F2EFE9]">
-              Zero-Leakage Scientific Integrity:
-            </strong>{' '}
-            Unseen biological sites naturally contain stochastic sensor misses
-            (e.g., an occupied site registering zero detections across short
-            surveys). We strictly report verified out-of-fold 5-fold{' '}
-            <code className="font-mono text-xs text-[#F2EFE9]">GroupKFold</code>{' '}
-            scores ({((best?.accuracy ?? 0.9017) * 100).toFixed(2)}% accuracy /{' '}
+            <strong>Zero-Leakage Validation:</strong> Biological field surveys
+            include genuine missed detections on occupied sites, so we strictly
+            report out-of-fold 5-fold cross-validation scores (
+            {((best?.accuracy ?? 0.9017) * 100).toFixed(2)}% accuracy /{' '}
             {(best?.auroc ?? 0.9645).toFixed(4)} AUROC) rather than inflating
-            training-set fit to 100%.
+            training fit to 100%.
           </div>
         </div>
 
-        {/* Chart + Leaderboard Table */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="border border-[#252E29] bg-[#131815] p-6 lg:col-span-5">
+          <div className="rounded-xl border border-[#222C36] bg-[#141B22] p-6 lg:col-span-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-editorial text-xl text-[#F2EFE9]">
+              <h2 className="text-lg font-semibold text-[#F3F5F7]">
                 Model Comparison (%)
-              </h3>
-              <div className="flex gap-1 border border-[#252E29] bg-[#0B0E0C] p-1 font-mono text-[11px]">
+              </h2>
+              <div className="flex gap-1 rounded-lg border border-[#222C36] bg-[#0D1117] p-1 text-xs font-medium">
                 {(
                   [
                     ['auroc', 'AUROC'],
@@ -154,10 +146,10 @@ export function ModelBenchmarkView({
                     key={k}
                     type="button"
                     onClick={() => setChartMetric(k)}
-                    className={`cursor-pointer px-2.5 py-1 transition-colors ${
+                    className={`cursor-pointer rounded-md px-2.5 py-1 transition-colors ${
                       chartMetric === k
-                        ? 'bg-[#181F1B] text-[#4E8C6E]'
-                        : 'text-[#9DA39E] hover:text-[#F2EFE9]'
+                        ? 'bg-[#19222B] text-[#2EA073]'
+                        : 'text-[#8B97A4] hover:text-[#F3F5F7]'
                     }`}
                   >
                     {lbl}
@@ -166,51 +158,55 @@ export function ModelBenchmarkView({
               </div>
             </div>
 
-            <div className="h-[340px] w-full">
+            <div className="h-[350px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={chartData}
                   layout="vertical"
                   margin={{ top: 4, right: 20, left: 6, bottom: 4 }}
                 >
-                  <CartesianGrid stroke="#252E29" strokeDasharray="2 4" horizontal={false} />
+                  <CartesianGrid
+                    stroke="#222C36"
+                    strokeDasharray="3 3"
+                    horizontal={false}
+                  />
                   <XAxis
                     type="number"
                     domain={[80, 100]}
-                    stroke="#8A928C"
-                    tick={{ fill: '#B6BCB7', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                    stroke="#7D8996"
+                    tick={{ fill: '#B0BAC5', fontSize: 11, fontFamily: 'Inter' }}
                     unit="%"
                   />
                   <YAxis
                     type="category"
                     dataKey="name"
-                    width={120}
-                    stroke="#8A928C"
-                    tick={{ fill: '#F2EFE9', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                    width={122}
+                    stroke="#7D8996"
+                    tick={{ fill: '#F3F5F7', fontSize: 11, fontFamily: 'Inter' }}
                   />
                   <Tooltip
-                    cursor={{ fill: '#181F1B' }}
+                    cursor={{ fill: '#19222B' }}
                     content={({ active, payload }) => {
                       if (!active || !payload?.length) return null;
                       const d = payload[0].payload as { name: string; value: number };
                       return (
-                        <div className="border border-[#252E29] bg-[#0B0E0C] px-3 py-2 font-mono text-xs text-[#F2EFE9]">
-                          <div>{d.name}</div>
-                          <div className="text-[#4E8C6E]">{d.value}%</div>
+                        <div className="rounded-lg border border-[#222C36] bg-[#0D1117] px-3 py-2 text-xs text-[#F3F5F7]">
+                          <div className="font-medium">{d.name}</div>
+                          <div className="font-mono text-[#2EA073]">{d.value}%</div>
                         </div>
                       );
                     }}
                   />
-                  <Bar dataKey="value" barSize={18} radius={[0, 2, 2, 0]}>
+                  <Bar dataKey="value" barSize={18} radius={[0, 4, 4, 0]}>
                     {chartData.map((entry) => (
                       <Cell
                         key={entry.name}
                         fill={
                           entry.isTop
-                            ? '#4E8C6E'
+                            ? '#2EA073'
                             : entry.name === 'Baseline LR'
-                              ? '#C89B3C'
-                              : '#5C7668'
+                              ? '#D99B38'
+                              : '#476A7C'
                         }
                       />
                     ))}
@@ -220,16 +216,16 @@ export function ModelBenchmarkView({
             </div>
           </div>
 
-          <div className="border border-[#252E29] bg-[#131815] lg:col-span-7">
-            <div className="border-b border-[#252E29] px-6 py-4">
-              <h3 className="font-editorial text-xl text-[#F2EFE9]">
+          <div className="overflow-hidden rounded-xl border border-[#222C36] bg-[#141B22] lg:col-span-7">
+            <div className="border-b border-[#222C36] px-6 py-4">
+              <h2 className="text-lg font-semibold text-[#F3F5F7]">
                 5-Fold Site-Grouped Cross-Validation Leaderboard
-              </h3>
+              </h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[#252E29] bg-[#131815] font-mono text-[11px] tracking-wider text-[#9DA39E] uppercase">
+                  <tr className="border-b border-[#222C36] bg-[#19222B] text-xs font-medium text-[#8B97A4]">
                     <th className="px-5 py-3">Model</th>
                     <th className="px-4 py-3 text-right">AUROC</th>
                     <th className="px-4 py-3 text-right">Accuracy</th>
@@ -237,34 +233,34 @@ export function ModelBenchmarkView({
                     <th className="px-4 py-3 text-right">Brier</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#252E29]/70 text-sm">
+                <tbody className="divide-y divide-[#222C36]/70 text-sm">
                   {leaderboard.map((row, idx) => (
                     <tr
                       key={row.model}
                       className={
                         idx === 0
-                          ? 'bg-[#4E8C6E]/10'
-                          : 'hover:bg-[#181F1B]'
+                          ? 'bg-[#2EA073]/10'
+                          : 'hover:bg-[#19222B]/70'
                       }
                     >
                       <td className="px-5 py-3">
-                        <div className="font-medium text-[#F2EFE9]">
+                        <div className="font-medium text-[#F3F5F7]">
                           {row.model}
                         </div>
-                        <div className="font-mono text-[11px] text-[#9DA39E]">
+                        <div className="text-xs text-[#7D8996]">
                           {row.family}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs font-semibold text-[#4E8C6E] tabular-nums">
+                      <td className="px-4 py-3 text-right font-mono text-xs font-semibold text-[#2EA073] tabular-nums">
                         {row.auroc.toFixed(4)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs text-[#F2EFE9] tabular-nums">
+                      <td className="px-4 py-3 text-right font-mono text-xs text-[#F3F5F7] tabular-nums">
                         {(row.accuracy * 100).toFixed(2)}%
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs text-[#F2EFE9] tabular-nums">
+                      <td className="px-4 py-3 text-right font-mono text-xs text-[#F3F5F7] tabular-nums">
                         {row.macro_f1.toFixed(4)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs text-[#B6BCB7] tabular-nums">
+                      <td className="px-4 py-3 text-right font-mono text-xs text-[#B0BAC5] tabular-nums">
                         {row.brier.toFixed(4)}
                       </td>
                     </tr>
