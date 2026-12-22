@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { FolderOpen, RotateCcw } from 'lucide-react';
 import {
   ReadingProgressBar,
   type WorkspaceView,
@@ -119,7 +118,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-[#0D1117] text-[#B0BAC5]">
+      <div className="flex min-h-screen flex-col bg-[#F4F7F4] text-[#3B5147]">
         <ReadingProgressBar
           workspaces={workspaces}
           activeWorkspaceId={activeWorkspaceId}
@@ -128,45 +127,7 @@ export default function App() {
           onSelectView={setActiveView}
         />
 
-        {/* Isolated Active Dataset Status Bar */}
-        <div className="border-b border-[#222C36] bg-[#141B22] pt-28 md:pt-16">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center gap-2.5 text-xs">
-              <FolderOpen className="h-3.5 w-3.5 text-[#2EA073]" />
-              <span className="text-[#7D8996]">Active Dataset:</span>
-              <span className="font-mono font-medium text-[#F3F5F7]">
-                {activeWs.folderPath}
-              </span>
-              <span className="rounded bg-[#2EA073]/15 px-2 py-0.5 text-[11px] font-medium text-[#2EA073]">
-                {activeWs.auditSites.length} sites ·{' '}
-                {activeWs.summary.audit.sitesSelected} selected ·{' '}
-                {activeWs.summary.trends.GENUINE_LOSS} losses
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {activeWorkspaceId !== BASELINE_WORKSPACE.id && (
-                <button
-                  type="button"
-                  onClick={() => setActiveWorkspaceId(BASELINE_WORKSPACE.id)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#D99B38]/50 bg-[#D99B38]/10 px-2.5 py-1 text-xs font-medium text-[#F3F5F7] hover:border-[#D99B38]"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Restore Verified Baseline</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setActiveView('solver')}
-                className="cursor-pointer rounded-md border border-[#222C36] bg-[#19222B] px-2.5 py-1 text-xs font-medium text-[#F3F5F7] hover:border-[#2EA073]"
-              >
-                + Upload Dataset Folder
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <main className="flex-1">
+        <main className="flex-1 pt-24 md:pt-16">
           <AnimatePresence mode="wait">
             {activeView === 'overview' && (
               <motion.div
