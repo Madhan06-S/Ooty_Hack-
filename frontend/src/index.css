@@ -8,22 +8,38 @@
 
 @layer base {
   html {
-    background-color: #0D1117;
-    color: #B0BAC5;
+    background-color: #F8FAFC;
+    color: #475569;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 15px;
     line-height: 1.6;
+    scroll-behavior: smooth;
   }
 
   body {
     overflow-x: clip;
-    background-color: #0D1117;
+    background-color: #F8FAFC;
   }
 
   h1, h2, h3, h4 {
     font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-    letter-spacing: -0.02em;
-    color: #F3F5F7;
+    letter-spacing: -0.025em;
+    color: #0F172A;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #F1F5F9;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
   }
 }
 

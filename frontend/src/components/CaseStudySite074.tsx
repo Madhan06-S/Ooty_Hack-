@@ -32,29 +32,29 @@ export function CaseStudySite074({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-xl border border-[#222C36] bg-[#141B22] p-6 lg:col-span-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#E05A47]/40 bg-[#E05A47]/10 px-3 py-1 text-xs font-medium text-[#E05A47]">
+          <div className="rounded-2xl border border-[#DCE5DD] bg-[#FFFFFF] p-6 lg:col-span-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#D9483B]/40 bg-[#D9483B]/10 px-3 py-1 text-xs font-medium text-[#D9483B]">
               <AlertTriangle className="h-3.5 w-3.5" />
               <span>Priority Hotspot Spotlight</span>
             </div>
 
-            <h2 className="font-display mt-4 text-3xl font-semibold text-[#F3F5F7]">
-              {siteId} <span className="text-[#E05A47]">({region})</span>
+            <h2 className="font-display mt-4 text-3xl font-semibold text-[#12261D]">
+              {siteId} <span className="text-[#D9483B]">({region})</span>
             </h2>
 
-            <p className="mt-3 text-sm leading-relaxed text-[#B0BAC5]">
+            <p className="mt-3 text-sm leading-relaxed text-[#3B5147]">
               {losses.length > 0 ? (
                 <>
                   All {losses.length} genuine local species losses in this
                   dataset concentrate at{' '}
-                  <strong className="text-[#F3F5F7]">{siteId}</strong> (elev{' '}
+                  <strong className="text-[#12261D]">{siteId}</strong> (elev{' '}
                   {elev.toLocaleString()} m, canopy {canopy}, isolation{' '}
                   {isolation}).
                 </>
               ) : (
                 <>
                   Highest-priority site in this dataset:{' '}
-                  <strong className="text-[#F3F5F7]">{siteId}</strong> (elev{' '}
+                  <strong className="text-[#12261D]">{siteId}</strong> (elev{' '}
                   {elev.toLocaleString()} m, canopy {canopy}, isolation{' '}
                   {isolation}).
                 </>
@@ -62,34 +62,34 @@ export function CaseStudySite074({
             </p>
 
             <div className="mt-6 grid grid-cols-2 gap-3">
-              <div className="rounded-lg border border-[#222C36] bg-[#0D1117] p-4">
-                <div className="text-xs text-[#7D8996]">Priority Score</div>
-                <div className="font-display mt-1 text-3xl font-semibold text-[#E05A47] tabular-nums">
+              <div className="rounded-lg border border-[#DCE5DD] bg-[#F4F7F4] p-4">
+                <div className="text-xs text-[#5E7368]">Priority Score</div>
+                <div className="font-display mt-1 text-3xl font-semibold text-[#D9483B] tabular-nums">
                   {score.toFixed(2)}
                 </div>
-                <div className="mt-1 text-xs text-[#B0BAC5]">
+                <div className="mt-1 text-xs text-[#3B5147]">
                   Rank #1 priority site
                 </div>
               </div>
-              <div className="rounded-lg border border-[#222C36] bg-[#0D1117] p-4">
-                <div className="text-xs text-[#7D8996]">Audit Cost</div>
-                <div className="font-display mt-1 text-3xl font-semibold text-[#F3F5F7] tabular-nums">
+              <div className="rounded-lg border border-[#DCE5DD] bg-[#F4F7F4] p-4">
+                <div className="text-xs text-[#5E7368]">Audit Cost</div>
+                <div className="font-display mt-1 text-3xl font-semibold text-[#12261D] tabular-nums">
                   {cost} {cost === 1 ? 'unit' : 'units'}
                 </div>
-                <div className="mt-1 text-xs text-[#2EA073]">
+                <div className="mt-1 text-xs text-[#16795A]">
                   Selected for first visit
                 </div>
               </div>
             </div>
 
             {siteId === 'SITE-074' && (
-              <div className="mt-5 rounded-lg border border-[#222C36] bg-[#0D1117] p-4">
-                <div className="text-xs font-semibold text-[#D99B38]">
+              <div className="mt-5 rounded-lg border border-[#DCE5DD] bg-[#F4F7F4] p-4">
+                <div className="text-xs font-semibold text-[#C77A12]">
                   Why Raw Counts Missed SP06 &amp; SP09
                 </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#B0BAC5]">
+                <p className="mt-1.5 text-sm leading-relaxed text-[#3B5147]">
                   Raw sensors logged{' '}
-                  <span className="font-mono text-xs text-[#F3F5F7]">
+                  <span className="font-mono text-xs text-[#12261D]">
                     0 → 0
                   </span>{' '}
                   for both SP06 and SP09. Effort- and habitat-weighted occupancy
@@ -99,13 +99,13 @@ export function CaseStudySite074({
             )}
           </div>
 
-          <div className="rounded-xl border border-[#222C36] bg-[#141B22] p-6 lg:col-span-7">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#222C36] pb-4">
+          <div className="rounded-2xl border border-[#DCE5DD] bg-[#FFFFFF] p-6 lg:col-span-7">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE5DD] pb-4">
               <div>
-                <h3 className="text-lg font-semibold text-[#F3F5F7]">
+                <h3 className="text-lg font-semibold text-[#12261D]">
                   W0 → W3 Occupancy Drop Bars ({siteId})
                 </h3>
-                <p className="mt-0.5 text-xs text-[#7D8996]">
+                <p className="mt-0.5 text-xs text-[#5E7368]">
                   {losses.length > 0 && !showAllSpecies
                     ? `Showing ${losses.length} genuine losses (${losses.map((l) => l.species_id).join(', ')})`
                     : `Showing all ${speciesTrends.length} species at ${siteId}`}
@@ -116,7 +116,7 @@ export function CaseStudySite074({
                 <button
                   type="button"
                   onClick={() => setShowAllSpecies((v) => !v)}
-                  className="cursor-pointer rounded-lg border border-[#222C36] bg-[#19222B] px-3 py-1.5 text-xs font-medium text-[#F3F5F7] transition-colors hover:border-[#2EA073]"
+                  className="cursor-pointer rounded-lg border border-[#DCE5DD] bg-[#F1F5F1] px-3 py-1.5 text-xs font-medium text-[#12261D] transition-colors hover:border-[#16795A]"
                 >
                   {showAllSpecies
                     ? `Show ${losses.length} Losses Only`
@@ -138,36 +138,36 @@ export function CaseStudySite074({
                     key={sp.species_id}
                     className={`rounded-lg border p-4 ${
                       isLoss
-                        ? 'border-[#E05A47]/45 bg-[#E05A47]/10'
-                        : 'border-[#222C36] bg-[#0D1117]'
+                        ? 'border-[#D9483B]/45 bg-[#D9483B]/10'
+                        : 'border-[#DCE5DD] bg-[#F4F7F4]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <span
                           className={`font-mono text-sm font-semibold ${
-                            isLoss ? 'text-[#E05A47]' : 'text-[#F3F5F7]'
+                            isLoss ? 'text-[#D9483B]' : 'text-[#12261D]'
                           }`}
                         >
                           {sp.species_id}
                         </span>
-                        <span className="text-sm text-[#B0BAC5] capitalize">
+                        <span className="text-sm text-[#3B5147] capitalize">
                           {sp.guild}
                         </span>
-                        <span className="rounded bg-[#19222B] px-2 py-0.5 font-mono text-[11px] text-[#7D8996]">
+                        <span className="rounded bg-[#F1F5F1] px-2 py-0.5 font-mono text-[11px] text-[#5E7368]">
                           Wt {sp.conservation_weight}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
-                        <span className="text-[#7D8996]">
+                        <span className="text-[#5E7368]">
                           Raw: {sp.raw_start} → {sp.raw_end}
                         </span>
                         <span
                           className={`rounded px-2 py-0.5 font-medium ${
                             isLoss
-                              ? 'bg-[#E05A47]/20 text-[#E05A47]'
-                              : 'bg-[#19222B] text-[#B0BAC5]'
+                              ? 'bg-[#D9483B]/20 text-[#D9483B]'
+                              : 'bg-[#F1F5F1] text-[#3B5147]'
                           }`}
                         >
                           Δ {sp.delta_prob > 0 ? '+' : ''}
@@ -177,13 +177,13 @@ export function CaseStudySite074({
                     </div>
 
                     <div className="mt-3">
-                      <div className="mb-1 flex justify-between font-mono text-xs text-[#7D8996]">
+                      <div className="mb-1 flex justify-between font-mono text-xs text-[#5E7368]">
                         <span>0%</span>
                         <span>
                           W0: {startPct.toFixed(1)}% → W3:{' '}
                           <strong
                             className={
-                              isLoss ? 'text-[#E05A47]' : 'text-[#F3F5F7]'
+                              isLoss ? 'text-[#D9483B]' : 'text-[#12261D]'
                             }
                           >
                             {endPct.toFixed(1)}%
@@ -192,27 +192,27 @@ export function CaseStudySite074({
                         <span>100%</span>
                       </div>
 
-                      <div className="relative h-4 w-full rounded-full bg-[#19222B]">
+                      <div className="relative h-4 w-full rounded-full bg-[#F1F5F1]">
                         <div
                           style={{ left: `${leftPct}%`, width: `${spanPct}%` }}
                           className={`absolute top-1/2 h-[3px] -translate-y-1/2 ${
                             isLoss
-                              ? 'bg-[#E05A47]'
+                              ? 'bg-[#D9483B]'
                               : sp.delta_prob >= 0
-                                ? 'bg-[#2EA073]'
-                                : 'bg-[#D99B38]'
+                                ? 'bg-[#16795A]'
+                                : 'bg-[#C77A12]'
                           }`}
                         />
                         <div
                           style={{ left: `${startPct}%` }}
-                          className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#F3F5F7] bg-[#0D1117]"
+                          className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#12261D] bg-[#F4F7F4]"
                         />
                         <div
                           style={{ left: `${endPct}%` }}
                           className={`absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ${
                             isLoss
-                              ? 'bg-[#E05A47] ring-4 ring-[#E05A47]/25'
-                              : 'bg-[#2EA073]'
+                              ? 'bg-[#D9483B] ring-4 ring-[#D9483B]/25'
+                              : 'bg-[#16795A]'
                           }`}
                         />
                       </div>
