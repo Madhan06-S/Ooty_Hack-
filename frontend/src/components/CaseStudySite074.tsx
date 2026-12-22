@@ -28,9 +28,9 @@ export function CaseStudySite074({
   return (
     <section
       aria-label={`Hotspot Case Study — ${siteId}`}
-      className="pt-4 pb-12"
+      className="pt-4 pb-8"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="rounded-2xl border border-[#DCE5DD] bg-[#FFFFFF] p-6 lg:col-span-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#D9483B]/40 bg-[#D9483B]/10 px-3 py-1 text-xs font-medium text-[#D9483B]">

@@ -11,32 +11,72 @@ interface OverviewPanelProps {
 export function OverviewPanel({ workspace, onNavigate }: OverviewPanelProps) {
   const { summary, leaderboard, auditSites } = workspace;
   const topModel = leaderboard[0];
-  const topSites = auditSites.slice(0, 5);
+  const topSites = auditSites.slice(0, 8);
 
   return (
-    <section className="py-8 sm:py-10">
-      <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
-        {/* Clean Interactive 3D Hero */}
-        <div className="relative">
+    <section className="flex w-full flex-col gap-4 px-6 py-4 lg:h-[calc(100vh-110px)] lg:overflow-hidden lg:px-8">
+      {/* 4 Full-Width KPI Cards */}
+      <div className="grid shrink-0 grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5">
+          <div className="text-xs font-medium text-[#64748B]">
+            Model Accuracy
+          </div>
+          <div className="font-display mt-1 text-2xl font-bold text-[#0F172A] tabular-nums sm:text-3xl">
+            {(topModel.accuracy * 100).toFixed(1)}%
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5">
+          <div className="text-xs font-medium text-[#64748B]">
+            Genuine Losses
+          </div>
+          <div className="font-display mt-1 text-2xl font-bold text-[#E11D48] tabular-nums sm:text-3xl">
+            {summary.trends.GENUINE_LOSS}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5">
+          <div className="text-xs font-medium text-[#64748B]">
+            Priority Audit Sites
+          </div>
+          <div className="font-display mt-1 text-2xl font-bold text-[#059669] tabular-nums sm:text-3xl">
+            {summary.audit.sitesSelected}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5">
+          <div className="text-xs font-medium text-[#64748B]">
+            Budget Allocated
+          </div>
+          <div className="font-display mt-1 text-2xl font-bold text-[#D97706] tabular-nums sm:text-3xl">
+            {summary.audit.budgetUsed}/{summary.audit.budgetLimit}
+          </div>
+        </div>
+      </div>
+
+      {/* Full-Screen 12-Column Split: 3D Canopy Hero (8 cols) + Top Priority Sites (4 cols) */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="relative min-h-[380px] lg:col-span-8 lg:h-full lg:min-h-0">
           <CanopyScene3D
             sites={auditSites}
             onSelectSite={() => onNavigate('audit')}
+            heightClass="h-[380px] lg:h-full"
           />
 
-          <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md">
-            <div className="pointer-events-auto rounded-2xl border border-[#E2E8F0] bg-white/95 p-6 shadow-md backdrop-blur-md">
-              <h1 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
+          <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-md">
+            <div className="pointer-events-auto rounded-2xl border border-[#E2E8F0] bg-white/95 p-5 shadow-md backdrop-blur-md">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
                 Beyond the Canopy
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
                 Wildlife monitoring and ranger audit planning for the Nilgiris
                 forest reserve.
               </p>
-              <div className="mt-5 flex flex-wrap gap-2.5">
+              <div className="mt-4 flex flex-wrap gap-2.5">
                 <button
                   type="button"
                   onClick={() => onNavigate('audit')}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#047857]"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#047857]"
                 >
                   <span>Explore Audit Plan</span>
                   <ArrowRight className="h-4 w-4" />
@@ -44,7 +84,7 @@ export function OverviewPanel({ workspace, onNavigate }: OverviewPanelProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('solver')}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
                 >
                   <Upload className="h-4 w-4 text-[#059669]" />
                   <span>Upload Data</span>
@@ -54,48 +94,8 @@ export function OverviewPanel({ workspace, onNavigate }: OverviewPanelProps) {
           </div>
         </div>
 
-        {/* 4 Clean KPI Cards */}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-            <div className="text-xs font-medium text-[#64748B]">
-              Model Accuracy
-            </div>
-            <div className="font-display mt-1.5 text-3xl font-bold text-[#0F172A] tabular-nums">
-              {(topModel.accuracy * 100).toFixed(1)}%
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-            <div className="text-xs font-medium text-[#64748B]">
-              Genuine Losses
-            </div>
-            <div className="font-display mt-1.5 text-3xl font-bold text-[#E11D48] tabular-nums">
-              {summary.trends.GENUINE_LOSS}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-            <div className="text-xs font-medium text-[#64748B]">
-              Priority Audit Sites
-            </div>
-            <div className="font-display mt-1.5 text-3xl font-bold text-[#059669] tabular-nums">
-              {summary.audit.sitesSelected}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-            <div className="text-xs font-medium text-[#64748B]">
-              Budget Allocated
-            </div>
-            <div className="font-display mt-1.5 text-3xl font-bold text-[#D97706] tabular-nums">
-              {summary.audit.budgetUsed}/{summary.audit.budgetLimit}
-            </div>
-          </div>
-        </div>
-
-        {/* Clean Top Priority Sites List */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
-          <div className="mb-4 flex items-center justify-between">
+        <div className="flex min-h-[320px] flex-col rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-4 lg:h-full lg:min-h-0">
+          <div className="mb-3 flex shrink-0 items-center justify-between border-b border-[#F1F5F9] pb-3">
             <h2 className="text-base font-bold text-[#0F172A]">
               Top Priority Sites
             </h2>
@@ -108,13 +108,13 @@ export function OverviewPanel({ workspace, onNavigate }: OverviewPanelProps) {
             </button>
           </div>
 
-          <div className="divide-y divide-[#F1F5F9]">
+          <div className="min-h-0 flex-1 divide-y divide-[#F1F5F9] overflow-y-auto pr-1">
             {topSites.map((s, idx) => (
               <button
                 key={s.site_id}
                 type="button"
                 onClick={() => onNavigate('audit')}
-                className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-3 text-left transition-colors hover:bg-[#F8FAFC]"
+                className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#F8FAFC]"
               >
                 <div className="flex items-center gap-3">
                   <span

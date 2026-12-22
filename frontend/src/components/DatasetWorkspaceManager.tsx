@@ -169,9 +169,9 @@ export function DatasetWorkspaceManager({
   return (
     <section
       aria-label="Isolated Dataset Folder Uploader and Reproducibility"
-      className="py-10 sm:py-12"
+      className="py-6 sm:py-8"
     >
-      <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+      <div className="w-full space-y-6 px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
             <h1 className="font-display text-3xl font-semibold text-[#12261D]">
