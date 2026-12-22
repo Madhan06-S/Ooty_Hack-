@@ -45,7 +45,7 @@ export function ReadingProgressBar({
         style={{ scaleX }}
         className="h-[3px] w-full origin-left bg-gradient-to-r from-[#16795A] via-[#3CA67E] to-[#D98218]"
       />
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-6 lg:px-8">
         <button
           type="button"
           onClick={() => {
@@ -109,7 +109,7 @@ export function ReadingProgressBar({
               aria-label="Active dataset folder"
               value={activeWorkspaceId}
               onChange={(e) => onSelectWorkspace(e.target.value)}
-              className="max-w-[165px] cursor-pointer bg-transparent text-xs font-semibold text-[#12261D] focus:outline-none"
+              className="max-w-[240px] cursor-pointer bg-transparent text-xs font-semibold text-[#12261D] focus:outline-none"
             >
               {workspaces.map((ws) => (
                 <option

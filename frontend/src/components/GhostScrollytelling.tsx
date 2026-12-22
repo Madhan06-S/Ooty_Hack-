@@ -69,9 +69,9 @@ export function GhostScrollytelling({
   return (
     <section
       aria-label="Why Raw Counts Lie across Waves W0 to W3"
-      className="pt-8 pb-6 sm:pt-10"
+      className="pt-6 pb-6 sm:pt-8"
     >
-      <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+      <div className="w-full space-y-6 px-6 lg:px-8">
         <div className="max-w-3xl">
           <h1 className="font-display text-3xl font-semibold text-[#12261D]">
             Sampling Bias &amp; Ecological Trends (W0 → W3)

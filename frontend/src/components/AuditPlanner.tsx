@@ -120,9 +120,9 @@ export function AuditPlanner({
   return (
     <section
       aria-label="Field-Verification Audit Plan"
-      className="py-8 sm:py-10"
+      className="py-6 sm:py-8"
     >
-      <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+      <div className="w-full space-y-6 px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
             <h1 className="font-display text-3xl font-semibold text-[#12261D]">

@@ -357,6 +357,10 @@ export function CanopyScene3D({
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', onResize);
+    const ro = new ResizeObserver(() => onResize());
+    ro.observe(container);
+    // Sync once after flex layout settles
+    requestAnimationFrame(onResize);
 
     // Gentle Continuous Animation Loop
     let animId = 0;
@@ -401,6 +405,7 @@ export function CanopyScene3D({
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', onResize);
+      ro.disconnect();
       dom.removeEventListener('pointermove', onPointerMove);
       dom.removeEventListener('click', onClick);
       controls.dispose();
@@ -419,7 +424,7 @@ export function CanopyScene3D({
   }
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-[#E2E8F0] bg-gradient-to-b from-[#DCEEF5] via-[#EAF4F2] to-[#E3F0E6] shadow-sm">
+    <div className="relative h-full w-full overflow-hidden rounded-2xl border border-[#E2E8F0] bg-gradient-to-b from-[#DCEEF5] via-[#EAF4F2] to-[#E3F0E6] shadow-sm">
       <div ref={containerRef} className={`${heightClass} w-full`} />
 
       {/* Clean Minimal Controls */}
