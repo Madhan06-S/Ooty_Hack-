@@ -1,0 +1,221 @@
+{
+  "baselineBrier": 0.1138,
+  "optimizedLrBrier": 0.072,
+  "ens5Brier": 0.075,
+  "baselineBins": [
+    {
+      "bin": "0-10%",
+      "midpoint": 0.05,
+      "count": 532,
+      "meanPredicted": 0.0516,
+      "observedRate": 0.0771
+    },
+    {
+      "bin": "10-20%",
+      "midpoint": 0.15,
+      "count": 308,
+      "meanPredicted": 0.1427,
+      "observedRate": 0.1169
+    },
+    {
+      "bin": "20-30%",
+      "midpoint": 0.25,
+      "count": 221,
+      "meanPredicted": 0.246,
+      "observedRate": 0.2715
+    },
+    {
+      "bin": "30-40%",
+      "midpoint": 0.35,
+      "count": 139,
+      "meanPredicted": 0.3509,
+      "observedRate": 0.3453
+    },
+    {
+      "bin": "40-50%",
+      "midpoint": 0.45,
+      "count": 119,
+      "meanPredicted": 0.4465,
+      "observedRate": 0.395
+    },
+    {
+      "bin": "50-60%",
+      "midpoint": 0.55,
+      "count": 103,
+      "meanPredicted": 0.5476,
+      "observedRate": 0.5243
+    },
+    {
+      "bin": "60-70%",
+      "midpoint": 0.65,
+      "count": 110,
+      "meanPredicted": 0.6467,
+      "observedRate": 0.6455
+    },
+    {
+      "bin": "70-80%",
+      "midpoint": 0.75,
+      "count": 102,
+      "meanPredicted": 0.7523,
+      "observedRate": 0.7353
+    },
+    {
+      "bin": "80-90%",
+      "midpoint": 0.85,
+      "count": 144,
+      "meanPredicted": 0.8529,
+      "observedRate": 0.8889
+    },
+    {
+      "bin": "90-100%",
+      "midpoint": 0.95,
+      "count": 682,
+      "meanPredicted": 0.9767,
+      "observedRate": 0.9648
+    }
+  ],
+  "optimizedLrBins": [
+    {
+      "bin": "0-10%",
+      "midpoint": 0.05,
+      "count": 836,
+      "meanPredicted": 0.0283,
+      "observedRate": 0.0359
+    },
+    {
+      "bin": "10-20%",
+      "midpoint": 0.15,
+      "count": 178,
+      "meanPredicted": 0.1434,
+      "observedRate": 0.1348
+    },
+    {
+      "bin": "20-30%",
+      "midpoint": 0.25,
+      "count": 90,
+      "meanPredicted": 0.2513,
+      "observedRate": 0.2667
+    },
+    {
+      "bin": "30-40%",
+      "midpoint": 0.35,
+      "count": 72,
+      "meanPredicted": 0.3477,
+      "observedRate": 0.4306
+    },
+    {
+      "bin": "40-50%",
+      "midpoint": 0.45,
+      "count": 65,
+      "meanPredicted": 0.4514,
+      "observedRate": 0.4
+    },
+    {
+      "bin": "50-60%",
+      "midpoint": 0.55,
+      "count": 62,
+      "meanPredicted": 0.5473,
+      "observedRate": 0.5645
+    },
+    {
+      "bin": "60-70%",
+      "midpoint": 0.65,
+      "count": 65,
+      "meanPredicted": 0.6544,
+      "observedRate": 0.6308
+    },
+    {
+      "bin": "70-80%",
+      "midpoint": 0.75,
+      "count": 64,
+      "meanPredicted": 0.747,
+      "observedRate": 0.7969
+    },
+    {
+      "bin": "80-90%",
+      "midpoint": 0.85,
+      "count": 100,
+      "meanPredicted": 0.8486,
+      "observedRate": 0.81
+    },
+    {
+      "bin": "90-100%",
+      "midpoint": 0.95,
+      "count": 868,
+      "meanPredicted": 0.9859,
+      "observedRate": 0.9793
+    }
+  ],
+  "ens5Bins": [
+    {
+      "bin": "0-10%",
+      "midpoint": 0.05,
+      "count": 793,
+      "meanPredicted": 0.0369,
+      "observedRate": 0.0328
+    },
+    {
+      "bin": "10-20%",
+      "midpoint": 0.15,
+      "count": 186,
+      "meanPredicted": 0.1435,
+      "observedRate": 0.1344
+    },
+    {
+      "bin": "20-30%",
+      "midpoint": 0.25,
+      "count": 106,
+      "meanPredicted": 0.2384,
+      "observedRate": 0.3019
+    },
+    {
+      "bin": "30-40%",
+      "midpoint": 0.35,
+      "count": 74,
+      "meanPredicted": 0.346,
+      "observedRate": 0.3514
+    },
+    {
+      "bin": "40-50%",
+      "midpoint": 0.45,
+      "count": 60,
+      "meanPredicted": 0.4525,
+      "observedRate": 0.45
+    },
+    {
+      "bin": "50-60%",
+      "midpoint": 0.55,
+      "count": 77,
+      "meanPredicted": 0.5417,
+      "observedRate": 0.4286
+    },
+    {
+      "bin": "60-70%",
+      "midpoint": 0.65,
+      "count": 81,
+      "meanPredicted": 0.6468,
+      "observedRate": 0.6049
+    },
+    {
+      "bin": "70-80%",
+      "midpoint": 0.75,
+      "count": 76,
+      "meanPredicted": 0.754,
+      "observedRate": 0.7763
+    },
+    {
+      "bin": "80-90%",
+      "midpoint": 0.85,
+      "count": 131,
+      "meanPredicted": 0.853,
+      "observedRate": 0.8473
+    },
+    {
+      "bin": "90-100%",
+      "midpoint": 0.95,
+      "count": 816,
+      "meanPredicted": 0.9768,
+      "observedRate": 0.9865
+    }
+  ]
+}

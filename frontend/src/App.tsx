@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { FolderOpen, RotateCcw } from 'lucide-react';
-import {
-  ReadingProgressBar,
-  type WorkspaceView,
-} from './components/ReadingProgressBar';
+import type { WorkspaceView } from './components/ReadingProgressBar';
+import { SidebarNav } from './components/SidebarNav';
+import { TopBar } from './components/TopBar';
+import { StoryModeModal } from './components/StoryModeModal';
 import { OverviewPanel } from './components/OverviewPanel';
 import { ModelBenchmarkView } from './components/ModelBenchmarkView';
 import { GhostScrollytelling } from './components/GhostScrollytelling';
 import { CaseStudySite074 } from './components/CaseStudySite074';
 import { AuditPlanner } from './components/AuditPlanner';
 import { DatasetWorkspaceManager } from './components/DatasetWorkspaceManager';
-import { MethodologyFooter } from './components/MethodologyFooter';
 import {
   VERIFIED_AUDIT_SITES,
   VERIFIED_SITE074_SPECIES,
@@ -46,6 +44,20 @@ const BASELINE_WORKSPACE: IsolatedDatasetWorkspace = {
   waveDiagnostics: WAVE_DIAGNOSTICS,
 };
 
+function initialViewFromUrl(): WorkspaceView {
+  const tab = new URLSearchParams(window.location.search).get('tab');
+  if (
+    tab === 'overview' ||
+    tab === 'models' ||
+    tab === 'trends' ||
+    tab === 'audit' ||
+    tab === 'solver'
+  ) {
+    return tab;
+  }
+  return 'overview';
+}
+
 export default function App() {
   const [workspaces, setWorkspaces] = useState<IsolatedDatasetWorkspace[]>([
     BASELINE_WORKSPACE,
@@ -53,7 +65,16 @@ export default function App() {
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>(
     BASELINE_WORKSPACE.id
   );
-  const [activeView, setActiveView] = useState<WorkspaceView>('overview');
+  const [activeView, setActiveView] = useState<WorkspaceView>(initialViewFromUrl);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
+
+  const handleSelectView = (view: WorkspaceView) => {
+    setActiveView(view);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', view);
+    window.history.replaceState({}, '', url.toString());
+  };
 
   useEffect(() => {
     fetch('/api/datasets')
@@ -119,145 +140,121 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-[#0D1117] text-[#B0BAC5]">
-        <ReadingProgressBar
-          workspaces={workspaces}
-          activeWorkspaceId={activeWorkspaceId}
-          onSelectWorkspace={setActiveWorkspaceId}
+      <div className="flex min-h-screen w-full flex-col bg-[#0A0F0C] text-[#C2CCC5] lg:flex-row">
+        <SidebarNav
           activeView={activeView}
-          onSelectView={setActiveView}
+          onSelectView={handleSelectView}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         />
 
-        {/* Isolated Active Dataset Status Bar */}
-        <div className="border-b border-[#222C36] bg-[#141B22] pt-28 md:pt-16">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center gap-2.5 text-xs">
-              <FolderOpen className="h-3.5 w-3.5 text-[#2EA073]" />
-              <span className="text-[#7D8996]">Active Dataset:</span>
-              <span className="font-mono font-medium text-[#F3F5F7]">
-                {activeWs.folderPath}
-              </span>
-              <span className="rounded bg-[#2EA073]/15 px-2 py-0.5 text-[11px] font-medium text-[#2EA073]">
-                {activeWs.auditSites.length} sites ·{' '}
-                {activeWs.summary.audit.sitesSelected} selected ·{' '}
-                {activeWs.summary.trends.GENUINE_LOSS} losses
-              </span>
-            </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar
+            workspaces={workspaces}
+            activeWorkspaceId={activeWorkspaceId}
+            onSelectWorkspace={setActiveWorkspaceId}
+            onOpenUpload={() => handleSelectView('solver')}
+            onOpenStoryMode={() => setStoryOpen(true)}
+          />
 
-            <div className="flex items-center gap-2">
-              {activeWorkspaceId !== BASELINE_WORKSPACE.id && (
-                <button
-                  type="button"
-                  onClick={() => setActiveWorkspaceId(BASELINE_WORKSPACE.id)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#D99B38]/50 bg-[#D99B38]/10 px-2.5 py-1 text-xs font-medium text-[#F3F5F7] hover:border-[#D99B38]"
+          <main className="w-full flex-1">
+            <AnimatePresence mode="wait">
+              {activeView === 'overview' && (
+                <motion.div
+                  key="view-overview"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16 }}
                 >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Restore Verified Baseline</span>
-                </button>
+                  <OverviewPanel
+                    workspace={activeWs}
+                    onNavigate={handleSelectView}
+                  />
+                </motion.div>
               )}
-              <button
-                type="button"
-                onClick={() => setActiveView('solver')}
-                className="cursor-pointer rounded-md border border-[#222C36] bg-[#19222B] px-2.5 py-1 text-xs font-medium text-[#F3F5F7] hover:border-[#2EA073]"
-              >
-                + Upload Dataset Folder
-              </button>
-            </div>
-          </div>
+
+              {activeView === 'models' && (
+                <motion.div
+                  key="view-models"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <ModelBenchmarkView
+                    leaderboard={activeWs.leaderboard}
+                    cameraTrapStats={activeWs.summary.cameraTrapValidation}
+                    trainingSource={activeWs.trainingSource}
+                  />
+                </motion.div>
+              )}
+
+              {activeView === 'trends' && (
+                <motion.div
+                  key="view-trends"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <GhostScrollytelling
+                    waves={activeWs.waveDiagnostics}
+                    trends={activeWs.summary.trends}
+                    totalPairs={activeWs.summary.dataset.totalPairs}
+                  />
+                  <CaseStudySite074
+                    hotspotSite={activeWs.hotspotSite}
+                    speciesTrends={activeWs.hotspotSpecies}
+                  />
+                </motion.div>
+              )}
+
+              {activeView === 'audit' && (
+                <motion.div
+                  key="view-audit"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <AuditPlanner
+                    sites={activeWs.auditSites}
+                    budgetLimit={activeWs.summary.audit.budgetLimit}
+                    budgetUsed={activeWs.summary.audit.budgetUsed}
+                    sitesSelected={activeWs.summary.audit.sitesSelected}
+                    regionsCount={activeWs.summary.audit.regions}
+                  />
+                </motion.div>
+              )}
+
+              {activeView === 'solver' && (
+                <motion.div
+                  key="view-solver"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <DatasetWorkspaceManager
+                    workspaces={workspaces}
+                    activeWorkspaceId={activeWorkspaceId}
+                    onSelectWorkspace={setActiveWorkspaceId}
+                    onAddWorkspace={handleAddWorkspace}
+                    onDeleteWorkspace={handleDeleteWorkspace}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </main>
         </div>
 
-        <main className="flex-1">
-          <AnimatePresence mode="wait">
-            {activeView === 'overview' && (
-              <motion.div
-                key="view-overview"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
-              >
-                <OverviewPanel
-                  workspace={activeWs}
-                  onNavigate={setActiveView}
-                />
-              </motion.div>
-            )}
-
-            {activeView === 'models' && (
-              <motion.div
-                key="view-models"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
-              >
-                <ModelBenchmarkView
-                  leaderboard={activeWs.leaderboard}
-                  cameraTrapStats={activeWs.summary.cameraTrapValidation}
-                  trainingSource={activeWs.trainingSource}
-                />
-              </motion.div>
-            )}
-
-            {activeView === 'trends' && (
-              <motion.div
-                key="view-trends"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
-              >
-                <GhostScrollytelling
-                  waves={activeWs.waveDiagnostics}
-                  trends={activeWs.summary.trends}
-                  totalPairs={activeWs.summary.dataset.totalPairs}
-                />
-                <CaseStudySite074
-                  hotspotSite={activeWs.hotspotSite}
-                  speciesTrends={activeWs.hotspotSpecies}
-                />
-              </motion.div>
-            )}
-
-            {activeView === 'audit' && (
-              <motion.div
-                key="view-audit"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
-              >
-                <AuditPlanner
-                  sites={activeWs.auditSites}
-                  budgetLimit={activeWs.summary.audit.budgetLimit}
-                  budgetUsed={activeWs.summary.audit.budgetUsed}
-                  sitesSelected={activeWs.summary.audit.sitesSelected}
-                  regionsCount={activeWs.summary.audit.regions}
-                />
-              </motion.div>
-            )}
-
-            {activeView === 'solver' && (
-              <motion.div
-                key="view-solver"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
-              >
-                <DatasetWorkspaceManager
-                  workspaces={workspaces}
-                  activeWorkspaceId={activeWorkspaceId}
-                  onSelectWorkspace={setActiveWorkspaceId}
-                  onAddWorkspace={handleAddWorkspace}
-                  onDeleteWorkspace={handleDeleteWorkspace}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </main>
-
-        <MethodologyFooter />
+        <StoryModeModal
+          open={storyOpen}
+          onClose={() => setStoryOpen(false)}
+          workspace={activeWs}
+          onNavigate={handleSelectView}
+        />
       </div>
     </MotionConfig>
   );

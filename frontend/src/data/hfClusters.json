@@ -1,0 +1,1402 @@
+[
+  {
+    "observation_id": "hf_0000",
+    "blur_score": 555.64,
+    "brightness": 22.57,
+    "low_quality_flag": true,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0001",
+    "blur_score": 547.89,
+    "brightness": 79.34,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0002",
+    "blur_score": 553.63,
+    "brightness": 79.17,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0003",
+    "blur_score": 553.26,
+    "brightness": 76.25,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0004",
+    "blur_score": 561.08,
+    "brightness": 79.12,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0005",
+    "blur_score": 552.96,
+    "brightness": 79.43,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0006",
+    "blur_score": 545.09,
+    "brightness": 79.03,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0007",
+    "blur_score": 558.23,
+    "brightness": 76.37,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0008",
+    "blur_score": 556.97,
+    "brightness": 79.49,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0009",
+    "blur_score": 556.98,
+    "brightness": 79.79,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0010",
+    "blur_score": 558.84,
+    "brightness": 76.52,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0011",
+    "blur_score": 562.32,
+    "brightness": 79.68,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0012",
+    "blur_score": 554.44,
+    "brightness": 75.43,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0013",
+    "blur_score": 552.37,
+    "brightness": 78.87,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0014",
+    "blur_score": 553.25,
+    "brightness": 79.53,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0015",
+    "blur_score": 560.81,
+    "brightness": 79.11,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0016",
+    "blur_score": 557.42,
+    "brightness": 79.44,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0017",
+    "blur_score": 553.07,
+    "brightness": 79.36,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0018",
+    "blur_score": 553.39,
+    "brightness": 79.43,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0019",
+    "blur_score": 561.2,
+    "brightness": 79.36,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0020",
+    "blur_score": 562.22,
+    "brightness": 79.05,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0021",
+    "blur_score": 551.77,
+    "brightness": 79.92,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0022",
+    "blur_score": 556.57,
+    "brightness": 79.35,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0023",
+    "blur_score": 552.0,
+    "brightness": 79.81,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0024",
+    "blur_score": 571.64,
+    "brightness": 81.3,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0025",
+    "blur_score": 557.18,
+    "brightness": 79.87,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0026",
+    "blur_score": 558.29,
+    "brightness": 79.29,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0027",
+    "blur_score": 567.94,
+    "brightness": 79.93,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0028",
+    "blur_score": 560.02,
+    "brightness": 79.79,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0029",
+    "blur_score": 567.96,
+    "brightness": 80.15,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0030",
+    "blur_score": 568.73,
+    "brightness": 79.09,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0031",
+    "blur_score": 558.16,
+    "brightness": 80.12,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0032",
+    "blur_score": 568.75,
+    "brightness": 80.4,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0033",
+    "blur_score": 569.62,
+    "brightness": 79.98,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0034",
+    "blur_score": 564.05,
+    "brightness": 79.8,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0035",
+    "blur_score": 564.25,
+    "brightness": 79.73,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0036",
+    "blur_score": 569.14,
+    "brightness": 80.44,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0037",
+    "blur_score": 559.63,
+    "brightness": 80.12,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0038",
+    "blur_score": 567.14,
+    "brightness": 79.7,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0039",
+    "blur_score": 547.25,
+    "brightness": 79.51,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0040",
+    "blur_score": 561.16,
+    "brightness": 80.14,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0041",
+    "blur_score": 556.39,
+    "brightness": 79.97,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0042",
+    "blur_score": 564.75,
+    "brightness": 80.55,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0043",
+    "blur_score": 558.08,
+    "brightness": 80.17,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0044",
+    "blur_score": 558.39,
+    "brightness": 80.15,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0045",
+    "blur_score": 558.21,
+    "brightness": 72.51,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0046",
+    "blur_score": 555.61,
+    "brightness": 71.06,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0047",
+    "blur_score": 552.17,
+    "brightness": 72.34,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0048",
+    "blur_score": 560.35,
+    "brightness": 71.98,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0049",
+    "blur_score": 564.55,
+    "brightness": 71.92,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0050",
+    "blur_score": 554.99,
+    "brightness": 72.36,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0051",
+    "blur_score": 558.36,
+    "brightness": 72.2,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0052",
+    "blur_score": 557.98,
+    "brightness": 72.85,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0053",
+    "blur_score": 550.34,
+    "brightness": 72.96,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0054",
+    "blur_score": 558.47,
+    "brightness": 72.14,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0055",
+    "blur_score": 550.5,
+    "brightness": 71.84,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0056",
+    "blur_score": 535.98,
+    "brightness": 42.2,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0057",
+    "blur_score": 550.24,
+    "brightness": 71.72,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0058",
+    "blur_score": 560.2,
+    "brightness": 72.49,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0059",
+    "blur_score": 550.57,
+    "brightness": 72.57,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0060",
+    "blur_score": 559.39,
+    "brightness": 72.07,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0061",
+    "blur_score": 557.23,
+    "brightness": 70.91,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0062",
+    "blur_score": 557.94,
+    "brightness": 72.52,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0063",
+    "blur_score": 562.96,
+    "brightness": 72.67,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0064",
+    "blur_score": 561.51,
+    "brightness": 72.16,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0065",
+    "blur_score": 568.71,
+    "brightness": 73.11,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0066",
+    "blur_score": 560.39,
+    "brightness": 72.25,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0067",
+    "blur_score": 562.05,
+    "brightness": 72.25,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0068",
+    "blur_score": 549.12,
+    "brightness": 71.71,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0069",
+    "blur_score": 555.03,
+    "brightness": 71.81,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0070",
+    "blur_score": 573.56,
+    "brightness": 88.6,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0071",
+    "blur_score": 570.79,
+    "brightness": 72.27,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0072",
+    "blur_score": 564.11,
+    "brightness": 72.77,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0073",
+    "blur_score": 561.92,
+    "brightness": 73.85,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0074",
+    "blur_score": 578.03,
+    "brightness": 65.66,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0075",
+    "blur_score": 573.85,
+    "brightness": 86.94,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0076",
+    "blur_score": 570.07,
+    "brightness": 84.93,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0077",
+    "blur_score": 573.83,
+    "brightness": 87.19,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0078",
+    "blur_score": 575.03,
+    "brightness": 84.97,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0079",
+    "blur_score": 577.69,
+    "brightness": 86.73,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0080",
+    "blur_score": 562.86,
+    "brightness": 88.95,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0081",
+    "blur_score": 570.0,
+    "brightness": 84.31,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0082",
+    "blur_score": 587.37,
+    "brightness": 101.87,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0083",
+    "blur_score": 597.58,
+    "brightness": 102.57,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0084",
+    "blur_score": 576.1,
+    "brightness": 85.99,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0085",
+    "blur_score": 551.64,
+    "brightness": 52.39,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0086",
+    "blur_score": 565.57,
+    "brightness": 89.35,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0087",
+    "blur_score": 559.96,
+    "brightness": 78.4,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0088",
+    "blur_score": 581.66,
+    "brightness": 91.43,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0089",
+    "blur_score": 574.62,
+    "brightness": 85.87,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0090",
+    "blur_score": 561.26,
+    "brightness": 89.03,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0091",
+    "blur_score": 589.29,
+    "brightness": 88.6,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0092",
+    "blur_score": 550.26,
+    "brightness": 84.31,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0093",
+    "blur_score": 558.73,
+    "brightness": 41.8,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0094",
+    "blur_score": 550.89,
+    "brightness": 66.63,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0095",
+    "blur_score": 573.19,
+    "brightness": 98.8,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0096",
+    "blur_score": 579.97,
+    "brightness": 100.69,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0097",
+    "blur_score": 573.33,
+    "brightness": 99.67,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0098",
+    "blur_score": 580.76,
+    "brightness": 109.56,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0099",
+    "blur_score": 579.1,
+    "brightness": 92.54,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0100",
+    "blur_score": 542.0,
+    "brightness": 57.45,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0101",
+    "blur_score": 573.72,
+    "brightness": 108.57,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0102",
+    "blur_score": 595.24,
+    "brightness": 100.43,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0103",
+    "blur_score": 855.54,
+    "brightness": 122.88,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0104",
+    "blur_score": 553.37,
+    "brightness": 102.28,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0105",
+    "blur_score": 565.2,
+    "brightness": 92.95,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0106",
+    "blur_score": 573.79,
+    "brightness": 102.6,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0107",
+    "blur_score": 534.5,
+    "brightness": 72.16,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0108",
+    "blur_score": 545.09,
+    "brightness": 79.03,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0109",
+    "blur_score": 530.17,
+    "brightness": 84.78,
+    "low_quality_flag": false,
+    "cluster_id": 2
+  },
+  {
+    "observation_id": "hf_0110",
+    "blur_score": 873.14,
+    "brightness": 123.13,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0111",
+    "blur_score": 861.38,
+    "brightness": 123.99,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0112",
+    "blur_score": 871.76,
+    "brightness": 123.36,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0113",
+    "blur_score": 870.47,
+    "brightness": 122.4,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0114",
+    "blur_score": 846.19,
+    "brightness": 122.99,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0115",
+    "blur_score": 872.25,
+    "brightness": 122.63,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0116",
+    "blur_score": 866.81,
+    "brightness": 122.82,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0117",
+    "blur_score": 858.1,
+    "brightness": 121.88,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0118",
+    "blur_score": 857.82,
+    "brightness": 122.8,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0119",
+    "blur_score": 861.17,
+    "brightness": 121.89,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0120",
+    "blur_score": 863.74,
+    "brightness": 122.76,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0121",
+    "blur_score": 866.8,
+    "brightness": 120.84,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0122",
+    "blur_score": 866.93,
+    "brightness": 121.8,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0123",
+    "blur_score": 865.65,
+    "brightness": 120.83,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0124",
+    "blur_score": 869.51,
+    "brightness": 122.72,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0125",
+    "blur_score": 872.93,
+    "brightness": 121.97,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0126",
+    "blur_score": 870.19,
+    "brightness": 123.08,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0127",
+    "blur_score": 865.86,
+    "brightness": 125.52,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0128",
+    "blur_score": 853.33,
+    "brightness": 123.16,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0129",
+    "blur_score": 871.54,
+    "brightness": 121.87,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0130",
+    "blur_score": 870.78,
+    "brightness": 124.6,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0131",
+    "blur_score": 865.83,
+    "brightness": 122.33,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0132",
+    "blur_score": 853.92,
+    "brightness": 122.45,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0133",
+    "blur_score": 861.08,
+    "brightness": 123.36,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0134",
+    "blur_score": 858.05,
+    "brightness": 122.62,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0135",
+    "blur_score": 868.97,
+    "brightness": 123.12,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0136",
+    "blur_score": 868.97,
+    "brightness": 124.15,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0137",
+    "blur_score": 861.65,
+    "brightness": 123.18,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0138",
+    "blur_score": 860.22,
+    "brightness": 123.37,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0139",
+    "blur_score": 867.93,
+    "brightness": 123.17,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0140",
+    "blur_score": 875.62,
+    "brightness": 124.27,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0141",
+    "blur_score": 871.02,
+    "brightness": 123.14,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0142",
+    "blur_score": 867.0,
+    "brightness": 122.47,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0143",
+    "blur_score": 870.77,
+    "brightness": 124.69,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0144",
+    "blur_score": 871.8,
+    "brightness": 124.57,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0145",
+    "blur_score": 866.18,
+    "brightness": 125.67,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0146",
+    "blur_score": 860.54,
+    "brightness": 124.84,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0147",
+    "blur_score": 873.75,
+    "brightness": 124.76,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0148",
+    "blur_score": 867.7,
+    "brightness": 123.66,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0149",
+    "blur_score": 867.56,
+    "brightness": 125.65,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0150",
+    "blur_score": 859.61,
+    "brightness": 124.06,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0151",
+    "blur_score": 866.3,
+    "brightness": 125.92,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0152",
+    "blur_score": 863.52,
+    "brightness": 122.22,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0153",
+    "blur_score": 870.18,
+    "brightness": 124.21,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0154",
+    "blur_score": 871.05,
+    "brightness": 125.36,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0155",
+    "blur_score": 869.84,
+    "brightness": 124.13,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0156",
+    "blur_score": 870.88,
+    "brightness": 123.73,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0157",
+    "blur_score": 868.47,
+    "brightness": 123.77,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0158",
+    "blur_score": 873.03,
+    "brightness": 124.59,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0159",
+    "blur_score": 877.2,
+    "brightness": 122.84,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0160",
+    "blur_score": 879.32,
+    "brightness": 124.21,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0161",
+    "blur_score": 880.69,
+    "brightness": 123.39,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0162",
+    "blur_score": 871.29,
+    "brightness": 124.79,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0163",
+    "blur_score": 874.18,
+    "brightness": 123.2,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0164",
+    "blur_score": 878.53,
+    "brightness": 121.56,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0165",
+    "blur_score": 876.64,
+    "brightness": 125.46,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0166",
+    "blur_score": 864.44,
+    "brightness": 125.58,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0167",
+    "blur_score": 888.99,
+    "brightness": 123.11,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0168",
+    "blur_score": 875.75,
+    "brightness": 122.69,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0169",
+    "blur_score": 878.57,
+    "brightness": 123.25,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0170",
+    "blur_score": 885.27,
+    "brightness": 122.71,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0171",
+    "blur_score": 884.25,
+    "brightness": 122.77,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0172",
+    "blur_score": 888.96,
+    "brightness": 123.84,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0173",
+    "blur_score": 890.02,
+    "brightness": 123.33,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0174",
+    "blur_score": 884.19,
+    "brightness": 123.18,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0175",
+    "blur_score": 885.78,
+    "brightness": 123.47,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0176",
+    "blur_score": 884.89,
+    "brightness": 123.46,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0177",
+    "blur_score": 892.49,
+    "brightness": 123.82,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0178",
+    "blur_score": 882.2,
+    "brightness": 123.45,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0179",
+    "blur_score": 888.86,
+    "brightness": 124.14,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0180",
+    "blur_score": 892.01,
+    "brightness": 124.2,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0181",
+    "blur_score": 536.3,
+    "brightness": 84.58,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0182",
+    "blur_score": 892.06,
+    "brightness": 124.21,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0183",
+    "blur_score": 890.54,
+    "brightness": 124.3,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0184",
+    "blur_score": 543.91,
+    "brightness": 84.54,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0185",
+    "blur_score": 548.3,
+    "brightness": 83.25,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0186",
+    "blur_score": 882.58,
+    "brightness": 123.8,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0187",
+    "blur_score": 547.62,
+    "brightness": 83.9,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0188",
+    "blur_score": 878.32,
+    "brightness": 123.15,
+    "low_quality_flag": false,
+    "cluster_id": 0
+  },
+  {
+    "observation_id": "hf_0189",
+    "blur_score": 547.21,
+    "brightness": 84.53,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0190",
+    "blur_score": 552.07,
+    "brightness": 83.2,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0191",
+    "blur_score": 548.81,
+    "brightness": 83.68,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0192",
+    "blur_score": 552.21,
+    "brightness": 84.1,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0193",
+    "blur_score": 544.96,
+    "brightness": 84.56,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0194",
+    "blur_score": 548.97,
+    "brightness": 82.94,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0195",
+    "blur_score": 549.22,
+    "brightness": 85.06,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0196",
+    "blur_score": 548.58,
+    "brightness": 83.74,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0197",
+    "blur_score": 544.63,
+    "brightness": 83.69,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0198",
+    "blur_score": 544.26,
+    "brightness": 83.86,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  },
+  {
+    "observation_id": "hf_0199",
+    "blur_score": 536.42,
+    "brightness": 83.45,
+    "low_quality_flag": false,
+    "cluster_id": 1
+  }
+]
