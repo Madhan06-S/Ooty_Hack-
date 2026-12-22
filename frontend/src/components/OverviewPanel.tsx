@@ -1,24 +1,7 @@
-import { Fragment, lazy, Suspense, useState } from 'react';
-import {
-  ArrowRight,
-  AudioLines,
-  Brain,
-  CheckCircle2,
-  ClipboardCheck,
-  MapPin,
-  SearchCheck,
-} from 'lucide-react';
-import type { AuditSiteRow } from '../types/data';
+import { ArrowRight, MapPin, Upload } from 'lucide-react';
+import { CanopyScene3D } from './CanopyScene3D';
 import type { IsolatedDatasetWorkspace } from '../utils/isolatedDatasetSolver';
 import type { WorkspaceView } from './ReadingProgressBar';
-import { Card } from './ui/Card';
-import { KpiCard } from './ui/KpiCard';
-import { Button } from './ui/Button';
-import { SidePanel } from './ui/SidePanel';
-
-const NilgirisTerrain3D = lazy(() =>
-  import('./NilgirisTerrain3D').then((m) => ({ default: m.NilgirisTerrain3D }))
-);
 
 interface OverviewPanelProps {
   workspace: IsolatedDatasetWorkspace;
@@ -26,305 +9,144 @@ interface OverviewPanelProps {
 }
 
 export function OverviewPanel({ workspace, onNavigate }: OverviewPanelProps) {
-  const { summary, leaderboard, auditSites, hotspotSite } = workspace;
+  const { summary, leaderboard, auditSites } = workspace;
   const topModel = leaderboard[0];
-  const [selectedSite, setSelectedSite] = useState<AuditSiteRow | null>(null);
-
-  const aurocDelta = (topModel.auroc - summary.validation.auroc).toFixed(4);
-  const f1Delta = (topModel.macro_f1 - summary.validation.macroF1).toFixed(4);
-  const brierDelta = (summary.validation.brier - topModel.brier).toFixed(4);
-
-  const pipelineNodes = [
-    {
-      icon: AudioLines,
-      step: 'Audio + Camera',
-      detail: `${summary.dataset.sites} sites`,
-      tone: 'text-[#2EAD78]',
-    },
-    {
-      icon: Brain,
-      step: 'Recognition',
-      detail: 'OpenCLIP',
-      tone: 'text-[#7D9EBA]',
-    },
-    {
-      icon: SearchCheck,
-      step: 'Discovery',
-      detail: `${summary.cameraTrapValidation.clustersFound} clusters`,
-      tone: 'text-[#7D9EBA]',
-    },
-    {
-      icon: CheckCircle2,
-      step: 'Occupancy',
-      detail: topModel.auroc.toFixed(4),
-      tone: 'text-[#2EAD78]',
-    },
-    {
-      icon: ClipboardCheck,
-      step: 'Audit Plan',
-      detail: `${summary.audit.sitesSelected}/${summary.audit.budgetLimit}u`,
-      tone: 'text-[#E09F3E]',
-    },
-  ];
-
-  const top8Sites = auditSites.slice(0, 8);
+  const topSites = auditSites.slice(0, 8);
 
   return (
-    <section
-      aria-label="Overview Dashboard"
-      className="flex flex-col gap-3 px-6 py-3 lg:h-[calc(100vh-56px)] lg:overflow-hidden lg:px-8"
-    >
-      {/* Compact Headline + Primary CTA */}
-      <div className="flex shrink-0 flex-col justify-between gap-2 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-display text-xl font-semibold text-[#F2F6F3] sm:text-2xl">
-            Separating true wildlife loss from broken sensors across{' '}
-            {summary.dataset.sites} sites
-          </h1>
-          <p className="text-[13px] text-[#C2CCC5]">
-            {summary.trends.GENUINE_LOSS} genuine losses found (all at{' '}
-            <span className="font-mono text-[#E05A47]">
-              {hotspotSite?.site_id ?? 'SITE-074'}
-            </span>
-            ); {summary.audit.sitesSelected} priority sites scheduled within{' '}
-            {summary.audit.budgetUsed}/{summary.audit.budgetLimit} units.
-          </p>
+    <section className="flex w-full flex-col gap-4 px-6 py-4 lg:h-[calc(100vh-110px)] lg:overflow-hidden lg:px-8">
+      {/* 4 Full-Width KPI Cards */}
+      <div className="grid shrink-0 grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5">
+          <div className="text-xs font-medium text-[#64748B]">
+            Model Accuracy
+          </div>
+          <div className="font-display mt-1 text-2xl font-bold text-[#0F172A] tabular-nums sm:text-3xl">
+            {(topModel.accuracy * 100).toFixed(1)}%
+          </div>
         </div>
 
-        <Button
-          variant="primary"
-          onClick={() => onNavigate('audit')}
-          className="shrink-0"
-        >
-          <span>View {summary.audit.sitesSelected}-Site Audit Plan</span>
-          <ArrowRight className="h-4 w-4" />
-        </Button>
-      </div>
-
-      {/* Half-Height KPI Strip: Quiet Model Metrics + Prominent Conservation Alerts */}
-      <div className="grid shrink-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <KpiCard
-          label="Optimized AUROC"
-          value={topModel.auroc.toFixed(4)}
-          numericValue={topModel.auroc}
-          decimals={4}
-          comparison={`+${aurocDelta} vs ${summary.validation.auroc.toFixed(4)} base`}
-          tooltip="Area Under ROC Curve on 5-fold site-grouped cross-validation (held-out sites, zero spatial leakage)."
-          tone="model"
-        />
-        <KpiCard
-          label="Unseen-Site Accuracy"
-          value={`${(topModel.accuracy * 100).toFixed(2)}%`}
-          numericValue={topModel.accuracy * 100}
-          decimals={2}
-          suffix="%"
-          comparison={`Macro-F1 ${topModel.macro_f1.toFixed(4)} (+${f1Delta})`}
-          tooltip="Out-of-fold classification accuracy across unseen CAL sites; Macro-F1 balances rare and common species."
-          tone="model"
-        />
-        <KpiCard
-          label="Calibration (Brier)"
-          value={topModel.brier.toFixed(4)}
-          numericValue={topModel.brier}
-          decimals={4}
-          comparison={`-${brierDelta} error vs ${summary.validation.brier.toFixed(4)}`}
-          tooltip="Mean squared error of predicted occupancy probabilities vs real CAL observations (lower is better)."
-          tone="model"
-        />
-        <KpiCard
-          label="Genuine Losses"
-          value={String(summary.trends.GENUINE_LOSS)}
-          numericValue={summary.trends.GENUINE_LOSS}
-          decimals={0}
-          comparison={`W0→W3 · ${summary.trends.GENUINE_GAIN} gains · ${summary.trends.STABLE_OR_UNCERTAIN.toLocaleString()} stable`}
-          tooltip="Site-species pairs with bias-corrected occupancy drop <= -0.25 across 1,200 pairs (W0 to W3)."
-          tone="loss"
-          prominent
-        />
-        <KpiCard
-          label="Audit Plan Selected"
-          value={`${summary.audit.sitesSelected} Sites`}
-          numericValue={summary.audit.sitesSelected}
-          decimals={0}
-          suffix=" Sites"
-          comparison={`${summary.audit.budgetUsed}/${summary.audit.budgetLimit} units · S:${summary.audit.regions.SOUTH} N:${summary.audit.regions.NORTH} C:${summary.audit.regions.CENTRAL}`}
-          tooltip="Constrained greedy selection maximizing conservation priority per unit cost (budget <= 30, >= 2 sites per region)."
-          tone="audit"
-          prominent
-        />
-      </div>
-
-      {/* 12-Column Stretched Main Workspace: 8-Col 3D Terrain Hero + 4-Col Priority Sites */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="min-h-[340px] lg:col-span-8 lg:h-full lg:min-h-0">
-          <Suspense
-            fallback={
-              <div className="flex h-full items-center justify-center rounded-2xl border border-[#24322B] bg-[#111915] text-[14px] text-[#8E9B93]">
-                Initializing 3D Nilgiris terrain...
-              </div>
-            }
-          >
-            <NilgirisTerrain3D
-              sites={auditSites}
-              selectedSiteId={selectedSite?.site_id ?? null}
-              onSelectSite={setSelectedSite}
-              hotspotSiteId={hotspotSite?.site_id}
-            />
-          </Suspense>
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5">
+          <div className="text-xs font-medium text-[#64748B]">
+            Genuine Losses
+          </div>
+          <div className="font-display mt-1 text-2xl font-bold text-[#E11D48] tabular-nums sm:text-3xl">
+            {summary.trends.GENUINE_LOSS}
+          </div>
         </div>
 
-        <div className="min-h-[320px] lg:col-span-4 lg:h-full lg:min-h-0">
-          {selectedSite ? (
-            <SidePanel
-              title={selectedSite.site_id}
-              subtitle={`${selectedSite.region} · Rank #${selectedSite.rank}`}
-              onClose={() => setSelectedSite(null)}
-            >
-              <div className="grid grid-cols-2 gap-3 text-[13px]">
-                <div className="rounded-xl border border-[#24322B] bg-[#0A0F0C] p-3">
-                  <div className="text-[#8E9B93]">Elevation</div>
-                  <div className="font-mono mt-1 text-lg font-semibold text-[#F2F6F3]">
-                    {selectedSite.elevation_m} m
-                  </div>
-                </div>
-                <div className="rounded-xl border border-[#24322B] bg-[#0A0F0C] p-3">
-                  <div className="text-[#8E9B93]">Priority Score</div>
-                  <div className="font-mono mt-1 text-lg font-semibold text-[#E09F3E]">
-                    {selectedSite.priority_score.toFixed(2)}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-[#24322B] bg-[#0A0F0C] p-3">
-                  <div className="text-[#8E9B93]">Audit Cost</div>
-                  <div className="font-mono mt-1 text-lg font-semibold text-[#F2F6F3]">
-                    {selectedSite.audit_cost} unit
-                    {selectedSite.audit_cost > 1 ? 's' : ''}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-[#24322B] bg-[#0A0F0C] p-3">
-                  <div className="text-[#8E9B93]">Audit Status</div>
-                  <div
-                    className={`mt-1 text-base font-semibold ${
-                      selectedSite.selected_for_audit
-                        ? 'text-[#2EAD78]'
-                        : 'text-[#8E9B93]'
-                    }`}
-                  >
-                    {selectedSite.selected_for_audit ? 'Selected' : 'Not selected'}
-                  </div>
-                </div>
-              </div>
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5">
+          <div className="text-xs font-medium text-[#64748B]">
+            Priority Audit Sites
+          </div>
+          <div className="font-display mt-1 text-2xl font-bold text-[#059669] tabular-nums sm:text-3xl">
+            {summary.audit.sitesSelected}
+          </div>
+        </div>
 
-              <div className="mt-4 rounded-xl border border-[#24322B] bg-[#0A0F0C] p-3.5 text-[14px] text-[#C2CCC5]">
-                <div className="text-[13px] font-medium text-[#8E9B93]">
-                  Why this site?
-                </div>
-                <p className="mt-1 text-[#F2F6F3]">{selectedSite.reason}</p>
-              </div>
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5">
+          <div className="text-xs font-medium text-[#64748B]">
+            Budget Allocated
+          </div>
+          <div className="font-display mt-1 text-2xl font-bold text-[#D97706] tabular-nums sm:text-3xl">
+            {summary.audit.budgetUsed}/{summary.audit.budgetLimit}
+          </div>
+        </div>
+      </div>
 
-              <div className="mt-4 flex justify-end">
-                <Button variant="primary" onClick={() => onNavigate('audit')}>
-                  <span>Open in Audit Plan</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </SidePanel>
-          ) : (
-            <Card className="flex h-full min-h-0 flex-col p-4">
-              <div className="flex shrink-0 items-center justify-between border-b border-[#24322B] pb-2.5">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-[15px] font-semibold text-[#F2F6F3]">
-                    Top 8 Priority Sites
-                  </h2>
-                </div>
+      {/* Full-Screen 12-Column Split: 3D Canopy Hero (8 cols) + Top Priority Sites (4 cols) */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="relative min-h-[380px] lg:col-span-8 lg:h-full lg:min-h-0">
+          <CanopyScene3D
+            sites={auditSites}
+            onSelectSite={() => onNavigate('audit')}
+            heightClass="h-[380px] lg:h-full"
+          />
+
+          <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-md">
+            <div className="pointer-events-auto rounded-2xl border border-[#E2E8F0] bg-white/95 p-5 shadow-md backdrop-blur-md">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
+                Beyond the Canopy
+              </h1>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                Wildlife monitoring and ranger audit planning for the Nilgiris
+                forest reserve.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
                 <button
                   type="button"
                   onClick={() => onNavigate('audit')}
-                  className="cursor-pointer text-[13px] font-medium text-[#2EAD78] hover:underline"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#047857]"
                 >
-                  All {summary.audit.sitesSelected} Selected →
+                  <span>Explore Audit Plan</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('solver')}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                >
+                  <Upload className="h-4 w-4 text-[#059669]" />
+                  <span>Upload Data</span>
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
 
-              <div className="my-2 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
-                {top8Sites.map((s, idx) => {
-                  const isLoss =
-                    s.site_id === hotspotSite?.site_id ||
-                    s.reason.toLowerCase().includes('loss');
-                  return (
-                    <button
-                      key={s.site_id}
-                      type="button"
-                      onClick={() => setSelectedSite(s)}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-left transition-colors ${
-                        idx === 0 || isLoss
-                          ? 'border-[#E05A47]/45 bg-[#E05A47]/12 hover:border-[#E05A47]'
-                          : 'border-[#24322B] bg-[#0A0F0C] hover:border-[#2EAD78]/60'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <MapPin
-                          className={`h-4 w-4 shrink-0 ${
-                            isLoss ? 'text-[#E05A47]' : 'text-[#E09F3E]'
-                          }`}
-                        />
-                        <div>
-                          <div className="font-mono text-[13px] font-semibold text-[#F2F6F3]">
-                            #{s.rank} {s.site_id}
-                          </div>
-                          <div className="text-[12px] text-[#8E9B93]">
-                            {s.region} · Elev {s.elevation_m} m
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-right font-mono text-[13px]">
-                        <div className="font-semibold text-[#F2F6F3]">
-                          {s.priority_score.toFixed(2)}
-                        </div>
-                        <div className="text-[12px] text-[#8E9B93]">
-                          Cost {s.audit_cost}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+        <div className="flex min-h-[320px] flex-col rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-4 lg:h-full lg:min-h-0">
+          <div className="mb-3 flex shrink-0 items-center justify-between border-b border-[#F1F5F9] pb-3">
+            <h2 className="text-base font-bold text-[#0F172A]">
+              Top Priority Sites
+            </h2>
+            <button
+              type="button"
+              onClick={() => onNavigate('audit')}
+              className="cursor-pointer rounded-lg bg-[#ECFDF5] px-3 py-1.5 text-xs font-semibold text-[#059669] transition-colors hover:bg-[#D1FAE5]"
+            >
+              View all →
+            </button>
+          </div>
 
-              <div className="shrink-0 border-t border-[#24322B] pt-2 text-[12px] text-[#8E9B93]">
-                Hover a 3D pin for metrics or click any site to inspect details.
-              </div>
-            </Card>
-          )}
+          <div className="min-h-0 flex-1 divide-y divide-[#F1F5F9] overflow-y-auto pr-1">
+            {topSites.map((s, idx) => (
+              <button
+                key={s.site_id}
+                type="button"
+                onClick={() => onNavigate('audit')}
+                className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#F8FAFC]"
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`inline-flex h-6 w-6 items-center justify-center rounded-md font-mono text-xs font-semibold ${
+                      idx === 0
+                        ? 'bg-[#FFF1F2] text-[#E11D48]'
+                        : 'bg-[#ECFDF5] text-[#059669]'
+                    }`}
+                  >
+                    {s.rank}
+                  </span>
+                  <span className="font-mono text-sm font-semibold text-[#0F172A]">
+                    {s.site_id}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-medium text-[#475569]">
+                    <MapPin className="h-3 w-3 text-[#059669]" />
+                    {s.region}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <div className="font-mono text-sm font-semibold text-[#0F172A] tabular-nums">
+                    Score {s.priority_score.toFixed(2)}
+                  </div>
+                  <div className="text-[11px] text-[#64748B]">
+                    Cost {s.audit_cost}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-
-      {/* Slim Connected Line Pipeline Strip (Strictly Single-Line on Desktop) */}
-      <nav
-        aria-label="End-to-End Wildlife Intelligence Pipeline"
-        className="flex shrink-0 flex-nowrap items-center justify-between gap-2 overflow-x-auto rounded-xl border border-[#24322B]/80 bg-[#111915]/85 px-4 py-2 text-[13px]"
-      >
-        {pipelineNodes.map((node, idx) => {
-          const Icon = node.icon;
-          return (
-            <Fragment key={node.step}>
-              <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-                <Icon className={`h-3.5 w-3.5 shrink-0 ${node.tone}`} />
-                <span className="font-semibold text-[#F2F6F3]">
-                  {idx + 1}. {node.step}
-                </span>
-                <span className="hidden text-[#8E9B93] xl:inline">
-                  ({node.detail})
-                </span>
-              </div>
-              {idx < pipelineNodes.length - 1 && (
-                <div className="hidden min-w-[18px] flex-1 items-center px-1 lg:flex">
-                  <div className="h-px w-full bg-[#24322B]" />
-                  <ArrowRight className="ml-1 h-3.5 w-3.5 shrink-0 text-[#4F6358]" />
-                </div>
-              )}
-            </Fragment>
-          );
-        })}
-      </nav>
     </section>
   );
 }

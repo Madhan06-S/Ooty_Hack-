@@ -1,11 +1,12 @@
 export function MethodologyFooter() {
   return (
-    <footer className="border-t border-[#24322B] bg-[#0A0F0C] py-6">
-      <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-4 text-[13px] text-[#8E9B93] sm:flex-row sm:items-center sm:px-6 lg:px-8">
+    <footer className="border-t border-[#DCE5DD] bg-white py-3.5">
+      <div className="flex w-full flex-col items-center justify-between gap-2 px-6 text-xs text-[#5B7065] sm:flex-row lg:px-8">
         <div>
-          Beyond the Canopy · Ooty Hacks 2026 (PS2 + Mission 02: The Ghost Population)
+          <span className="font-semibold text-[#12261D]">Beyond the Canopy</span>{' '}
+          · Ooty Hacks 2026
         </div>
-        <div>Offline Verified Outputs · Bundled Local Assets</div>
+        <div>Nilgiris Forest Conservation &amp; Wildlife Monitoring</div>
       </div>
     </footer>
   );

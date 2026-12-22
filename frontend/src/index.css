@@ -1,53 +1,51 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  /* Dark Forest Surface Hierarchy */
-  --color-forest-bg: #0A0F0C;
-  --color-forest-surface: #111915;
-  --color-forest-elevated: #18231D;
-  --color-forest-hover: #1F2D25;
-  --color-forest-border: #24322B;
-
-  /* Text Hierarchy */
-  --color-forest-text: #F2F6F3;
-  --color-forest-body: #C2CCC5;
-  --color-forest-muted: #8E9B93;
-
-  /* Strict Semantic Accents */
-  --color-status-gain: #2EAD78;
-  --color-status-audit: #E09F3E;
-  --color-status-loss: #E05A47;
-  --color-status-model: #4D9DE0;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
   html {
-    background-color: #0A0F0C;
-    color: #C2CCC5;
-    font-family: "Inter", system-ui, sans-serif;
+    background-color: #F8FAFC;
+    color: #475569;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 15px;
-    line-height: 1.55;
+    line-height: 1.6;
+    scroll-behavior: smooth;
   }
 
   body {
     overflow-x: clip;
-    background-color: #0A0F0C;
+    background-color: #F8FAFC;
   }
 
   h1, h2, h3, h4 {
     font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-    letter-spacing: -0.02em;
-    color: #F2F6F3;
+    letter-spacing: -0.025em;
+    color: #0F172A;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #F1F5F9;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
   }
 }
 
 .font-display {
   font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .tabular-nums {

@@ -1,7 +1,6 @@
 import { motion, useScroll, useSpring } from 'framer-motion';
-import { FolderOpen, Upload } from 'lucide-react';
+import { FolderOpen, Leaf } from 'lucide-react';
 import type { IsolatedDatasetWorkspace } from '../utils/isolatedDatasetSolver';
-import { Button } from './ui/Button';
 
 export type WorkspaceView =
   | 'overview'
@@ -40,39 +39,38 @@ export function ReadingProgressBar({
     restDelta: 0.001,
   });
 
-  const activeWs =
-    workspaces.find((w) => w.id === activeWorkspaceId) ?? workspaces[0];
-
   return (
-    <header className="fixed top-0 left-0 right-0 z-[100] border-b border-[#24322B] bg-[#0A0F0C]/95 backdrop-blur-md">
+    <header className="fixed top-0 left-0 right-0 z-[100] border-b border-[#DCE5DD] bg-white/85 backdrop-blur-xl">
       <motion.div
         style={{ scaleX }}
-        className="h-[2px] w-full origin-left bg-[#2EAD78]"
+        className="h-[3px] w-full origin-left bg-gradient-to-r from-[#16795A] via-[#3CA67E] to-[#D98218]"
       />
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-6 lg:px-8">
         <button
           type="button"
           onClick={() => {
             onSelectView('overview');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="flex shrink-0 cursor-pointer items-center gap-2.5 text-left"
+          className="group flex shrink-0 cursor-pointer items-center gap-3 text-left"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#2EAD78]/15 ring-1 ring-[#2EAD78]/40">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#2EAD78]" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-[#16795A] to-[#23966F] text-white shadow-[0_6px_16px_-6px_rgba(22,121,90,0.55)] transition-transform group-hover:scale-105">
+            <Leaf className="h-4.5 w-4.5" />
           </span>
-          <div className="whitespace-nowrap">
-            <div className="font-display text-[15px] font-semibold text-[#F2F6F3]">
+          <div>
+            <div className="font-display text-base font-bold text-[#12261D] leading-tight">
               Beyond the Canopy
             </div>
-            <div className="text-[13px] text-[#8E9B93]">Ooty Hacks 2026</div>
+            <div className="text-[11px] font-medium text-[#556B60]">
+              Ooty Hacks 2026 · Field Atlas
+            </div>
           </div>
         </button>
 
-        {/* Primary Workspace Tabs */}
+        {/* Clean Pill Navigation */}
         <nav
           aria-label="Primary workspace navigation"
-          className="hidden items-center gap-0.5 rounded-xl border border-[#24322B] bg-[#111915] p-1 xl:flex"
+          className="hidden items-center gap-1 rounded-2xl border border-[#DCE5DD] bg-[#F1F5F1] p-1 md:flex"
         >
           {VIEW_TABS.map((tab) => {
             const active = activeView === tab.id;
@@ -84,17 +82,17 @@ export function ReadingProgressBar({
                   onSelectView(tab.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={`relative cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                className={`relative cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'text-[#F2F6F3]'
-                    : 'text-[#8E9B93] hover:text-[#F2F6F3]'
+                    ? 'text-[#12261D]'
+                    : 'text-[#556B60] hover:text-[#12261D]'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="workspace-nav-pill"
-                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-[#18231D] ring-1 ring-[#2EAD78]/45"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-white shadow-sm ring-1 ring-[#DCE5DD]"
                   />
                 )}
                 <span className="relative z-10">{tab.label}</span>
@@ -103,45 +101,32 @@ export function ReadingProgressBar({
           })}
         </nav>
 
-        {/* Non-Truncated Dataset Selector + Single Upload Dataset CTA */}
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="flex items-center gap-2 rounded-xl border border-[#24322B] bg-[#111915] px-2.5 py-1.5">
-            <FolderOpen className="h-4 w-4 shrink-0 text-[#2EAD78]" />
+        {/* Active Dataset Folder Selector */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex items-center gap-2 rounded-2xl border border-[#DCE5DD] bg-[#F6F9F6] px-3 py-1.5 transition-colors hover:border-[#9CC7B3]">
+            <FolderOpen className="h-3.5 w-3.5 text-[#16795A]" />
             <select
               aria-label="Active dataset folder"
               value={activeWorkspaceId}
               onChange={(e) => onSelectWorkspace(e.target.value)}
-              title={activeWs.datasetName}
-              className="w-auto cursor-pointer bg-transparent pr-1 text-[13px] font-medium text-[#F2F6F3] focus:outline-none"
+              className="max-w-[240px] cursor-pointer bg-transparent text-xs font-semibold text-[#12261D] focus:outline-none"
             >
               {workspaces.map((ws) => (
                 <option
                   key={ws.id}
                   value={ws.id}
-                  className="bg-[#111915] text-[#F2F6F3]"
+                  className="bg-white text-[#12261D]"
                 >
                   {ws.datasetName}
                 </option>
               ))}
             </select>
           </div>
-
-          <Button
-            variant="secondary"
-            onClick={() => {
-              onSelectView('solver');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="hidden whitespace-nowrap px-3 py-1.5 text-[13px] sm:inline-flex"
-          >
-            <Upload className="h-3.5 w-3.5 text-[#2EAD78]" />
-            <span>Upload Dataset</span>
-          </Button>
         </div>
       </div>
 
-      {/* Tablet/Mobile Tab Bar */}
-      <div className="flex gap-1 overflow-x-auto border-t border-[#24322B] bg-[#0A0F0C] px-4 py-2 xl:hidden">
+      {/* Mobile Tab Bar */}
+      <div className="flex gap-1.5 overflow-x-auto border-t border-[#DCE5DD] bg-[#F4F7F4] px-4 py-2 md:hidden">
         {VIEW_TABS.map((tab) => {
           const active = activeView === tab.id;
           return (
@@ -152,10 +137,10 @@ export function ReadingProgressBar({
                 onSelectView(tab.id);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`shrink-0 rounded-lg px-3 py-1 text-[13px] font-medium ${
+              className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                 active
-                  ? 'bg-[#18231D] text-[#F2F6F3] ring-1 ring-[#2EAD78]/45'
-                  : 'text-[#8E9B93]'
+                  ? 'bg-white text-[#12261D] shadow-sm ring-1 ring-[#DCE5DD]'
+                  : 'text-[#556B60] hover:text-[#12261D]'
               }`}
             >
               {tab.label}
