@@ -1,16 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Newsreader", Georgia, serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-canvas: #F8F9F7;
   --color-surface: #FFFFFF;
+  --color-surface-low: #F3F4F6;
   --color-rule: #E5E7EB;
+  --color-outline: #D1D5DB;
   --color-ink: #111827;
   --color-slate: #4B5563;
   --color-forest: #15803D;
+  --color-forest-dark: #2C4E32;
   --color-coral: #B91C1C;
   --color-amber: #B45309;
 }
@@ -19,25 +22,25 @@
   html {
     scroll-behavior: smooth;
     background-color: #F8F9F7;
-    color: #4B5563;
+    color: #111827;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.55;
   }
 
   body {
     margin: 0;
     overflow-x: clip;
     background-color: #F8F9F7;
-    color: #4B5563;
+    color: #111827;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: "Newsreader", Georgia, serif;
-    letter-spacing: -0.015em;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.02em;
     color: #111827;
   }
 
@@ -61,8 +64,8 @@
 }
 
 .font-display {
-  font-family: "Newsreader", Georgia, serif;
-  letter-spacing: -0.015em;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.025em;
 }
 
 .tabular-nums {

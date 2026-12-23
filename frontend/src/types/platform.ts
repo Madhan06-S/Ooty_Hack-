@@ -17,6 +17,9 @@ export type OpenSetStatus =
   | 'AMBIGUOUS';
 
 export type HumanReviewStatus =
+  | 'Team Dispatched'
+  | 'Pending Audit'
+  | 'Verified'
   | 'Needs Review'
   | 'Confirmed'
   | 'Audit Scheduled'

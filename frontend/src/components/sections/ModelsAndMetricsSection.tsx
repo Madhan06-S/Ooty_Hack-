@@ -1,7 +1,7 @@
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -18,213 +18,236 @@ export function ModelsAndMetricsSection() {
 
   return (
     <section
-      id="sec-species-models"
-      aria-label="Species and Model Performance"
-      className="scroll-mt-24 space-y-8 border-t border-[#E5E7EB] pt-12"
+      id="models"
+      aria-label="Models and Species Breakdown"
+      className="scroll-mt-20 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12"
     >
-      <div>
-        <h2 className="font-display text-2xl font-semibold text-[#111827] sm:text-3xl">
-          Species &amp; Model Performance
-        </h2>
-        <p className="mt-1 text-[15px] text-[#4B5563]">
-          Detected species occupancy breakdown alongside out-of-fold validation metrics, confusion matrix, and ROC curve.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left: Clean Species / Guild Summary Table */}
-        <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm lg:col-span-6">
-          <h3 className="font-display text-xl font-semibold text-[#111827]">
-            Detected Species &amp; Guild Summary
-          </h3>
-          <p className="mt-1 text-sm text-[#4B5563]">
-            Comparing raw detector counts against quality-adjusted occupancy across all {species.length} taxa.
-          </p>
-
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[14px]">
-              <thead>
-                <tr className="border-b border-[#E5E7EB] text-xs font-semibold text-[#4B5563] uppercase">
-                  <th className="py-3 pr-3">Species</th>
-                  <th className="px-3 py-3">Type</th>
-                  <th className="px-3 py-3">Raw Det %</th>
-                  <th className="px-3 py-3">Corrected Occ %</th>
-                  <th className="py-3 pl-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
-                {species.map((sp) => {
-                  const hasLoss = sp.genuineLosses > 0;
-                  const hasGain = sp.genuineGains > 0;
-                  return (
-                    <tr key={sp.species_id} className="hover:bg-[#F8F9F7]">
-                      <td className="py-3.5 pr-3 font-mono text-sm font-semibold text-[#111827]">
-                        {sp.species_id}
-                      </td>
-                      <td className="px-3 py-3.5 text-[#111827]">
-                        <div>{sp.guild}</div>
-                        <div className="text-xs text-[#4B5563]">{sp.dominantModality}</div>
-                      </td>
-                      <td className="px-3 py-3.5 font-mono text-[#4B5563]">
-                        {(sp.rawDetectionRate * 100).toFixed(1)}%
-                      </td>
-                      <td className="px-3 py-3.5 font-mono font-semibold text-[#15803D]">
-                        {(sp.meanOccProb * 100).toFixed(1)}%
-                      </td>
-                      <td className="py-3.5 pl-3">
-                        <div className="flex flex-wrap gap-1.5">
-                          {hasLoss && (
-                            <span className="rounded-full bg-[#FEE2E2] px-2.5 py-0.5 text-xs font-medium text-[#B91C1C]">
-                              {sp.genuineLosses} loss
-                            </span>
-                          )}
-                          {hasGain && (
-                            <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-medium text-[#15803D]">
-                              {sp.genuineGains} gain
-                            </span>
-                          )}
-                          {!hasLoss && !hasGain && (
-                            <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-medium text-[#B45309]">
-                              {sp.ghostDrops > 0 ? `${sp.ghostDrops} uncertain` : 'Stable'}
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Right: Model Validation Metrics + Confusion Matrix Heatmap + ROC Curve */}
-        <div className="space-y-6 rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm lg:col-span-6">
+      {/* Left 7 Cols: Species Occupancy Breakdown Table */}
+      <article className="flex flex-col gap-4 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)] lg:col-span-7">
+        <header className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="font-display text-xl font-semibold text-[#111827]">
-              Model Validation &amp; Calibration
-            </h3>
-            {eb ? (
-              <p className="mt-1 text-sm text-[#4B5563]">
-                {eb.modelVersion} · Evaluated cleanly with zero site overlap between CV folds.
-              </p>
-            ) : (
-              <p className="mt-1 text-sm text-[#4B5563]">
-                Upload ground-truth reference labels (reference_occupancy.csv) to unlock ROC &amp; Confusion Matrix validation.
-              </p>
-            )}
+            <h2 className="text-[18px] font-semibold text-[#111827]">
+              Species Occupancy Breakdown
+            </h2>
+            <p className="text-[13px] text-[#4B5563]">
+              {species.length} monitored indicator species · Bias-adjusted occupancy vs. raw detections
+            </p>
           </div>
+          <span className="font-mono text-[12px] font-medium text-[#4B5563] tabular-nums">
+            n = {dataset.summary.totalObservations.toLocaleString()}
+          </span>
+        </header>
 
-          {eb && (
-            <>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {[
-                  ['Macro-F1', eb.macro_f1.toFixed(4), '#15803D'],
-                  ['Precision', eb.precision.toFixed(4), '#111827'],
-                  ['Recall', eb.recall.toFixed(4), '#111827'],
-                  ['Open-Set AUROC', eb.auroc.toFixed(4), '#15803D'],
-                  ['ECE / Brier', `${eb.ece.toFixed(3)} / ${eb.brier.toFixed(3)}`, '#B45309'],
-                  ['Latency', `${eb.inferenceLatencyMs} ms`, '#4B5563'],
-                ].map(([label, val, color]) => (
-                  <div
-                    key={label}
-                    className="rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-3.5"
-                  >
-                    <div className="text-xs font-medium text-[#4B5563]">{label}</div>
-                    <div
-                      className="font-display mt-1 text-xl font-semibold tabular-nums"
-                      style={{ color }}
-                    >
-                      {val}
-                    </div>
-                  </div>
-                ))}
+        <div className="w-full overflow-x-auto rounded-lg border border-[#E5E7EB]">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[#E5E7EB] bg-[#F8F9F7]">
+                <th className="px-4 py-2.5 text-[12px] font-medium tracking-[0.2px] text-[#4B5563] uppercase">
+                  Species
+                </th>
+                <th className="px-4 py-2.5 text-right text-[12px] font-medium tracking-[0.2px] text-[#4B5563] uppercase">
+                  Raw Det.
+                </th>
+                <th className="px-4 py-2.5 text-right text-[12px] font-medium tracking-[0.2px] text-[#4B5563] uppercase">
+                  Corrected Occ.
+                </th>
+                <th className="px-4 py-2.5 text-[12px] font-medium tracking-[0.2px] text-[#4B5563] uppercase">
+                  Status
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5E7EB]">
+              {species.map((sp) => {
+                const isLoss = sp.genuineLosses > 0;
+                const isGain = sp.genuineGains > 0;
+                return (
+                  <tr key={sp.species_id} className="transition-colors duration-150 hover:bg-[#F8F9F7]">
+                    <td className="px-4 py-3">
+                      <div className="font-mono text-[13px] font-semibold text-[#111827]">
+                        {sp.species_id}
+                      </div>
+                      <div className="text-[12px] text-[#4B5563]">
+                        {sp.guild} · {sp.dominantModality}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-right text-[14px] text-[#4B5563] tabular-nums">
+                      {(sp.rawDetectionRate * 100).toFixed(1)}%
+                    </td>
+                    <td className="px-4 py-3 text-right text-[14px] font-semibold text-[#15803D] tabular-nums">
+                      {(sp.meanOccProb * 100).toFixed(1)}%
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {isLoss && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDEA] px-2.5 py-0.5 text-[12px] font-medium whitespace-nowrap text-[#690005]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#B91C1C]" aria-hidden />
+                            Genuine Loss ({sp.genuineLosses})
+                          </span>
+                        )}
+                        {isGain && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4E5] px-2.5 py-0.5 text-[12px] font-medium whitespace-nowrap text-[#003916]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" aria-hidden />
+                            Verified Gain ({sp.genuineGains})
+                          </span>
+                        )}
+                        {!isLoss && !isGain && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDE5] px-2.5 py-0.5 text-[12px] font-medium whitespace-nowrap text-[#532200]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#B45309]" aria-hidden />
+                            {sp.ghostDrops > 0 ? `Effort Bias (${sp.ghostDrops})` : 'Stable'}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      {/* Right 5 Cols: Model Performance + Confusion Matrix + ROC Curve */}
+      <article className="flex flex-col justify-between gap-6 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)] lg:col-span-5">
+        <header className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-[18px] font-semibold text-[#111827]">Model Performance</h2>
+            <p className="text-[13px] text-[#4B5563]">
+              {eb
+                ? `${eb.modelVersion} · Site-grouped OOF validation`
+                : 'No ground-truth validation labels uploaded'}
+            </p>
+          </div>
+          <span className="shrink-0 whitespace-nowrap rounded-md bg-[#F3F4F6] px-2.5 py-0.5 font-mono text-[12px] font-medium text-[#111827]">
+            {eb ? '5-Fold CV' : 'Blind'}
+          </span>
+        </header>
+
+        {eb ? (
+          <>
+            {/* 4 Key Metrics Strip */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-3">
+                <div className="text-[12px] font-medium text-[#4B5563]">Macro-F1</div>
+                <div className="mt-0.5 text-[18px] font-semibold text-[#111827] tabular-nums">
+                  {eb.macro_f1.toFixed(2)}
+                </div>
               </div>
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-3">
+                <div className="text-[12px] font-medium text-[#4B5563]">Precision</div>
+                <div className="mt-0.5 text-[18px] font-semibold text-[#111827] tabular-nums">
+                  {eb.precision.toFixed(2)}
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-3">
+                <div className="text-[12px] font-medium text-[#4B5563]">Recall</div>
+                <div className="mt-0.5 text-[18px] font-semibold text-[#111827] tabular-nums">
+                  {eb.recall.toFixed(2)}
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-3">
+                <div className="text-[12px] font-medium text-[#15803D]">AUROC</div>
+                <div className="mt-0.5 text-[18px] font-semibold text-[#15803D] tabular-nums">
+                  {eb.auroc.toFixed(2)}
+                </div>
+              </div>
+            </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {/* Confusion Matrix */}
-                <div>
-                  <div className="mb-2 text-sm font-medium text-[#111827]">
-                    Confusion Matrix
-                  </div>
-                  <table className="w-full border-collapse text-center font-mono text-xs">
-                    <thead>
-                      <tr>
-                        <th className="p-1.5 text-left text-[#4B5563]">Actual \ Pred</th>
-                        {eb.confusionLabels.map((lbl) => (
-                          <th key={lbl} className="p-1.5 text-[#4B5563]">
-                            {lbl}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {eb.confusionMatrix.map((row, ri) => {
-                        const rowSum = Math.max(1, row.reduce((a, b) => a + b, 0));
-                        return (
-                          <tr key={ri}>
-                            <td className="p-1.5 text-left font-semibold text-[#111827]">
-                              {eb.confusionLabels[ri] ?? `C${ri}`}
-                            </td>
-                            {row.map((val, ci) => (
+            {/* Confusion Matrix */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <h3 className="text-[13px] font-medium text-[#111827]">Confusion Matrix</h3>
+                <span className="text-[12px] text-[#4B5563]">Actual vs. Predicted</span>
+              </div>
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-3">
+                <table className="w-full border-separate border-spacing-1.5 text-center">
+                  <thead>
+                    <tr>
+                      <th />
+                      {eb.confusionLabels.map((lbl) => (
+                        <th key={lbl} className="py-1 text-[12px] font-medium text-[#4B5563]">
+                          {lbl}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {eb.confusionMatrix.map((row, ri) => {
+                      const rowSum = Math.max(1, row.reduce((a, b) => a + b, 0));
+                      return (
+                        <tr key={ri}>
+                          <td className="pr-2 text-right text-[12px] font-medium text-[#4B5563]">
+                            {eb.confusionLabels[ri] ?? `C${ri}`}
+                          </td>
+                          {row.map((val, ci) => {
+                            const pct = ((val / rowSum) * 100).toFixed(0);
+                            const isDiag = ri === ci;
+                            return (
                               <td
                                 key={ci}
-                                className={`border border-[#E5E7EB] p-2.5 font-semibold ${
-                                  ri === ci
-                                    ? 'bg-[#DCFCE7] text-[#15803D]'
-                                    : 'bg-[#FEE2E2] text-[#B91C1C]'
+                                className={`rounded-[6px] py-2.5 tabular-nums ${
+                                  isDiag
+                                    ? ri === 0
+                                      ? 'bg-[#15803D] text-white'
+                                      : 'bg-[#E8F4E5] text-[#003916]'
+                                    : 'border border-[#E5E7EB] bg-[#FFEDEA] text-[#690005]'
                                 }`}
                               >
-                                <div>{val}</div>
-                                <div className="text-[11px] font-normal">
-                                  {((val / rowSum) * 100).toFixed(0)}%
-                                </div>
+                                <div className="text-[13px] font-semibold">{pct}%</div>
+                                <div className="text-[11px] opacity-85">{val}</div>
                               </td>
-                            ))}
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* ROC Curve */}
-                <div>
-                  <div className="mb-2 text-sm font-medium text-[#111827]">
-                    ROC Curve (AUROC {eb.auroc.toFixed(4)})
-                  </div>
-                  <div className="h-44 w-full rounded-lg border border-[#E5E7EB] bg-white p-2">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={eb.rocCurve}>
-                        <CartesianGrid stroke="#E5E7EB" strokeDasharray="3 3" />
-                        <XAxis dataKey="fpr" type="number" domain={[0, 1]} stroke="#4B5563" tick={{ fontSize: 11 }} />
-                        <YAxis dataKey="tpr" type="number" domain={[0, 1]} stroke="#4B5563" tick={{ fontSize: 11 }} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: '#FFFFFF',
-                            borderColor: '#E5E7EB',
-                            borderRadius: 8,
-                            color: '#111827',
-                          }}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="tpr"
-                          name="TPR"
-                          stroke="#15803D"
-                          strokeWidth={2.5}
-                          dot={false}
-                          isAnimationActive={false}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            </>
-          )}
-        </div>
-      </div>
+            </div>
+
+            {/* ROC Curve with Subtle Green Area */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <h3 className="text-[13px] font-medium text-[#111827]">ROC Curve</h3>
+                <span className="font-mono text-[12px] font-medium text-[#15803D]">
+                  AUC = {eb.auroc.toFixed(4)}
+                </span>
+              </div>
+              <div className="h-36 w-full rounded-lg border border-[#E5E7EB] bg-white p-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={eb.rocCurve}>
+                    <CartesianGrid stroke="#E5E7EB" strokeDasharray="3 3" />
+                    <XAxis dataKey="fpr" type="number" domain={[0, 1]} stroke="#4B5563" tick={{ fontSize: 10 }} />
+                    <YAxis dataKey="tpr" type="number" domain={[0, 1]} stroke="#4B5563" tick={{ fontSize: 10 }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#FFFFFF',
+                        borderColor: '#E5E7EB',
+                        borderRadius: 8,
+                        color: '#111827',
+                      }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="tpr"
+                      name="True Positive Rate"
+                      stroke="#15803D"
+                      strokeWidth={2.5}
+                      fill="#15803D"
+                      fillOpacity={0.08}
+                      isAnimationActive={false}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="rounded-lg border border-dashed border-[#D1D5DB] bg-[#F8F9F7] p-6 text-center text-[13px] text-[#4B5563]">
+            Upload labelled calibration observations (`reference_occupancy.csv`) or an evaluation JSON report to view Macro-F1, Precision, Recall, Confusion Matrix, and ROC Curve.
+          </div>
+        )}
+      </article>
     </section>
   );
 }

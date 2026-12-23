@@ -5,10 +5,10 @@ import type { HumanReviewStatus } from '../../types/platform';
 
 type SortKey = 'rank' | 'site_id' | 'region' | 'elevation_m' | 'audit_cost' | 'priority_score';
 
-const REVIEW_OPTIONS: Array<{ value: HumanReviewStatus; label: string }> = [
-  { value: 'Needs Review', label: 'Needs Review' },
-  { value: 'Confirmed', label: 'Confirmed' },
-  { value: 'Audit Scheduled', label: 'Audit Scheduled' },
+const STATUS_CHOICES: Array<{ value: HumanReviewStatus; label: string }> = [
+  { value: 'Team Dispatched', label: 'Team Dispatched' },
+  { value: 'Pending Audit', label: 'Pending Audit' },
+  { value: 'Verified', label: 'Verified' },
 ];
 
 export function MapAuditAndReviewSection() {
@@ -50,7 +50,14 @@ export function MapAuditAndReviewSection() {
   if (!dataset || auditSites.length === 0) return null;
 
   const { budgetUsed, budgetLimit, sitesSelected, regions } = dataset.summary;
-  const totalSelected = Math.max(1, regions.NORTH + regions.CENTRAL + regions.SOUTH);
+  const remainingUnits = Math.max(0, budgetLimit - budgetUsed);
+  const budgetPct = Math.min(100, (budgetUsed / Math.max(budgetLimit, 1)) * 100);
+  const regionEntries: Array<{ name: string; count: number; color: string }> = [
+    { name: 'NORTH', count: regions.NORTH, color: '#15803D' },
+    { name: 'CENTRAL', count: regions.CENTRAL, color: '#2C4E32' },
+    { name: 'SOUTH', count: regions.SOUTH, color: '#B45309' },
+  ];
+  const maxRegionCount = Math.max(1, ...regionEntries.map((r) => r.count));
 
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) setSortAsc((v) => !v);
@@ -61,112 +68,133 @@ export function MapAuditAndReviewSection() {
   };
 
   return (
-    <section
-      id="sec-audit"
-      aria-label="Field Audit Plan"
-      className="scroll-mt-24 space-y-6 border-t border-[#E5E7EB] pt-12 pb-12"
-    >
-      <div>
-        <h2 className="font-display text-2xl font-semibold text-[#111827] sm:text-3xl">
-          Field Audit Plan
-        </h2>
-        <p className="mt-1 text-[15px] text-[#4B5563]">
-          Resource-constrained field verification schedule ({sitesSelected} sites selected within {budgetUsed}/{budgetLimit} budget units).
-        </p>
-      </div>
+    <section id="audit-plan" aria-label="Field Audit Plan" className="scroll-mt-20 flex flex-col gap-6">
+      {/* Top 5 + 7 Split: Budget Progress Bar + Regional Allocation */}
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        <article className="flex flex-col justify-between gap-4 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)] lg:col-span-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-[18px] font-semibold text-[#111827]">Field Audit Budget</h2>
+              <p className="text-[13px] text-[#4B5563]">
+                Optimal site allocation under {budgetLimit}-unit cap
+              </p>
+            </div>
+            <span className="text-[18px] font-semibold text-[#15803D] tabular-nums">
+              {budgetUsed} / {budgetLimit} units
+            </span>
+          </div>
 
-      {/* Horizontal Budget & Regional Split Bar */}
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="text-sm font-medium text-[#4B5563]">
-              Audit Budget Used:{' '}
-              <strong className="text-[#111827]">
-                {budgetUsed} / {budgetLimit} units
-              </strong>{' '}
-              ({sitesSelected} sites selected)
+          <div className="flex flex-col gap-2">
+            <div className="h-3 w-full overflow-hidden rounded-full bg-[#F3F4F6]">
+              <div
+                className="h-full rounded-full bg-[#15803D]"
+                style={{ width: `${budgetPct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[12px] text-[#4B5563] tabular-nums">
+              <span>
+                {budgetPct.toFixed(0)}% allocated across {sitesSelected} priority forest sites
+              </span>
+              <span>{remainingUnits} units remaining</span>
             </div>
           </div>
+        </article>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-[#15803D]">
-              NORTH: {regions.NORTH}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-3 py-1 text-[#B45309]">
-              CENTRAL: {regions.CENTRAL}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F6] px-3 py-1 text-[#111827]">
-              SOUTH: {regions.SOUTH}
+        <article className="flex flex-col gap-4 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)] lg:col-span-7">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-[18px] font-semibold text-[#111827]">
+              Selected Sites by Region
+            </h2>
+            <span className="text-[12px] font-medium text-[#4B5563] tabular-nums">
+              {sitesSelected} sites assigned
             </span>
           </div>
-        </div>
 
-        <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-[#F3F4F6]">
-          <div
-            className="h-full bg-[#15803D]"
-            style={{ width: `${(regions.NORTH / totalSelected) * 100}%` }}
-            title={`NORTH: ${regions.NORTH} sites`}
-          />
-          <div
-            className="h-full bg-[#D97706]"
-            style={{ width: `${(regions.CENTRAL / totalSelected) * 100}%` }}
-            title={`CENTRAL: ${regions.CENTRAL} sites`}
-          />
-          <div
-            className="h-full bg-[#374151]"
-            style={{ width: `${(regions.SOUTH / totalSelected) * 100}%` }}
-            title={`SOUTH: ${regions.SOUTH} sites`}
-          />
-        </div>
-      </div>
-
-      {/* Single Clean Full-Width Sortable Audit Table */}
-      <div className="rounded-xl border border-[#E5E7EB] bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] p-5">
-          <div className="flex flex-wrap gap-1.5">
-            {(['ALL', 'NORTH', 'CENTRAL', 'SOUTH'] as const).map((reg) => (
-              <button
-                key={reg}
-                type="button"
-                onClick={() => setRegionFilter(reg)}
-                className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                  regionFilter === reg
-                    ? 'bg-[#15803D] text-white'
-                    : 'border border-[#E5E7EB] bg-[#F8F9F7] text-[#4B5563] hover:text-[#111827]'
-                }`}
-              >
-                {reg}
-              </button>
+          <div className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-3">
+            {regionEntries.map((reg) => (
+              <div key={reg.name} className="flex flex-col gap-1.5">
+                <div className="flex justify-between text-[12px] font-medium">
+                  <span className="text-[#111827]">{reg.name}</span>
+                  <span className="text-[#4B5563] tabular-nums">{reg.count} sites</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F3F4F6]">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${(reg.count / maxRegionCount) * 100}%`,
+                      backgroundColor: reg.color,
+                    }}
+                  />
+                </div>
+              </div>
             ))}
           </div>
+        </article>
+      </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
-            <input
-              type="search"
-              placeholder="Search site ID or reason..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] py-2 pr-3 pl-9 text-sm text-[#111827] focus:border-[#15803D] focus:bg-white focus:outline-none"
-            />
+      {/* Full-Width Interactive Audit Table */}
+      <article className="flex flex-col gap-4 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)]">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-[18px] font-semibold text-[#111827]">
+              Priority Forest Sites for Field Audit
+            </h2>
+            <p className="text-[13px] text-[#4B5563]">
+              Ranked by expected biodiversity information gain per audit unit
+            </p>
           </div>
-        </div>
 
-        <div className="max-h-[560px] overflow-auto">
-          <table className="w-full border-collapse text-left text-[14px]">
-            <thead className="sticky top-0 z-10 border-b border-[#E5E7EB] bg-[#F8F9F7] text-xs font-semibold text-[#4B5563] uppercase">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              {(['ALL', 'NORTH', 'CENTRAL', 'SOUTH'] as const).map((reg) => (
+                <button
+                  key={reg}
+                  type="button"
+                  onClick={() => setRegionFilter(reg)}
+                  className={`cursor-pointer rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                    regionFilter === reg
+                      ? 'bg-[#15803D] text-white'
+                      : 'border border-[#E5E7EB] bg-[#F8F9F7] text-[#4B5563] hover:text-[#111827]'
+                  }`}
+                >
+                  {reg}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-56">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#6E7887]" />
+              <input
+                type="search"
+                placeholder="Search site ID or reason..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full rounded-md border border-[#E5E7EB] bg-[#F8F9F7] py-1.5 pr-3 pl-8 text-[13px] text-[#111827] focus:border-[#15803D] focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
+        </header>
+
+        <div className="max-h-[540px] w-full overflow-auto rounded-lg border border-[#E5E7EB]">
+          <table className="w-full border-collapse text-left">
+            <thead className="sticky top-0 z-10 border-b border-[#E5E7EB] bg-[#F8F9F7]">
               <tr>
                 {(
                   [
-                    ['rank', 'Rank'],
-                    ['site_id', 'Site ID'],
-                    ['region', 'Region'],
-                    ['elevation_m', 'Elevation'],
-                    ['audit_cost', 'Cost'],
-                    ['priority_score', 'Priority Score'],
-                  ] as Array<[SortKey, string]>
-                ).map(([key, label]) => (
-                  <th key={key} className="px-4 py-3.5">
+                    ['rank', 'Rank', 'left'],
+                    ['site_id', 'Site ID', 'left'],
+                    ['region', 'Region', 'left'],
+                    ['elevation_m', 'Elevation', 'right'],
+                    ['audit_cost', 'Cost', 'right'],
+                    ['priority_score', 'Priority Score', 'right'],
+                  ] as Array<[SortKey, string, 'left' | 'right']>
+                ).map(([key, label, align]) => (
+                  <th
+                    key={key}
+                    className={`px-4 py-3 text-[12px] font-medium tracking-[0.2px] text-[#4B5563] uppercase ${
+                      align === 'right' ? 'text-right' : ''
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => toggleSort(key)}
@@ -177,8 +205,12 @@ export function MapAuditAndReviewSection() {
                     </button>
                   </th>
                 ))}
-                <th className="px-4 py-3.5">Reason</th>
-                <th className="px-4 py-3.5">Status</th>
+                <th className="px-4 py-3 text-[12px] font-medium tracking-[0.2px] text-[#4B5563] uppercase">
+                  Reason
+                </th>
+                <th className="px-4 py-3 text-[12px] font-medium tracking-[0.2px] text-[#4B5563] uppercase">
+                  Review Status
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E7EB]">
@@ -186,54 +218,49 @@ export function MapAuditAndReviewSection() {
                 const isLoss = site.reason.toLowerCase().includes('loss');
                 const saved = expertReviews[site.site_id];
                 const currentStatus: HumanReviewStatus =
-                  saved === 'Confirmed' || saved === 'Audit Scheduled' || saved === 'Needs Review'
+                  saved === 'Team Dispatched' || saved === 'Pending Audit' || saved === 'Verified'
                     ? saved
                     : site.selected_for_audit
-                      ? 'Audit Scheduled'
-                      : 'Needs Review';
+                      ? 'Team Dispatched'
+                      : 'Pending Audit';
 
                 return (
-                  <tr
-                    key={site.site_id}
-                    className={`transition-colors hover:bg-[#F8F9F7] ${
-                      isLoss ? 'bg-[#FEF2F2]/60' : ''
-                    }`}
-                  >
-                    <td className="px-4 py-3.5 font-mono text-sm font-semibold text-[#111827]">
-                      #{site.rank}
+                  <tr key={site.site_id} className="transition-colors duration-150 hover:bg-[#F8F9F7]">
+                    <td className="px-4 py-3.5 text-[13px] font-medium whitespace-nowrap text-[#111827] tabular-nums">
+                      #{String(site.rank).padStart(2, '0')}
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-sm font-semibold text-[#111827]">
+                    <td className="px-4 py-3.5 font-mono text-[12px] font-medium whitespace-nowrap text-[#111827]">
                       {site.site_id}
                     </td>
-                    <td className="px-4 py-3.5 text-sm text-[#4B5563]">{site.region}</td>
-                    <td className="px-4 py-3.5 font-mono text-sm text-[#4B5563]">
+                    <td className="px-4 py-3.5 text-[14px] whitespace-nowrap text-[#111827]">{site.region}</td>
+                    <td className="px-4 py-3.5 text-right text-[14px] whitespace-nowrap text-[#4B5563] tabular-nums">
                       {site.elevation_m} m
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-sm text-[#4B5563]">
-                      {site.audit_cost}
+                    <td className="px-4 py-3.5 text-right text-[14px] whitespace-nowrap text-[#111827] tabular-nums">
+                      {site.audit_cost} units
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-sm font-semibold text-[#15803D]">
+                    <td
+                      className={`px-4 py-3.5 text-right text-[13px] font-semibold whitespace-nowrap tabular-nums ${
+                        isLoss
+                          ? 'text-[#B91C1C]'
+                          : site.selected_for_audit
+                            ? 'text-[#15803D]'
+                            : 'text-[#4B5563]'
+                      }`}
+                    >
                       {site.priority_score.toFixed(2)}
                     </td>
-                    <td className="px-4 py-3.5 text-sm">
-                      <span
-                        className={
-                          isLoss ? 'font-medium text-[#B91C1C]' : 'text-[#4B5563]'
-                        }
-                      >
-                        {site.reason}
-                      </span>
-                    </td>
+                    <td className="px-4 py-3.5 text-[13px] text-[#4B5563]">{site.reason}</td>
                     <td className="px-4 py-3.5">
                       <select
-                        aria-label={`Audit review status for ${site.site_id}`}
+                        aria-label={`Review Status for ${site.site_id}`}
                         value={currentStatus}
                         onChange={(e) =>
                           setReviewStatus(site.site_id, e.target.value as HumanReviewStatus)
                         }
-                        className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs font-medium text-[#111827] focus:border-[#15803D] focus:outline-none"
+                        className="rounded-md border border-[#E5E7EB] bg-white py-1.5 pr-7 pl-2.5 text-[12px] font-medium text-[#111827] focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] focus:outline-none"
                       >
-                        {REVIEW_OPTIONS.map((opt) => (
+                        {STATUS_CHOICES.map((opt) => (
                           <option key={opt.value} value={opt.value}>
                             {opt.label}
                           </option>
@@ -246,7 +273,7 @@ export function MapAuditAndReviewSection() {
             </tbody>
           </table>
         </div>
-      </div>
+      </article>
     </section>
   );
 }

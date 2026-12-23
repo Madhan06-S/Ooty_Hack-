@@ -11,7 +11,7 @@ import {
 } from 'recharts';
 import { useDataset } from '../../context/DatasetContext';
 
-const CLUSTER_COLORS = ['#B91C1C', '#B45309', '#15803D', '#0369A1', '#7C3AED'];
+const CLUSTER_COLORS = ['#15803D', '#2C4E32', '#B45309', '#B91C1C', '#0369A1'];
 
 export function UnknownAndFusionSection() {
   const { combinedClusters, combinedUmapPoints } = useDataset();
@@ -25,52 +25,30 @@ export function UnknownAndFusionSection() {
     null;
 
   return (
-    <section
-      id="sec-clusters"
-      aria-label="Unknown Clusters"
-      className="scroll-mt-24 space-y-8 border-t border-[#E5E7EB] pt-12"
-    >
-      <div>
-        <h2 className="font-display text-2xl font-semibold text-[#111827] sm:text-3xl">
-          Unknown Clusters (UMAP + HDBSCAN)
-        </h2>
-        <p className="mt-1 text-[15px] text-[#4B5563]">
-          Unfamiliar patterns isolated before species classification. Click any cluster on the right to inspect its observations below.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left: Crisp White UMAP Scatter Plot */}
-        <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-xl font-semibold text-[#111827]">
-              UMAP Embedding Projection ({combinedUmapPoints.length} flagged observations)
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {combinedClusters.map((c) => (
-                <span
-                  key={c.clusterId}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9F7] px-2.5 py-0.5 text-xs font-medium text-[#4B5563]"
-                >
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{
-                      backgroundColor:
-                        CLUSTER_COLORS[Math.abs(c.clusterId) % CLUSTER_COLORS.length],
-                    }}
-                  />
-                  <span>Cluster {c.clusterId}</span>
-                </span>
-              ))}
+    <section id="clusters" aria-label="Unknown Discovery and Clusters" className="scroll-mt-20 space-y-6">
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        {/* Left 7 Cols: UMAP Scatter Plot */}
+        <article className="flex flex-col gap-4 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)] lg:col-span-7">
+          <header className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-[18px] font-semibold text-[#111827]">
+                Unknown Discovery (UMAP)
+              </h2>
+              <p className="text-[13px] text-[#4B5563]">
+                Unfamiliar embeddings projected into 2D latent space ({combinedUmapPoints.length} flagged)
+              </p>
             </div>
-          </div>
+            <span className="rounded-full bg-[#E8F4E5] px-2.5 py-0.5 text-[12px] font-medium text-[#003916]">
+              {combinedClusters.length} Stable Clusters
+            </span>
+          </header>
 
-          <div className="mt-4 h-80 w-full">
+          <div className="h-64 w-full rounded-lg border border-[#E5E7EB] bg-white p-3">
             <ResponsiveContainer width="100%" height="100%">
-              <ScatterChart margin={{ top: 10, right: 15, bottom: 10, left: 0 }}>
-                <CartesianGrid stroke="#E5E7EB" strokeDasharray="3 3" />
-                <XAxis type="number" dataKey="x" name="UMAP-1" stroke="#4B5563" tick={{ fontSize: 12 }} />
-                <YAxis type="number" dataKey="y" name="UMAP-2" stroke="#4B5563" tick={{ fontSize: 12 }} />
+              <ScatterChart margin={{ top: 10, right: 16, bottom: 10, left: 0 }}>
+                <CartesianGrid stroke="#F3F4F6" />
+                <XAxis type="number" dataKey="x" name="UMAP-1" stroke="#4B5563" tick={{ fontSize: 11 }} />
+                <YAxis type="number" dataKey="y" name="UMAP-2" stroke="#4B5563" tick={{ fontSize: 11 }} />
                 <Tooltip
                   cursor={{ strokeDasharray: '3 3' }}
                   contentStyle={{
@@ -78,7 +56,7 @@ export function UnknownAndFusionSection() {
                     borderColor: '#E5E7EB',
                     borderRadius: 8,
                     color: '#111827',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                    boxShadow: '0 4px 12px rgba(17,24,39,0.08)',
                   }}
                   formatter={(_v, _n, props) => {
                     const p = props.payload;
@@ -90,21 +68,25 @@ export function UnknownAndFusionSection() {
                     <Cell
                       key={pt.id}
                       fill={CLUSTER_COLORS[Math.abs(pt.clusterId) % CLUSTER_COLORS.length]}
-                      fillOpacity={0.9}
+                      fillOpacity={0.82}
                     />
                   ))}
                 </Scatter>
               </ScatterChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </article>
 
-        {/* Right: Simple List of Clusters */}
-        <div className="space-y-3 rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm lg:col-span-5">
-          <h3 className="font-display text-xl font-semibold text-[#111827]">
-            Detected Clusters ({combinedClusters.length})
-          </h3>
-          <div className="space-y-3">
+        {/* Right 5 Cols: Cluster Summary List */}
+        <article className="flex flex-col justify-between gap-4 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)] lg:col-span-5">
+          <header>
+            <h2 className="text-[18px] font-semibold text-[#111827]">Cluster Summary</h2>
+            <p className="text-[13px] text-[#4B5563]">
+              HDBSCAN stability &amp; novelty score across unknown groupings
+            </p>
+          </header>
+
+          <div className="flex flex-col divide-y divide-[#E5E7EB] overflow-hidden rounded-lg border border-[#E5E7EB]">
             {combinedClusters.map((c) => {
               const isSelected = activeCluster?.clusterId === c.clusterId;
               const dotColor = CLUSTER_COLORS[Math.abs(c.clusterId) % CLUSTER_COLORS.length];
@@ -113,54 +95,51 @@ export function UnknownAndFusionSection() {
                   key={c.clusterId}
                   type="button"
                   onClick={() => setSelectedClusterId(c.clusterId)}
-                  className={`w-full cursor-pointer rounded-xl border p-4 text-left transition-all ${
-                    isSelected
-                      ? 'border-[#15803D] bg-[#F0FDF4] ring-1 ring-[#15803D]/20'
-                      : 'border-[#E5E7EB] bg-[#F8F9F7] hover:border-[#D1D5DB] hover:bg-white'
+                  className={`flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left transition-colors duration-150 ${
+                    isSelected ? 'bg-[#E8F4E5]/45' : 'bg-white hover:bg-[#F8F9F7]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 font-semibold text-[#111827]">
-                      <span
-                        className="h-3 w-3 shrink-0 rounded-full"
-                        style={{ backgroundColor: dotColor }}
-                      />
-                      <span>{c.name}</span>
-                    </span>
-                    <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-[#111827] border border-[#E5E7EB]">
-                      {c.count} observations
-                    </span>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: dotColor }}
+                      aria-hidden
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate text-[14px] font-semibold text-[#111827]">
+                        {c.name}
+                      </div>
+                      <div className="truncate text-[12px] text-[#4B5563]">
+                        {c.count} observations · Novelty {c.meanNovelty} · Nearest: {c.nearestKnown}
+                      </div>
+                    </div>
                   </div>
-                  <div className="mt-2.5 grid grid-cols-3 gap-2 text-xs text-[#4B5563]">
-                    <div>
-                      Stability:{' '}
-                      <strong className="text-[#111827]">
-                        {(c.stability * 100).toFixed(0)}%
-                      </strong>
+                  <div className="shrink-0 text-right">
+                    <div className="text-[18px] font-semibold text-[#15803D] tabular-nums">
+                      {(c.stability * 100).toFixed(0)}%
                     </div>
-                    <div>
-                      Novelty: <strong className="text-[#B91C1C]">{c.meanNovelty}</strong>
-                    </div>
-                    <div className="truncate">
-                      Nearest: <strong className="text-[#111827]">{c.nearestKnown}</strong>
-                    </div>
+                    <div className="text-[11px] font-medium text-[#4B5563]">Stability</div>
                   </div>
                 </button>
               );
             })}
           </div>
-        </div>
+
+          <p className="text-[13px] text-[#4B5563]">
+            Click any cluster row above to inspect individual site/media candidates below.
+          </p>
+        </article>
       </div>
 
-      {/* Filtered Cluster Observations Below */}
+      {/* Filtered Cluster Members Below */}
       {activeCluster && (
-        <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-4">
-            <h3 className="font-display text-lg font-semibold text-[#111827]">
-              Observations in {activeCluster.name}
+        <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3.5">
+            <h3 className="text-[15px] font-semibold text-[#111827]">
+              {activeCluster.name} — Filtered Observations ({activeCluster.members.length})
             </h3>
-            <span className="rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-medium text-[#B45309]">
-              Cluster Stability: {(activeCluster.stability * 100).toFixed(0)}%
+            <span className="rounded-full bg-[#FFEDE5] px-2.5 py-0.5 text-[12px] font-medium text-[#532200]">
+              Stability {(activeCluster.stability * 100).toFixed(0)}% · Mean Novelty {activeCluster.meanNovelty}
             </span>
           </div>
 
@@ -171,17 +150,17 @@ export function UnknownAndFusionSection() {
                 className="rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-4"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-semibold text-[#111827]">
+                  <span className="font-mono text-[13px] font-semibold text-[#111827]">
                     {m.label}
                   </span>
-                  <span className="rounded-full bg-[#FEE2E2] px-2.5 py-0.5 text-xs font-medium text-[#B91C1C]">
-                    Novelty {m.noveltyScore}
+                  <span className="rounded-full bg-[#FFEDEA] px-2 py-0.5 text-[11px] font-medium text-[#690005]">
+                    Nov {m.noveltyScore}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-[#4B5563]">{m.contextNote}</p>
-                <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-[#E5E7EB] pt-2.5 text-xs text-[#4B5563]">
+                <p className="mt-1 text-[13px] text-[#4B5563]">{m.contextNote}</p>
+                <div className="mt-3 flex justify-between border-t border-[#E5E7EB] pt-2 text-[12px] text-[#4B5563]">
                   <span>Nearest: {m.nearestKnown}</span>
-                  <span>Similarity: {m.similarityScore}</span>
+                  <span>Sim {m.similarityScore}</span>
                 </div>
               </div>
             ))}
