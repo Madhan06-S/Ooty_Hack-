@@ -29,6 +29,12 @@ export function ModelEvaluationPage() {
           </p>
         </div>
         <EmptyState
+          highlights={[
+            'Macro-F1, Precision, Recall',
+            'Open-Set ROC Curve (AUROC)',
+            'ECE Reliability & Brier Calibration',
+            'Confusion Matrix & Modality Ablation',
+          ]}
           title={
             dataset && !eb
               ? 'No ground-truth validation labels in uploaded dataset'
@@ -57,30 +63,35 @@ export function ModelEvaluationPage() {
             <span className="font-mono text-xs">{new Date(eb.lastEvaluatedAt).toLocaleString()}</span>
           </p>
         </div>
+        <span className="inline-flex shrink-0 items-center rounded-md border border-[#4E8C6E]/40 bg-[#4E8C6E]/10 px-3 py-1 font-mono text-xs text-[#4E8C6E]">
+          5-Fold GroupKFold OOF Verified
+        </span>
       </div>
 
-      {/* 6 Score Cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
+      {/* 6 Score Cards in clean 2x3 Grid */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[
-          ['Macro F1', eb.macro_f1.toFixed(4), '#4E8C6E'],
-          ['Precision', eb.precision.toFixed(4), '#F2EFE9'],
-          ['Recall', eb.recall.toFixed(4), '#F2EFE9'],
-          ['Open-Set AUROC', eb.auroc.toFixed(4), '#4E8C6E'],
+          ['Macro F1', eb.macro_f1.toFixed(4), '#4E8C6E', 'Balanced harmonic class score'],
+          ['Precision', eb.precision.toFixed(4), '#F2EFE9', 'Positive prediction exactness'],
+          ['Recall', eb.recall.toFixed(4), '#F2EFE9', 'True presence sensitivity'],
+          ['Open-Set AUROC', eb.auroc.toFixed(4), '#4E8C6E', 'Area under ROC discrimination'],
           [
             'Unknown Recall / FPR',
             eb.unknownRecall !== null ? `${eb.unknownRecall} / ${eb.unknownFpr ?? 'N/A'}` : 'Binary Task',
             '#C89B3C',
+            'Out-of-distribution rejection rate',
           ],
-          ['Inference Latency', `${eb.inferenceLatencyMs} ms`, '#B4BBB6'],
-        ].map(([label, val, color]) => (
-          <div key={label} className="rounded-xl border border-[#252E29] bg-[#131815] p-4">
+          ['Inference Latency', `${eb.inferenceLatencyMs} ms`, '#B4BBB6', 'End-to-end validation runtime'],
+        ].map(([label, val, color, note]) => (
+          <div key={label} className="rounded-xl border border-[#252E29] bg-[#131815] p-5">
             <div className="text-xs text-[#8E9791]">{label}</div>
             <div
-              className="font-display mt-2 text-2xl font-semibold tabular-nums"
+              className="font-display mt-1.5 text-3xl font-semibold tabular-nums"
               style={{ color }}
             >
               {val}
             </div>
+            <div className="mt-1 text-xs text-[#B4BBB6]">{note}</div>
           </div>
         ))}
       </div>
@@ -91,6 +102,9 @@ export function ModelEvaluationPage() {
           <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
             ROC Curve (AUROC {eb.auroc.toFixed(4)})
           </h2>
+          <p className="mt-1 text-xs text-[#8E9791]">
+            Out-of-fold false positive rate vs. true positive rate across probability thresholds.
+          </p>
           <div className="mt-4 h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={eb.rocCurve}>
@@ -101,6 +115,7 @@ export function ModelEvaluationPage() {
                   contentStyle={{
                     backgroundColor: '#0B0E0C',
                     borderColor: '#252E29',
+                    borderRadius: 8,
                     color: '#F2EFE9',
                   }}
                 />
@@ -111,6 +126,7 @@ export function ModelEvaluationPage() {
                   stroke="#4E8C6E"
                   strokeWidth={2.5}
                   dot={false}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -119,8 +135,11 @@ export function ModelEvaluationPage() {
 
         <div className="rounded-xl border border-[#252E29] bg-[#131815] p-6">
           <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
-            Calibration Reliability Curve (ECE {eb.ece.toFixed(4)} · Brier {eb.brier.toFixed(4)})
+            Calibration Curve (ECE {eb.ece.toFixed(4)} · Brier {eb.brier.toFixed(4)})
           </h2>
+          <p className="mt-1 text-xs text-[#8E9791]">
+            Predicted confidence bins vs. empirical frequency from out-of-fold validation predictions.
+          </p>
           <div className="mt-4 h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={eb.calibrationCurve}>
@@ -131,6 +150,7 @@ export function ModelEvaluationPage() {
                   contentStyle={{
                     backgroundColor: '#0B0E0C',
                     borderColor: '#252E29',
+                    borderRadius: 8,
                     color: '#F2EFE9',
                   }}
                 />
@@ -141,6 +161,7 @@ export function ModelEvaluationPage() {
                   name="Predicted Prob"
                   stroke="#C89B3C"
                   strokeDasharray="4 4"
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -148,6 +169,7 @@ export function ModelEvaluationPage() {
                   name="Observed Fraction"
                   stroke="#4E8C6E"
                   strokeWidth={2.5}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -179,6 +201,10 @@ export function ModelEvaluationPage() {
                 <tbody>
                   {eb.confusionMatrix.map((row, ri) => {
                     const maxCell = Math.max(1, ...eb.confusionMatrix.flat());
+                    const rowSum = Math.max(
+                      1,
+                      row.reduce((a, b) => a + b, 0)
+                    );
                     return (
                       <tr key={ri}>
                         <td className="p-2 text-left font-semibold text-[#F2EFE9]">
@@ -186,10 +212,11 @@ export function ModelEvaluationPage() {
                         </td>
                         {row.map((val, ci) => {
                           const alpha = 0.12 + (val / maxCell) * 0.55;
+                          const pct = ((val / rowSum) * 100).toFixed(1);
                           return (
                             <td
                               key={ci}
-                              className="border border-[#252E29] p-3 font-semibold text-[#F2EFE9]"
+                              className="border border-[#252E29] p-3 text-[#F2EFE9]"
                               style={{
                                 backgroundColor:
                                   ri === ci
@@ -197,7 +224,8 @@ export function ModelEvaluationPage() {
                                     : `rgba(200, 75, 49, ${alpha * 0.85})`,
                               }}
                             >
-                              {val}
+                              <div className="text-sm font-semibold">{val}</div>
+                              <div className="mt-0.5 text-[10px] text-[#B4BBB6]">{pct}%</div>
                             </td>
                           );
                         })}
@@ -227,7 +255,7 @@ export function ModelEvaluationPage() {
               </thead>
               <tbody className="divide-y divide-[#252E29]">
                 {eb.modalityComparison.map((m) => (
-                  <tr key={m.modality}>
+                  <tr key={m.modality} className="hover:bg-[#19201C]/60">
                     <td className="py-2.5 pr-3 font-medium text-[#F2EFE9]">{m.modality}</td>
                     <td className="px-3 py-2.5 font-mono text-[#4E8C6E]">
                       {m.auroc !== null ? m.auroc.toFixed(4) : 'N/A'}
@@ -247,7 +275,7 @@ export function ModelEvaluationPage() {
         </div>
       </div>
 
-      {/* Training / Validation Loss & Cluster Stability + Full Model Leaderboard */}
+      {/* Training / Validation Loss & Cluster Stability */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {eb.lossCurve.length > 0 && (
           <div className="rounded-xl border border-[#252E29] bg-[#131815] p-6">
@@ -264,12 +292,13 @@ export function ModelEvaluationPage() {
                     contentStyle={{
                       backgroundColor: '#0B0E0C',
                       borderColor: '#252E29',
+                      borderRadius: 8,
                       color: '#F2EFE9',
                     }}
                   />
                   <Legend />
-                  <Line type="monotone" dataKey="trainLoss" name="Train Loss" stroke="#4E8C6E" />
-                  <Line type="monotone" dataKey="valLoss" name="Val Loss" stroke="#C89B3C" />
+                  <Line type="monotone" dataKey="trainLoss" name="Train Loss" stroke="#4E8C6E" isAnimationActive={false} />
+                  <Line type="monotone" dataKey="valLoss" name="Val Loss" stroke="#C89B3C" isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -291,10 +320,17 @@ export function ModelEvaluationPage() {
                     contentStyle={{
                       backgroundColor: '#0B0E0C',
                       borderColor: '#252E29',
+                      borderRadius: 8,
                       color: '#F2EFE9',
                     }}
                   />
-                  <Bar dataKey="stability" name="Stability" fill="#4E8C6E" radius={[4, 4, 0, 0]} />
+                  <Bar
+                    dataKey="stability"
+                    name="Stability"
+                    fill="#4E8C6E"
+                    radius={[4, 4, 0, 0]}
+                    isAnimationActive={false}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -321,7 +357,7 @@ export function ModelEvaluationPage() {
             </thead>
             <tbody className="divide-y divide-[#252E29]">
               {dataset.leaderboard.map((row, idx) => (
-                <tr key={row.model} className={idx === 0 ? 'bg-[#19201C]' : ''}>
+                <tr key={row.model} className={idx === 0 ? 'bg-[#19201C]' : 'hover:bg-[#19201C]/50'}>
                   <td className="py-2.5 pr-3 font-mono text-xs font-semibold text-[#F2EFE9]">
                     {row.model}
                   </td>

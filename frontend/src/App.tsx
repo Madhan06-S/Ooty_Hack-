@@ -50,9 +50,11 @@ function PlatformShell() {
         onCloseMobile={() => setMobileOpen(false)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-72">
         <TopBar onOpenMobile={() => setMobileOpen(true)} />
-        <main className="flex-1 p-6">{renderPage()}</main>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-5 sm:p-7">
+          {renderPage()}
+        </main>
       </div>
     </div>
   );

@@ -53,7 +53,15 @@ export function BiodiversityMapPage() {
             Geographic and regional species distribution, observation density, unknown locations, and wildlife coordinate masking.
           </p>
         </div>
-        <EmptyState description="No spatial records uploaded yet. Upload a dataset folder (or unified manifest with lat/lon columns) to inspect site locations and regional biodiversity density." />
+        <EmptyState
+          highlights={[
+            'Strict Real Lat/Lon Check',
+            'Coordinate Privacy Masking',
+            'Region / Species / Status Filters',
+            'Density Heatmap Summary',
+          ]}
+          description="No spatial records uploaded yet. Upload a dataset folder (or unified manifest with lat/lon columns) to inspect site locations and regional biodiversity density."
+        />
       </div>
     );
   }
@@ -110,10 +118,10 @@ export function BiodiversityMapPage() {
               key={r}
               type="button"
               onClick={() => setRegionFilter(r)}
-              className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium ${
+              className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                 regionFilter === r
                   ? 'bg-[#4E8C6E] text-[#0B0E0C]'
-                  : 'border border-[#252E29] bg-[#0B0E0C] text-[#B4BBB6]'
+                  : 'border border-[#252E29] bg-[#0B0E0C] text-[#B4BBB6] hover:text-[#F2EFE9]'
               }`}
             >
               {r}
@@ -156,11 +164,27 @@ export function BiodiversityMapPage() {
       {/* Real Coordinate Scatter OR Elevation/Region Schematic */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="rounded-xl border border-[#252E29] bg-[#131815] p-6 lg:col-span-8">
-          <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
-            {dataset.hasRealCoordinates
-              ? 'Geographic Species Distribution (Lat / Lon)'
-              : 'Regional Transect Elevation View (No GPS Coordinates in Source)'}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
+              {dataset.hasRealCoordinates
+                ? 'Geographic Species Distribution (Lat / Lon)'
+                : 'Regional Transect Elevation View (No GPS Coordinates in Source)'}
+            </h2>
+            <div className="flex flex-wrap gap-3 font-mono text-[11px] text-[#B4BBB6]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#4E8C6E]" />
+                Monitored
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#C89B3C]" />
+                Audit / Unknown
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#C84B31]" />
+                Genuine Loss
+              </span>
+            </div>
+          </div>
 
           <div className="mt-4 h-80 w-full">
             {dataset.hasRealCoordinates && realCoordPoints.length > 0 ? (
@@ -173,17 +197,24 @@ export function BiodiversityMapPage() {
                     contentStyle={{
                       backgroundColor: '#0B0E0C',
                       borderColor: '#252E29',
+                      borderRadius: 8,
                       color: '#F2EFE9',
                     }}
+                    formatter={(_v, _n, p) => [
+                      `${p.payload.speciesId} · ${p.payload.status}`,
+                      p.payload.siteId,
+                    ]}
                   />
-                  <Scatter data={realCoordPoints} name="Observations">
+                  <Scatter data={realCoordPoints} name="Observations" isAnimationActive={false}>
                     {realCoordPoints.map((pt) => (
                       <Cell
                         key={pt.id}
                         fill={
-                          pt.status === 'GENUINE_LOSS' || pt.status === 'UNKNOWN_CANDIDATE'
+                          pt.status === 'GENUINE_LOSS'
                             ? '#C84B31'
-                            : '#4E8C6E'
+                            : pt.status === 'UNKNOWN_CANDIDATE'
+                              ? '#C89B3C'
+                              : '#4E8C6E'
                         }
                       />
                     ))}
@@ -213,6 +244,7 @@ export function BiodiversityMapPage() {
                     contentStyle={{
                       backgroundColor: '#0B0E0C',
                       borderColor: '#252E29',
+                      borderRadius: 8,
                       color: '#F2EFE9',
                     }}
                     formatter={(_v, _n, p) => [
@@ -223,6 +255,7 @@ export function BiodiversityMapPage() {
                   <Scatter
                     data={filtered.map((o, idx) => ({ ...o, idx: idx + 1 }))}
                     name="Sites"
+                    isAnimationActive={false}
                   >
                     {filtered.map((o) => (
                       <Cell
@@ -266,7 +299,15 @@ export function BiodiversityMapPage() {
                       <span className="font-semibold text-[#F2EFE9]">{reg}</span>
                       <span className="text-[#B4BBB6]">{regItems.length} sites</span>
                     </div>
-                    <div className="mt-1 text-xs text-[#C89B3C]">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#0B0E0C]">
+                      <div
+                        className="h-full bg-[#4E8C6E]"
+                        style={{
+                          width: `${Math.min(100, (regItems.length / Math.max(filtered.length, 1)) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                    <div className="mt-2 text-xs text-[#C89B3C]">
                       {flagged} flagged / high-priority locations
                     </div>
                   </div>

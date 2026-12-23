@@ -39,7 +39,7 @@ export function ImageIntelligencePage() {
           </p>
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#4E8C6E] px-4 py-2 text-[14px] font-medium text-[#0B0E0C] hover:bg-[#5FA582]">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#4E8C6E] px-4 py-2 text-[14px] font-medium text-[#0B0E0C] transition-colors hover:bg-[#5FA582]">
           <UploadCloud className="h-4 w-4" />
           <span>{busy ? 'Inspecting...' : 'Upload JPG / PNG'}</span>
           <input
@@ -55,6 +55,12 @@ export function ImageIntelligencePage() {
       {!active ? (
         <EmptyState
           title="No camera-trap images uploaded yet"
+          highlights={[
+            'YOLO Animal Bounding Boxes',
+            'Laplacian Blur Detection',
+            'Low-Light & Occlusion QA',
+            'Similar Frame Retrieval',
+          ]}
           description="Upload JPG or PNG camera-trap photos above or via Dataset Management to inspect bounding boxes, quality challenges, and batch similarity retrieval."
         />
       ) : (
@@ -63,7 +69,7 @@ export function ImageIntelligencePage() {
             <h2 className="font-display text-lg font-semibold text-[#F2EFE9]">
               Uploaded Frames ({imageItems.length})
             </h2>
-            <div className="space-y-2">
+            <div className="max-h-[540px] space-y-2 overflow-y-auto pr-1">
               {imageItems.map((im) => (
                 <button
                   key={im.id}
@@ -127,16 +133,16 @@ export function ImageIntelligencePage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-4 text-right font-mono text-xs">
-                  <div>
+                <div className="grid grid-cols-3 gap-3 text-right font-mono text-xs">
+                  <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] px-3 py-2">
                     <div className="text-[#8E9791]">Blur Var</div>
                     <div className="mt-0.5 text-sm font-semibold text-[#F2EFE9]">{active.blurScore}</div>
                   </div>
-                  <div>
+                  <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] px-3 py-2">
                     <div className="text-[#8E9791]">Brightness</div>
                     <div className="mt-0.5 text-sm font-semibold text-[#F2EFE9]">{active.brightness}</div>
                   </div>
-                  <div>
+                  <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] px-3 py-2">
                     <div className="text-[#8E9791]">Quality</div>
                     <div className="mt-0.5 text-sm font-semibold text-[#4E8C6E]">
                       {(active.qualityScore * 100).toFixed(0)}%
@@ -145,43 +151,59 @@ export function ImageIntelligencePage() {
                 </div>
               </div>
 
-              {/* Image Viewer + Bounding Box Overlay */}
-              <div className="relative mt-4 overflow-hidden rounded-lg border border-[#252E29] bg-[#0B0E0C]">
-                <img
-                  src={active.previewUrl}
-                  alt={active.filename}
-                  className="max-h-[420px] w-full object-contain"
-                />
-                {active.bboxes.length > 0 && (
-                  <svg
-                    viewBox="0 0 1 1"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none absolute inset-0 h-full w-full"
-                  >
-                    {active.bboxes.map((box, idx) => (
-                      <g key={idx}>
-                        <rect
-                          x={box.x1}
-                          y={box.y1}
-                          width={box.x2 - box.x1}
-                          height={box.y2 - box.y1}
-                          fill="none"
-                          stroke="#4E8C6E"
-                          strokeWidth={0.008}
-                        />
-                        <text
-                          x={box.x1}
-                          y={Math.max(0.04, box.y1 - 0.01)}
-                          fill="#F2EFE9"
-                          fontSize={0.032}
-                          fontFamily="JetBrains Mono, monospace"
-                        >
-                          {box.label} {(box.conf * 100).toFixed(0)}%
-                        </text>
-                      </g>
-                    ))}
-                  </svg>
-                )}
+              {/* Centered Image Viewer with 1:1 Bounding Box Registration */}
+              <div className="mt-4 flex justify-center overflow-hidden rounded-lg border border-[#252E29] bg-[#0B0E0C] p-2">
+                <div className="relative inline-block">
+                  <img
+                    src={active.previewUrl}
+                    alt={active.filename}
+                    className="block max-h-[420px] w-auto max-w-full rounded object-contain"
+                  />
+                  {active.bboxes.length > 0 && (
+                    <svg
+                      viewBox="0 0 1 1"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute inset-0 h-full w-full"
+                    >
+                      {active.bboxes.map((box, idx) => {
+                        const labelText = `${box.label} ${(box.conf * 100).toFixed(0)}%`;
+                        const tagW = Math.min(0.65, labelText.length * 0.019 + 0.02);
+                        const tagY = box.y1 > 0.07 ? box.y1 - 0.055 : box.y1 + 0.01;
+                        return (
+                          <g key={idx}>
+                            <rect
+                              x={box.x1}
+                              y={box.y1}
+                              width={Math.max(0.01, box.x2 - box.x1)}
+                              height={Math.max(0.01, box.y2 - box.y1)}
+                              fill="none"
+                              stroke="#4E8C6E"
+                              strokeWidth={0.008}
+                            />
+                            <rect
+                              x={box.x1}
+                              y={tagY}
+                              width={tagW}
+                              height={0.05}
+                              rx={0.008}
+                              fill="#0B0E0C"
+                              fillOpacity={0.85}
+                            />
+                            <text
+                              x={box.x1 + 0.01}
+                              y={tagY + 0.035}
+                              fill="#4E8C6E"
+                              fontSize={0.028}
+                              fontFamily="JetBrains Mono, monospace"
+                            >
+                              {labelText}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </svg>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -201,7 +223,7 @@ export function ImageIntelligencePage() {
                       key={item.id}
                       type="button"
                       onClick={() => setSelectedId(item.id)}
-                      className="cursor-pointer rounded-lg border border-[#252E29] bg-[#0B0E0C] p-2 text-left hover:border-[#4E8C6E]"
+                      className="cursor-pointer rounded-lg border border-[#252E29] bg-[#0B0E0C] p-2.5 text-left transition-colors hover:border-[#4E8C6E]"
                     >
                       <img
                         src={item.previewUrl}

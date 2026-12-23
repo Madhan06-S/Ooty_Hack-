@@ -8,6 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { ArrowRight } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState';
 import { useDataset } from '../context/DatasetContext';
 
@@ -26,7 +27,16 @@ export function OverviewDashboardPage() {
             Upload CSV/JSON survey records, WAV/MP3 audio, or JPG/PNG camera-trap frames to populate biodiversity telemetry.
           </p>
         </div>
-        <EmptyState description="No dataset uploaded yet. Upload your files in Dataset Management to compute real occupancy predictions, species types, challenge diagnostics, and open-set discoveries." />
+        <EmptyState
+          highlights={[
+            '5-File Mission CSV Bundle',
+            'unified_manifest.csv',
+            'evaluation_report.json',
+            'WAV / MP3 Bioacoustics',
+            'JPG / PNG Camera-Traps',
+          ]}
+          description="No dataset uploaded yet. Upload your files in Dataset Management to compute real occupancy predictions, species types, challenge diagnostics, and open-set discoveries."
+        />
       </div>
     );
   }
@@ -60,6 +70,10 @@ export function OverviewDashboardPage() {
     uncertaintyPct: Number((w.meanUncertainty * 100).toFixed(1)),
   }));
 
+  const selectedAuditSites = (dataset?.auditSites ?? [])
+    .filter((s) => s.selected_for_audit)
+    .slice(0, 6);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -74,71 +88,91 @@ export function OverviewDashboardPage() {
         <button
           type="button"
           onClick={() => setRoute('datasets')}
-          className="cursor-pointer rounded-lg border border-[#252E29] bg-[#131815] px-4 py-2 text-[14px] font-medium text-[#F2EFE9] hover:border-[#4E8C6E]"
+          className="cursor-pointer rounded-lg border border-[#252E29] bg-[#131815] px-4 py-2 text-[14px] font-medium text-[#F2EFE9] transition-colors hover:border-[#4E8C6E]"
         >
           Manage Uploaded Dataset
         </button>
       </div>
 
-      {/* 6 Core KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      {/* 6 Core KPI Cards in clean 2x3 Grid */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <div className="rounded-xl border border-[#252E29] bg-[#131815] p-5">
-          <div className="text-[13px] text-[#8E9791]">Total Observations Analysed</div>
+          <div className="flex items-center justify-between text-[13px] text-[#8E9791]">
+            <span>Total Observations Analysed</span>
+            <span className="font-mono text-[11px] text-[#B4BBB6]">GRID</span>
+          </div>
           <div className="font-display mt-2 text-3xl font-semibold text-[#F2EFE9] tabular-nums">
             {totalObs.toLocaleString()}
           </div>
-          <div className="mt-1 text-[12px] text-[#B4BBB6]">
-            {dataset ? `${dataset.summary.sitesCount} sites · ${dataset.summary.wavesCount} waves` : 'Uploaded media batch'}
+          <div className="mt-1 text-[13px] text-[#B4BBB6]">
+            {dataset
+              ? `${dataset.summary.sitesCount} sites · ${dataset.summary.wavesCount} waves`
+              : 'Uploaded media batch'}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#4E8C6E]/40 bg-[#131815] p-5">
-          <div className="text-[13px] text-[#8E9791]">Known Species Identified</div>
+        <div className="rounded-xl border border-[#4E8C6E]/45 bg-[#131815] p-5">
+          <div className="flex items-center justify-between text-[13px] text-[#8E9791]">
+            <span>Known Species Identified</span>
+            <span className="font-mono text-[11px] text-[#4E8C6E]">VERIFIED</span>
+          </div>
           <div className="font-display mt-2 text-3xl font-semibold text-[#4E8C6E] tabular-nums">
             {knownSpecies}
           </div>
-          <div className="mt-1 text-[12px] text-[#B4BBB6]">
-            {dataset ? `${dataset.speciesBreakdown.length} taxa / guilds` : 'Media predictions'}
+          <div className="mt-1 text-[13px] text-[#B4BBB6]">
+            {dataset ? `${dataset.speciesBreakdown.length} taxa / guilds classified` : 'Media predictions'}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#C84B31]/40 bg-[#131815] p-5">
-          <div className="text-[13px] text-[#8E9791]">Unfamiliar Bio Patterns</div>
+        <div className="rounded-xl border border-[#C84B31]/45 bg-[#131815] p-5">
+          <div className="flex items-center justify-between text-[13px] text-[#8E9791]">
+            <span>Unfamiliar Biological Patterns</span>
+            <span className="font-mono text-[11px] text-[#C84B31]">OPEN-SET</span>
+          </div>
           <div className="font-display mt-2 text-3xl font-semibold text-[#C84B31] tabular-nums">
             {unknownPatterns}
           </div>
-          <div className="mt-1 text-[12px] text-[#B4BBB6]">
-            {combinedClusters.length} clusters · {dataset?.summary.genuineLosses ?? 0} losses
+          <div className="mt-1 text-[13px] text-[#B4BBB6]">
+            {combinedClusters.length} clusters · {dataset?.summary.genuineLosses ?? 0} genuine losses
           </div>
         </div>
 
         <div className="rounded-xl border border-[#252E29] bg-[#131815] p-5">
-          <div className="text-[13px] text-[#8E9791]">Audio Processed</div>
-          <div className="font-display mt-2 text-3xl font-semibold text-[#F2EFE9] tabular-nums">
-            {audioProcessed}
+          <div className="flex items-center justify-between text-[13px] text-[#8E9791]">
+            <span>Audio Recordings Processed</span>
+            <span className="font-mono text-[11px] text-[#B4BBB6]">AUDIO</span>
           </div>
-          <div className="mt-1 text-[12px] text-[#B4BBB6]">WAV / MP3 + acoustic logs</div>
+          <div className="font-display mt-2 text-3xl font-semibold text-[#F2EFE9] tabular-nums">
+            {audioProcessed.toLocaleString()}
+          </div>
+          <div className="mt-1 text-[13px] text-[#B4BBB6]">WAV / MP3 + acoustic survey logs</div>
         </div>
 
         <div className="rounded-xl border border-[#252E29] bg-[#131815] p-5">
-          <div className="text-[13px] text-[#8E9791]">Camera-Trap Images</div>
-          <div className="font-display mt-2 text-3xl font-semibold text-[#F2EFE9] tabular-nums">
-            {imagesAnalyzed}
+          <div className="flex items-center justify-between text-[13px] text-[#8E9791]">
+            <span>Camera-Trap Images Analysed</span>
+            <span className="font-mono text-[11px] text-[#B4BBB6]">VISION</span>
           </div>
-          <div className="mt-1 text-[12px] text-[#B4BBB6]">JPG / PNG frame QA</div>
+          <div className="font-display mt-2 text-3xl font-semibold text-[#F2EFE9] tabular-nums">
+            {imagesAnalyzed.toLocaleString()}
+          </div>
+          <div className="mt-1 text-[13px] text-[#B4BBB6]">JPG / PNG frame &amp; occlusion QA</div>
         </div>
 
-        <div className="rounded-xl border border-[#C89B3C]/40 bg-[#131815] p-5">
-          <div className="text-[13px] text-[#8E9791]">Model Confidence / Acc</div>
+        <div className="rounded-xl border border-[#C89B3C]/45 bg-[#131815] p-5">
+          <div className="flex items-center justify-between text-[13px] text-[#8E9791]">
+            <span>Model Confidence / Accuracy</span>
+            <span className="font-mono text-[11px] text-[#C89B3C]">EVAL</span>
+          </div>
           <div className="font-display mt-2 text-3xl font-semibold text-[#C89B3C] tabular-nums">
             {overallConfidence !== null ? `${(overallConfidence * 100).toFixed(1)}%` : 'Blind'}
           </div>
-          <div className="mt-1 text-[12px] text-[#B4BBB6]">
+          <div className="mt-1 text-[13px] text-[#B4BBB6]">
             {dataset?.validationReport.hasReferenceLabels
-              ? '5-fold GroupKFold CV'
+              ? '5-fold GroupKFold CV score'
               : overallConfidence !== null
                 ? 'Mean inference confidence'
-                : 'No reference labels'}
+                : 'No reference labels attached'}
           </div>
         </div>
       </div>
@@ -150,7 +184,7 @@ export function OverviewDashboardPage() {
             Observation Trends Over Time
           </h2>
           <p className="mt-1 text-[14px] text-[#B4BBB6]">
-            Raw detection rate vs. bias-corrected occupancy probability and uncertainty across waves.
+            Raw detection rate vs. bias-corrected occupancy probability and epistemic uncertainty across survey waves.
           </p>
 
           {trendChartData.length > 0 ? (
@@ -164,6 +198,7 @@ export function OverviewDashboardPage() {
                     contentStyle={{
                       backgroundColor: '#0B0E0C',
                       borderColor: '#252E29',
+                      borderRadius: 8,
                       color: '#F2EFE9',
                     }}
                   />
@@ -174,6 +209,7 @@ export function OverviewDashboardPage() {
                     name="Raw Detection %"
                     stroke="#C89B3C"
                     strokeWidth={2}
+                    isAnimationActive={false}
                   />
                   <Line
                     type="monotone"
@@ -181,6 +217,7 @@ export function OverviewDashboardPage() {
                     name="Corrected Occupancy %"
                     stroke="#4E8C6E"
                     strokeWidth={2.5}
+                    isAnimationActive={false}
                   />
                   <Line
                     type="monotone"
@@ -189,6 +226,7 @@ export function OverviewDashboardPage() {
                     stroke="#C84B31"
                     strokeWidth={2}
                     strokeDasharray="4 4"
+                    isAnimationActive={false}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -201,12 +239,24 @@ export function OverviewDashboardPage() {
         </div>
 
         <div className="rounded-xl border border-[#252E29] bg-[#131815] p-6 lg:col-span-5">
-          <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
-            Recent Discoveries &amp; Flags
-          </h2>
-          <p className="mt-1 text-[14px] text-[#B4BBB6]">
-            Notable species losses, challenge flags, and unfamiliar biological candidates.
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
+                Recent Discoveries &amp; Flags
+              </h2>
+              <p className="mt-1 text-[14px] text-[#B4BBB6]">
+                Notable species losses, challenge flags, and unfamiliar candidates.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setRoute('unknown')}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 font-mono text-xs text-[#4E8C6E] hover:underline"
+            >
+              <span>Inspect</span>
+              <ArrowRight className="h-3 w-3" />
+            </button>
+          </div>
 
           <div className="mt-4 space-y-3">
             {(dataset?.recentDiscoveries ?? []).map((item) => (
@@ -226,7 +276,7 @@ export function OverviewDashboardPage() {
                   >
                     {item.title}
                   </span>
-                  <span className="text-[11px] text-[#8E9791]">{item.timestamp}</span>
+                  <span className="font-mono text-[11px] text-[#8E9791]">{item.timestamp}</span>
                 </div>
                 <p className="mt-1 text-[14px] text-[#B4BBB6]">{item.detail}</p>
               </div>
@@ -255,18 +305,70 @@ export function OverviewDashboardPage() {
         </div>
       </div>
 
+      {/* Audit Priority Snapshot (when field optimization sites exist) */}
+      {dataset && selectedAuditSites.length > 0 && (
+        <div className="rounded-xl border border-[#252E29] bg-[#131815] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#252E29] pb-4">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
+                Field Audit Plan Snapshot
+              </h2>
+              <p className="mt-1 text-[14px] text-[#B4BBB6]">
+                {dataset.summary.sitesSelected} priority sites selected within {dataset.summary.budgetUsed}/{dataset.summary.budgetLimit} resource units (SOUTH: {dataset.summary.regions.SOUTH}, NORTH: {dataset.summary.regions.NORTH}, CENTRAL: {dataset.summary.regions.CENTRAL}).
+              </p>
+            </div>
+            <div className="w-full sm:w-56">
+              <div className="flex justify-between font-mono text-xs text-[#B4BBB6]">
+                <span>Audit Budget</span>
+                <span className="text-[#4E8C6E]">
+                  {dataset.summary.budgetUsed} / {dataset.summary.budgetLimit} units
+                </span>
+              </div>
+              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#0B0E0C]">
+                <div
+                  className="h-full rounded-full bg-[#4E8C6E]"
+                  style={{
+                    width: `${Math.min(100, (dataset.summary.budgetUsed / Math.max(dataset.summary.budgetLimit, 1)) * 100)}%`,
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {selectedAuditSites.map((s) => (
+              <div
+                key={s.site_id}
+                className="rounded-lg border border-[#252E29] bg-[#0B0E0C] p-3.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-sm font-semibold text-[#F2EFE9]">
+                    #{s.rank} · {s.site_id}
+                  </span>
+                  <span className="rounded bg-[#252E29] px-2 py-0.5 font-mono text-[11px] text-[#B4BBB6]">
+                    {s.region} · Cost {s.audit_cost}
+                  </span>
+                </div>
+                <div className="mt-1.5 font-mono text-xs text-[#C89B3C]">
+                  Priority Score: {s.priority_score.toFixed(2)}
+                </div>
+                <p className="mt-1 text-xs text-[#8E9791]">{s.reason}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Clear Species Types & Guilds Summary */}
       {dataset && dataset.speciesBreakdown.length > 0 && (
         <div className="rounded-xl border border-[#252E29] bg-[#131815] p-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
-                Species Types &amp; Guild Breakdown
-              </h2>
-              <p className="mt-1 text-[14px] text-[#B4BBB6]">
-                Every species classified by ecological guild, dominant modality, and bias-corrected occupancy.
-              </p>
-            </div>
+          <div>
+            <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
+              Species Types &amp; Guild Breakdown
+            </h2>
+            <p className="mt-1 text-[14px] text-[#B4BBB6]">
+              Every species classified by ecological guild, dominant modality, and bias-corrected occupancy.
+            </p>
           </div>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full border-collapse text-left text-[14px]">
@@ -282,7 +384,7 @@ export function OverviewDashboardPage() {
               </thead>
               <tbody className="divide-y divide-[#252E29]">
                 {dataset.speciesBreakdown.map((sp) => (
-                  <tr key={sp.species_id}>
+                  <tr key={sp.species_id} className="hover:bg-[#19201C]/60">
                     <td className="py-2.5 pr-3 font-mono font-semibold text-[#F2EFE9]">
                       {sp.species_id}
                     </td>

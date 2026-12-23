@@ -45,18 +45,18 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
   const unknownBadge = combinedClusters.reduce((s, c) => s + c.count, 0);
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-[#0B0E0C] px-4 py-5">
+    <div className="flex h-full flex-col justify-between overflow-y-auto bg-[#0B0E0C] px-4 py-5">
       <div>
         <div className="flex items-start justify-between gap-2 border-b border-[#252E29] pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#4E8C6E]/40 bg-[#131815] text-[#4E8C6E]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#4E8C6E]/45 bg-[#131815] text-[#4E8C6E]">
               <Activity className="h-4 w-4" />
             </span>
             <div>
-              <div className="font-display text-[15px] font-semibold tracking-tight text-[#F2EFE9]">
+              <div className="font-display text-[16px] font-semibold tracking-tight text-[#F2EFE9] leading-tight">
                 BEYOND THE CANOPY
               </div>
-              <div className="font-mono text-[10px] tracking-wider text-[#8E9791] uppercase">
+              <div className="mt-0.5 font-mono text-[10px] tracking-wider text-[#8E9791] uppercase">
                 BIODIVERSITY INTELLIGENCE PLATFORM
               </div>
             </div>
@@ -73,13 +73,17 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
 
         <a
           href="/"
-          className="mt-3 flex items-center gap-2 rounded-lg border border-[#252E29] bg-[#131815] px-3 py-2 text-[13px] font-medium text-[#B4BBB6] transition-colors hover:border-[#4E8C6E]/60 hover:text-[#F2EFE9]"
+          className="mt-3.5 flex items-center gap-2 rounded-lg border border-[#252E29] bg-[#131815] px-3 py-2 text-[13px] font-medium text-[#B4BBB6] transition-colors hover:border-[#4E8C6E]/60 hover:text-[#F2EFE9]"
         >
-          <ArrowLeft className="h-3.5 w-3.5 text-[#4E8C6E]" />
-          <span className="truncate">biodiversity-monitoring-landing-page</span>
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#4E8C6E]" />
+          <span>Back to Landing Page</span>
         </a>
 
-        <nav aria-label="Platform navigation" className="mt-4 space-y-1">
+        <div className="mt-5 px-2 font-mono text-[10px] tracking-widest text-[#8E9791] uppercase">
+          Intelligence Modules
+        </div>
+
+        <nav aria-label="Platform navigation" className="mt-2 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = route === item.id;
@@ -90,7 +94,9 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                   ? imageItems.length
                   : item.id === 'unknown' && unknownBadge > 0
                     ? unknownBadge
-                    : null;
+                    : item.id === 'workspace' && (dataset?.investigationItems.length ?? 0) > 0
+                      ? dataset!.investigationItems.length
+                      : null;
 
             return (
               <button
@@ -100,10 +106,10 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                   setRoute(item.id);
                   onCloseMobile();
                 }}
-                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-[14px] font-medium transition-colors ${
+                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-l-2 px-3 py-2.5 text-left text-[14px] font-medium transition-colors ${
                   active
-                    ? 'border border-[#4E8C6E]/45 bg-[#131815] text-[#F2EFE9]'
-                    : 'border border-transparent text-[#B4BBB6] hover:bg-[#131815]/70 hover:text-[#F2EFE9]'
+                    ? 'border-[#4E8C6E] bg-[#131815] text-[#F2EFE9] ring-1 ring-inset ring-[#252E29]'
+                    : 'border-transparent text-[#B4BBB6] hover:bg-[#131815]/70 hover:text-[#F2EFE9]'
                 }`}
               >
                 <span className="flex items-center gap-2.5 truncate">
@@ -115,7 +121,13 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                   <span className="truncate">{item.label}</span>
                 </span>
                 {badge !== null && (
-                  <span className="rounded bg-[#252E29] px-1.5 py-0.5 font-mono text-[11px] text-[#F2EFE9]">
+                  <span
+                    className={`rounded px-1.5 py-0.5 font-mono text-[11px] ${
+                      item.id === 'unknown'
+                        ? 'bg-[#C84B31]/20 text-[#C84B31]'
+                        : 'bg-[#252E29] text-[#F2EFE9]'
+                    }`}
+                  >
                     {badge}
                   </span>
                 )}
@@ -125,8 +137,8 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
         </nav>
       </div>
 
-      <div className="border-t border-[#252E29] pt-4 text-[12px] text-[#8E9791]">
-        <div className="font-mono text-[#B4BBB6]">
+      <div className="mt-6 border-t border-[#252E29] pt-4 text-[12px] text-[#8E9791]">
+        <div className="truncate font-mono text-[#F2EFE9]">
           {dataset ? dataset.datasetName : 'No active upload'}
         </div>
         <div className="mt-0.5">OOTY HACKS 2026 · PS2 + Mission 02</div>
@@ -146,7 +158,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
             {navContent}
           </div>
           <div
-            className="flex-1 bg-black/60"
+            className="flex-1 bg-black/65 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden
           />

@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -13,7 +14,29 @@ import { useDataset } from '../context/DatasetContext';
 
 export function MultimodalFusionPage() {
   const { status, dataset } = useDataset();
+  const [filterAgreement, setFilterAgreement] = useState<
+    'ALL' | 'AGREE' | 'DISAGREE' | 'MISSING_MODALITY'
+  >('ALL');
+
   const records = dataset?.fusionRecords ?? [];
+
+  const counts = useMemo(
+    () => ({
+      total: records.length,
+      agree: records.filter((r) => r.agreement === 'AGREE').length,
+      disagree: records.filter((r) => r.agreement === 'DISAGREE').length,
+      missing: records.filter((r) => r.agreement === 'MISSING_MODALITY').length,
+    }),
+    [records]
+  );
+
+  const visibleRecords = useMemo(
+    () =>
+      filterAgreement === 'ALL'
+        ? records
+        : records.filter((r) => r.agreement === filterAgreement),
+    [records, filterAgreement]
+  );
 
   if (status === 'AWAITING_UPLOAD' || records.length === 0) {
     return (
@@ -26,13 +49,21 @@ export function MultimodalFusionPage() {
             Combines Audio, Camera-Trap Image, and Habitat/Ecology priors while never mistaking missing modalities for wildlife absence.
           </p>
         </div>
-        <EmptyState description="No multimodal fusion records available yet. Upload a CSV dataset bundle or unified manifest in Dataset Management to inspect modality agreement and contribution weights." />
+        <EmptyState
+          highlights={[
+            'Audio vs. Image Evidence',
+            'Ecological Habitat Compatibility',
+            'Missing Modality Guard',
+            'Agreement / Conflict Indicators',
+          ]}
+          description="No multimodal fusion records available yet. Upload a CSV dataset bundle or unified manifest in Dataset Management to inspect modality agreement and contribution weights."
+        />
       </div>
     );
   }
 
   const chartData = records.slice(0, 10).map((r) => ({
-    label: `${r.speciesId}`,
+    label: `${r.siteId.replace('SITE-', 'S')}·${r.speciesId}`,
     audio: r.audioConfidence !== null ? Number((r.audioConfidence * 100).toFixed(1)) : 0,
     image: r.imageConfidence !== null ? Number((r.imageConfidence * 100).toFixed(1)) : 0,
     ecology: Number((r.ecologyScore * 100).toFixed(1)),
@@ -50,6 +81,34 @@ export function MultimodalFusionPage() {
         </p>
       </div>
 
+      {/* Fusion Summary Cards */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="rounded-xl border border-[#252E29] bg-[#131815] p-4">
+          <div className="text-xs text-[#8E9791]">Fusion Pairs Inspected</div>
+          <div className="font-display mt-1.5 text-2xl font-semibold text-[#F2EFE9] tabular-nums">
+            {counts.total}
+          </div>
+        </div>
+        <div className="rounded-xl border border-[#4E8C6E]/40 bg-[#131815] p-4">
+          <div className="text-xs text-[#8E9791]">Modalities Agree</div>
+          <div className="font-display mt-1.5 text-2xl font-semibold text-[#4E8C6E] tabular-nums">
+            {counts.agree}
+          </div>
+        </div>
+        <div className="rounded-xl border border-[#C84B31]/40 bg-[#131815] p-4">
+          <div className="text-xs text-[#8E9791]">Disagreement / Conflict</div>
+          <div className="font-display mt-1.5 text-2xl font-semibold text-[#C84B31] tabular-nums">
+            {counts.disagree}
+          </div>
+        </div>
+        <div className="rounded-xl border border-[#C89B3C]/40 bg-[#131815] p-4">
+          <div className="text-xs text-[#8E9791]">Missing Modality Handled</div>
+          <div className="font-display mt-1.5 text-2xl font-semibold text-[#C89B3C] tabular-nums">
+            {counts.missing}
+          </div>
+        </div>
+      </div>
+
       {/* Modality Contribution Chart */}
       <div className="rounded-xl border border-[#252E29] bg-[#131815] p-6">
         <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
@@ -65,14 +124,15 @@ export function MultimodalFusionPage() {
                 contentStyle={{
                   backgroundColor: '#0B0E0C',
                   borderColor: '#252E29',
+                  borderRadius: 8,
                   color: '#F2EFE9',
                 }}
               />
               <Legend />
-              <Bar dataKey="audio" name="Audio %" fill="#C89B3C" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="image" name="Image %" fill="#7AA692" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="ecology" name="Ecology Prior %" fill="#5A7265" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="fusion" name="Fusion Output %" fill="#4E8C6E" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="audio" name="Audio %" fill="#C89B3C" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="image" name="Image %" fill="#7AA692" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="ecology" name="Ecology Prior %" fill="#5A7265" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="fusion" name="Fusion Output %" fill="#4E8C6E" radius={[3, 3, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -80,12 +140,31 @@ export function MultimodalFusionPage() {
 
       {/* Evidence Comparison Table */}
       <div className="rounded-xl border border-[#252E29] bg-[#131815] p-6">
-        <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
-          Evidence Fusion Matrix &amp; Explanations
-        </h2>
-        <div className="mt-4 overflow-x-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-xl font-semibold text-[#F2EFE9]">
+            Evidence Fusion Matrix &amp; Explanations
+          </h2>
+          <div className="flex flex-wrap gap-1.5">
+            {(['ALL', 'AGREE', 'DISAGREE', 'MISSING_MODALITY'] as const).map((statusKey) => (
+              <button
+                key={statusKey}
+                type="button"
+                onClick={() => setFilterAgreement(statusKey)}
+                className={`cursor-pointer rounded-md px-2.5 py-1 font-mono text-xs ${
+                  filterAgreement === statusKey
+                    ? 'bg-[#4E8C6E] text-[#0B0E0C]'
+                    : 'border border-[#252E29] bg-[#0B0E0C] text-[#B4BBB6]'
+                }`}
+              >
+                {statusKey}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 max-h-[460px] overflow-auto">
           <table className="w-full border-collapse text-left text-[14px]">
-            <thead>
+            <thead className="sticky top-0 bg-[#131815]">
               <tr className="border-b border-[#252E29] text-xs text-[#8E9791] uppercase">
                 <th className="py-2.5 pr-3">Target</th>
                 <th className="px-3 py-2.5">Audio</th>
@@ -97,8 +176,8 @@ export function MultimodalFusionPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#252E29]">
-              {records.map((r) => (
-                <tr key={r.id}>
+              {visibleRecords.map((r) => (
+                <tr key={r.id} className="hover:bg-[#19201C]/60">
                   <td className="py-3 pr-3 font-mono text-xs font-semibold text-[#F2EFE9]">
                     {r.siteId} · {r.speciesId}
                   </td>

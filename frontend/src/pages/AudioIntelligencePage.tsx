@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AudioLines, UploadCloud } from 'lucide-react';
+import { AudioLines, Pause, Play, UploadCloud } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState';
 import { useDataset } from '../context/DatasetContext';
 import type { UploadedAudioItem } from '../types/platform';
@@ -7,7 +7,8 @@ import type { UploadedAudioItem } from '../types/platform';
 function drawAudioCanvases(
   waveEl: HTMLCanvasElement | null,
   specEl: HTMLCanvasElement | null,
-  item: UploadedAudioItem
+  item: UploadedAudioItem,
+  playProgress: number
 ) {
   if (waveEl) {
     const ctx = waveEl.getContext('2d');
@@ -16,13 +17,21 @@ function drawAudioCanvases(
       const h = waveEl.height;
       ctx.fillStyle = '#0B0E0C';
       ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#1E2722';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
       ctx.strokeStyle = '#4E8C6E';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       const mid = h / 2;
       item.waveform.forEach((amp, i) => {
         const x = (i / Math.max(item.waveform.length - 1, 1)) * w;
-        const barH = amp * (h * 0.45);
+        const barH = Math.max(2, amp * (h * 0.44));
         ctx.moveTo(x, mid - barH);
         ctx.lineTo(x, mid + barH);
       });
@@ -33,6 +42,12 @@ function drawAudioCanvases(
         const x = (ev.timeSec / Math.max(item.durationSec, 0.01)) * w;
         ctx.fillRect(x - 1, 0, 2, h);
       });
+
+      if (playProgress > 0) {
+        const px = Math.min(1, Math.max(0, playProgress)) * w;
+        ctx.fillStyle = '#F2EFE9';
+        ctx.fillRect(px - 1, 0, 2, h);
+      }
     }
   }
 
@@ -62,6 +77,9 @@ function drawAudioCanvases(
 export function AudioIntelligencePage() {
   const { audioItems, uploadMixedFiles, busy } = useDataset();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [playProgress, setPlayProgress] = useState(0);
+
   const waveRef = useRef<HTMLCanvasElement>(null);
   const specRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -69,12 +87,27 @@ export function AudioIntelligencePage() {
   const active = audioItems.find((a) => a.id === selectedId) ?? audioItems[0] ?? null;
 
   useEffect(() => {
-    if (active) drawAudioCanvases(waveRef.current, specRef.current, active);
-  }, [active]);
+    setPlayProgress(0);
+    setIsPlaying(false);
+  }, [active?.id]);
+
+  useEffect(() => {
+    if (active) drawAudioCanvases(waveRef.current, specRef.current, active, playProgress);
+  }, [active, playProgress]);
 
   const onFilePick = (files: FileList | null) => {
     if (!files?.length) return;
     void uploadMixedFiles(Array.from(files));
+  };
+
+  const togglePlay = () => {
+    const el = audioRef.current;
+    if (!el) return;
+    if (el.paused) {
+      void el.play();
+    } else {
+      el.pause();
+    }
   };
 
   return (
@@ -89,7 +122,7 @@ export function AudioIntelligencePage() {
           </p>
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#4E8C6E] px-4 py-2 text-[14px] font-medium text-[#0B0E0C] hover:bg-[#5FA582]">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#4E8C6E] px-4 py-2 text-[14px] font-medium text-[#0B0E0C] transition-colors hover:bg-[#5FA582]">
           <UploadCloud className="h-4 w-4" />
           <span>{busy ? 'Analyzing...' : 'Upload WAV / MP3'}</span>
           <input
@@ -105,6 +138,12 @@ export function AudioIntelligencePage() {
       {!active ? (
         <EmptyState
           title="No audio recordings uploaded yet"
+          highlights={[
+            'Waveform & Live Playhead',
+            '100–7,500 Hz Spectrogram',
+            'Acoustic Burst Markers',
+            'Rain / Wind SNR Gate',
+          ]}
           description="Upload WAV or MP3 wildlife recordings above or via Dataset Management to inspect live waveforms, spectrograms, SNR gating, and acoustic events."
         />
       ) : (
@@ -113,7 +152,7 @@ export function AudioIntelligencePage() {
             <h2 className="font-display text-lg font-semibold text-[#F2EFE9]">
               Uploaded Clips ({audioItems.length})
             </h2>
-            <div className="space-y-2">
+            <div className="max-h-[540px] space-y-2 overflow-y-auto pr-1">
               {audioItems.map((item) => (
                 <button
                   key={item.id}
@@ -175,15 +214,15 @@ export function AudioIntelligencePage() {
               </div>
 
               <div className="grid grid-cols-3 gap-4 text-right font-mono text-xs">
-                <div>
+                <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] px-3 py-2">
                   <div className="text-[#8E9791]">SNR</div>
                   <div className="mt-0.5 text-sm font-semibold text-[#F2EFE9]">{active.snrDb} dB</div>
                 </div>
-                <div>
+                <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] px-3 py-2">
                   <div className="text-[#8E9791]">Peak Hz</div>
                   <div className="mt-0.5 text-sm font-semibold text-[#F2EFE9]">{active.peakFreqHz} Hz</div>
                 </div>
-                <div>
+                <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] px-3 py-2">
                   <div className="text-[#8E9791]">Duration</div>
                   <div className="mt-0.5 text-sm font-semibold text-[#F2EFE9]">{active.durationSec}s</div>
                 </div>
@@ -191,13 +230,14 @@ export function AudioIntelligencePage() {
             </div>
 
             <div>
-              <div className="mb-1.5 text-xs font-medium text-[#8E9791]">
-                Amplitude Waveform &amp; Acoustic Event Markers
+              <div className="mb-1.5 flex items-center justify-between text-xs text-[#8E9791]">
+                <span>Amplitude Waveform &amp; Acoustic Event Markers</span>
+                <span className="font-mono">Sage = Amplitude · Ochre = Event</span>
               </div>
               <canvas
                 ref={waveRef}
-                width={720}
-                height={110}
+                width={760}
+                height={116}
                 className="w-full rounded-lg border border-[#252E29]"
               />
             </div>
@@ -208,17 +248,42 @@ export function AudioIntelligencePage() {
               </div>
               <canvas
                 ref={specRef}
-                width={720}
-                height={130}
+                width={760}
+                height={140}
                 className="w-full rounded-lg border border-[#252E29]"
               />
             </div>
 
-            <audio ref={audioRef} controls src={active.url} className="w-full" />
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#252E29] bg-[#0B0E0C] p-3">
+              <button
+                type="button"
+                onClick={togglePlay}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-[#4E8C6E] px-3 py-1.5 text-xs font-semibold text-[#0B0E0C] hover:bg-[#5FA582]"
+              >
+                {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                <span>{isPlaying ? 'Pause' : 'Play Clip'}</span>
+              </button>
+              <audio
+                ref={audioRef}
+                controls
+                src={active.url}
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => {
+                  setIsPlaying(false);
+                  setPlayProgress(0);
+                }}
+                onTimeUpdate={(e) => {
+                  const el = e.currentTarget;
+                  if (el.duration > 0) setPlayProgress(el.currentTime / el.duration);
+                }}
+                className="min-w-[200px] flex-1"
+              />
+            </div>
 
             <div>
               <h3 className="text-sm font-semibold text-[#F2EFE9]">
-                Detected Acoustic Events ({active.events.length})
+                Detected Acoustic Events ({active.events.length}) — Click to Jump &amp; Play
               </h3>
               {active.events.length === 0 ? (
                 <p className="mt-1 text-[14px] text-[#8E9791]">
@@ -236,7 +301,7 @@ export function AudioIntelligencePage() {
                           void audioRef.current.play();
                         }
                       }}
-                      className="cursor-pointer rounded-lg border border-[#252E29] bg-[#0B0E0C] px-3 py-1.5 font-mono text-xs text-[#F2EFE9] hover:border-[#4E8C6E]"
+                      className="cursor-pointer rounded-lg border border-[#252E29] bg-[#0B0E0C] px-3 py-1.5 font-mono text-xs text-[#F2EFE9] transition-colors hover:border-[#4E8C6E]"
                     >
                       {ev.timeSec}s · {ev.label} ({(ev.strength * 100).toFixed(0)}%)
                     </button>

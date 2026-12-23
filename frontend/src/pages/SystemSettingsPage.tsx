@@ -58,6 +58,8 @@ export function SystemSettingsPage() {
     a.click();
   };
 
+  const hasExportableData = Boolean(dataset || audioItems.length > 0 || imageItems.length > 0);
+
   return (
     <div className="space-y-6">
       <div>
@@ -77,7 +79,7 @@ export function SystemSettingsPage() {
 
           <div>
             <div className="flex justify-between text-sm">
-              <span>Known Species Confidence Threshold</span>
+              <span className="text-[#F2EFE9]">Known Species Confidence Threshold</span>
               <span className="font-mono text-[#4E8C6E]">
                 {(settings.knownConfidenceThreshold * 100).toFixed(0)}%
               </span>
@@ -97,7 +99,7 @@ export function SystemSettingsPage() {
 
           <div>
             <div className="flex justify-between text-sm">
-              <span>Unknown Candidate Novelty Threshold</span>
+              <span className="text-[#F2EFE9]">Unknown Candidate Novelty Threshold</span>
               <span className="font-mono text-[#C84B31]">
                 {(settings.unknownNoveltyThreshold * 100).toFixed(0)}%
               </span>
@@ -117,7 +119,7 @@ export function SystemSettingsPage() {
 
           <div>
             <div className="flex justify-between text-sm">
-              <span>Audio Noise SNR Gate Cutoff</span>
+              <span className="text-[#F2EFE9]">Audio Noise SNR Gate Cutoff</span>
               <span className="font-mono text-[#C89B3C]">{settings.noiseSnrMinDb} dB</span>
             </div>
             <input
@@ -149,14 +151,35 @@ export function SystemSettingsPage() {
             <p className="mt-2 text-[14px] text-[#B4BBB6]">
               Export active validation metrics, species predictions, discovered clusters, challenge flags, and human-reviewed statuses.
             </p>
+
+            <div className="mt-5 grid grid-cols-3 gap-3 font-mono text-xs">
+              <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] p-3">
+                <div className="text-[#8E9791]">Dataset</div>
+                <div className="mt-1 truncate text-[#F2EFE9]">
+                  {dataset ? dataset.datasetName : 'None'}
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] p-3">
+                <div className="text-[#8E9791]">Media Clips</div>
+                <div className="mt-1 text-[#F2EFE9]">
+                  {audioItems.length + imageItems.length}
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] p-3">
+                <div className="text-[#8E9791]">Expert Reviews</div>
+                <div className="mt-1 text-[#4E8C6E]">
+                  {Object.keys(expertReviews).length}
+                </div>
+              </div>
+            </div>
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={downloadJsonReport}
-              disabled={!dataset && audioItems.length === 0 && imageItems.length === 0}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#4E8C6E] px-4 py-2.5 text-sm font-medium text-[#0B0E0C] hover:bg-[#5FA582] disabled:cursor-not-allowed disabled:opacity-40"
+              disabled={!hasExportableData}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#4E8C6E] px-4 py-2.5 text-sm font-medium text-[#0B0E0C] transition-colors hover:bg-[#5FA582] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Download className="h-4 w-4" />
               <span>Export Full JSON Report</span>
@@ -166,7 +189,7 @@ export function SystemSettingsPage() {
               type="button"
               onClick={downloadCsvReport}
               disabled={!dataset?.speciesBreakdown?.length}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#252E29] bg-[#0B0E0C] px-4 py-2.5 text-sm font-medium text-[#F2EFE9] hover:border-[#4E8C6E] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#252E29] bg-[#0B0E0C] px-4 py-2.5 text-sm font-medium text-[#F2EFE9] transition-colors hover:border-[#4E8C6E] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Download className="h-4 w-4" />
               <span>Export Species Breakdown CSV</span>

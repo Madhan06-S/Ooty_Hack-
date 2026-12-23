@@ -44,7 +44,7 @@ export function DatasetManagementPage() {
           <button
             type="button"
             onClick={clearActiveDataset}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#C84B31] bg-[#C84B31]/15 px-4 py-2 text-[14px] font-medium text-[#F2EFE9] hover:bg-[#C84B31]/25"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#C84B31] bg-[#C84B31]/15 px-4 py-2 text-[14px] font-medium text-[#F2EFE9] transition-colors hover:bg-[#C84B31]/25"
           >
             <Trash2 className="h-4 w-4 text-[#C84B31]" />
             <span>Clear Active Dataset</span>
@@ -87,7 +87,7 @@ export function DatasetManagementPage() {
             type="button"
             disabled={busy}
             onClick={() => folderRef.current?.click()}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#4E8C6E] px-4 py-2.5 text-[14px] font-medium text-[#0B0E0C] hover:bg-[#5FA582] disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#4E8C6E] px-4 py-2.5 text-[14px] font-medium text-[#0B0E0C] transition-colors hover:bg-[#5FA582] disabled:opacity-50"
           >
             <FolderUp className="h-4 w-4" />
             <span>{busy ? 'Validating...' : 'Upload Folder'}</span>
@@ -97,7 +97,7 @@ export function DatasetManagementPage() {
             type="button"
             disabled={busy}
             onClick={() => filesRef.current?.click()}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#252E29] bg-[#0B0E0C] px-4 py-2.5 text-[14px] font-medium text-[#F2EFE9] hover:border-[#4E8C6E]"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#252E29] bg-[#0B0E0C] px-4 py-2.5 text-[14px] font-medium text-[#F2EFE9] transition-colors hover:border-[#4E8C6E]"
           >
             <UploadCloud className="h-4 w-4 text-[#4E8C6E]" />
             <span>Select Files</span>
@@ -145,6 +145,36 @@ export function DatasetManagementPage() {
             Supported: 5-file Mission CSV bundle (+ reference_occupancy.csv) · unified_manifest.csv · evaluation_report.json · WAV/MP3 · JPG/PNG
           </p>
         </div>
+
+        {/* Supported Upload Formats Guide when idle */}
+        {!dataset && audioItems.length === 0 && imageItems.length === 0 && !validationError && (
+          <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] p-3.5">
+              <div className="font-mono text-xs font-semibold text-[#4E8C6E]">
+                1. Survey CSV Bundle
+              </div>
+              <p className="mt-1 text-xs text-[#B4BBB6]">
+                sites.csv, species.csv, surveys.csv, detector_outputs.csv, habitat_by_wave.csv (+ optional reference_occupancy.csv)
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] p-3.5">
+              <div className="font-mono text-xs font-semibold text-[#C89B3C]">
+                2. Unified / Evaluation JSON
+              </div>
+              <p className="mt-1 text-xs text-[#B4BBB6]">
+                unified_manifest.csv with multimodal predictions, or evaluation_report.json / all_metrics_report.json
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#252E29] bg-[#0B0E0C] p-3.5">
+              <div className="font-mono text-xs font-semibold text-[#F2EFE9]">
+                3. Raw Bioacoustics &amp; Photos
+              </div>
+              <p className="mt-1 text-xs text-[#B4BBB6]">
+                Direct .wav / .mp3 acoustic clips and .jpg / .png camera-trap frames for real-time DSP and QA.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Explicit Validation Rejection Alert */}
         {validationError && (
@@ -223,7 +253,25 @@ export function DatasetManagementPage() {
               </div>
             </div>
 
-            <div className="mt-4 space-y-2">
+            {dataset.speciesBreakdown.length > 0 && (
+              <div className="mt-5">
+                <div className="text-xs font-semibold text-[#8E9791] uppercase">
+                  Detected Species Types ({dataset.speciesBreakdown.length})
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {dataset.speciesBreakdown.map((sp) => (
+                    <span
+                      key={sp.species_id}
+                      className="rounded-md border border-[#252E29] bg-[#0B0E0C] px-2.5 py-1 font-mono text-xs text-[#F2EFE9]"
+                    >
+                      <span className="text-[#4E8C6E]">{sp.species_id}</span> · {sp.guild} ({sp.dominantModality})
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-5 space-y-2">
               <div className="text-xs font-semibold text-[#8E9791] uppercase">
                 Detected Columns Per File
               </div>
