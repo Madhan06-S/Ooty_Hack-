@@ -47,3 +47,44 @@ export function Arrow({ className, down }: { className?: string; down?: boolean 
     </svg>
   );
 }
+
+/** Curly looped hand-drawn arrow pointing down-left toward Open Dashboard. */
+export function LaunchPointer({
+  dark = false,
+  className,
+}: {
+  dark?: boolean;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 120 92"
+      aria-hidden
+      fill="none"
+      className={cn(
+        "launch-curly-arrow pointer-events-none h-[4.25rem] w-[5.5rem] overflow-visible select-none",
+        dark ? "text-white" : "text-ink",
+        className,
+      )}
+    >
+      <path
+        d="M108 16 C92 4 68 12 63 36 C60 51 64 56 72 54 C82 51 82 37 69 34 C46 28 28 45 25 75"
+        stroke="currentColor"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={100}
+        className="launch-curly-shaft"
+      />
+      <path
+        d="M14 63 L25 75 L36 62"
+        stroke="currentColor"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={100}
+        className="launch-curly-head"
+      />
+    </svg>
+  );
+}

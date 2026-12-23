@@ -1,37 +1,5 @@
-import hills from "../assets/ooty-hills.webp";
 import { EVENT, MISSION, NAV } from "../content";
 import { Logo } from "./Mark";
-
-export function Closing() {
-  return (
-    <section className="relative isolate overflow-hidden bg-understory text-white">
-      <img
-        src={hills}
-        width={2000}
-        height={1200}
-        alt="Mist lying in the valleys between shola forest and grassland near Ooty"
-        className="drift absolute inset-0 -z-10 size-full object-cover object-[70%_50%]"
-      />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(6_28_25/0.88)_0%,rgb(6_28_25/0.62)_38%,rgb(6_28_25/0)_72%)]" />
-      <div className="shell flex min-h-[max(38rem,92svh)] flex-col justify-end pt-72 pb-16 md:pb-24">
-        <h2 className="type-title max-w-[15ch]" data-rise>
-          Start with the survey you already have
-        </h2>
-        <p className="type-lead mt-5 max-w-[32em]" data-rise="1">
-          Load last season’s tracks and sightings, and see which parts of the forest they never reached.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3" data-rise="2">
-          <a href="/app" className="btn btn-tape focus-visible:outline-white">
-            Launch Platform (/app)
-          </a>
-          <a href="#models" className="btn btn-line border-white/60">
-            Inspect model suite
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 const link = "underline decoration-haze/40 underline-offset-4 hover:text-mist hover:decoration-current";
 

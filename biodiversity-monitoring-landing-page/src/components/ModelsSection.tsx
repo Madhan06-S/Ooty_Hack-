@@ -23,51 +23,25 @@ const MODEL_STACK = [
     specs: ["Known vs Unknown Gate", "UMAP 2D Projection", "HDBSCAN Clustering"],
   },
   {
-    stage: "04 · Bias-Corrected Occupancy Suite",
-    title: "ENS5 Calibrated Ensemble + 5-Fold GroupKFold",
+    stage: "04 · Bias-Corrected Occupancy Models",
+    title: "7 Models + Calibrated Stack + ENS5",
     detail:
-      "Trains XGBoost, LightGBM, ExtraTrees, GradientBoosting, HistGB, RandomForest, and LogisticRegression grouped strictly by site_id with zero spatial leakage.",
-    specs: ["7 Models + ENS5", "5-Fold GroupKFold", "Brier Calibrated"],
+      "Trains LogisticRegression, XGBoost, LightGBM, ExtraTrees, GradientBoosting, HistGradientBoosting and RandomForest on 97 features, grouped strictly by site_id with zero spatial leakage. Platt scaling calibrates the scores, and the decision threshold is tuned on out-of-fold macro-F1.",
+    specs: ["LogisticRegression", "XGBoost · LightGBM", "ExtraTrees · RandomForest", "GradientBoosting · HistGB", "Platt Calibration", "Tuned Threshold"],
   },
 ];
 
-const MONITORING_CHALLENGES = [
-  {
-    num: "01",
-    challenge: "Silent & Broken Sensors",
-    problem: "Devices that log zero active minutes look identical to local extinction in raw counts.",
-    solution: "Masks active_minutes <= 0 before modeling occupancy so equipment downtime never skews trends.",
-  },
-  {
-    num: "02",
-    challenge: "Rain, Wind Noise & Canopy Occlusion",
-    problem: "Monsoon rain, road noise, and dense leaves mask real wildlife calls and camera frames.",
-    solution: "Computes effort and environmental quality weights across noise, rain, and obstruction indices.",
-  },
-  {
-    num: "03",
-    challenge: "Modality Mismatch Across Species",
-    problem: "Canopy birds are heard well on audio but missed on ground cameras; nocturnal mammals reverse that.",
-    solution: "Weights each detection by species-specific audio_suitability and camera_suitability.",
-  },
-  {
-    num: "04",
-    challenge: "Road-Biased & Unlabelled Transects",
-    problem: "Surveys cluster near roads while remote mountain blocks lack ground-truth CAL labels.",
-    solution: "Uses site-grouped cross-validation (no spatial leakage) + constrained ranger budget auditing.",
-  },
-  {
-    num: "05",
-    challenge: "Unfamiliar / Open-Set Species",
-    problem: "Closed classifiers assign confident wrong labels to rare vocalizations or novel species.",
-    solution: "Mahalanobis open-set gate + UMAP/HDBSCAN clusters unknowns separately for expert review.",
-  },
-  {
-    num: "06",
-    challenge: "Inconsistent CSV Keys & Duplicates",
-    problem: "Trailing spaces (' W0 '), lowercase wave tags ('w3'), and duplicate rows fracture joins.",
-    solution: "Automated schema hygiene normalizes keys and deduplicates habitat waves at upload time.",
-  },
+const MODEL_RESULTS = [
+  { name: "LogisticRegression (Normalized + Temporal)", auroc: "0.9663", note: "Best single model · 90.38% accuracy · Brier 0.0698" },
+  { name: "LogisticRegression (Calibrated · Deployed)", auroc: "0.9658", note: "Tuned threshold 0.41 · 90.62% accuracy · ECE 0.0083" },
+  { name: "Calibrated Stacked Ensemble (7 Models)", auroc: "0.9656", note: "90.75% accuracy · LogisticRegression meta-learner" },
+  { name: "LightGBM", auroc: "0.9640", note: "5-fold site-grouped CV" },
+  { name: "Calibrated Ensemble (ENS5)", auroc: "0.9634", note: "XGBoost + LightGBM + GBDT + HistGB + ExtraTrees" },
+  { name: "XGBoost", auroc: "0.9632", note: "5-fold site-grouped CV" },
+  { name: "HistGradientBoosting", auroc: "0.9623", note: "5-fold site-grouped CV" },
+  { name: "GradientBoosting", auroc: "0.9615", note: "5-fold site-grouped CV" },
+  { name: "ExtraTrees", auroc: "0.9583", note: "5-fold site-grouped CV" },
+  { name: "RandomForest", auroc: "0.9552", note: "5-fold site-grouped CV" },
 ];
 
 export function ModelsSection() {
@@ -77,18 +51,17 @@ export function ModelsSection() {
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-[44rem]">
             <p className="type-note font-semibold tracking-wide text-tape-deep uppercase">
-              Offline Multimodal AI &amp; Ecological Modeling
+              Project Summary · Models Used
             </p>
-            <h2 className="type-title mt-2">
-              Models built for real forest conditions, not lab assumptions
-            </h2>
+            <h2 className="type-title mt-2">The models behind Beyond the Canopy</h2>
             <p className="type-lead mt-4 text-soft">
-              Every uploaded dataset runs through schema hygiene, site-grouped validation, species-modality weighting,
-              and open-set uncertainty checks—without sending data off-device.
+              Beyond the Canopy is an offline biodiversity platform. It finds wildlife in camera frames and audio, keeps
+              open-set unknowns separate, and corrects occupancy estimates for where survey teams could not walk. Every
+              model below runs on-device, with no data sent to a server.
             </p>
           </div>
           <a href="/app" className="btn btn-tape shrink-0">
-            Open Platform (/app)
+            Open Dashboard
             <Arrow />
           </a>
         </div>
@@ -119,45 +92,36 @@ export function ModelsSection() {
           ))}
         </div>
 
-        {/* 6 Real-World Field & Data Challenges */}
-        <div className="mt-16 rounded-[0.55rem] bg-shola p-7 text-mist md:p-10">
+        {/* Occupancy model results */}
+        <div className="mt-14 rounded-[0.55rem] bg-shola p-7 text-mist md:p-10">
           <div className="flex flex-col justify-between gap-4 border-b border-mist/15 pb-6 md:flex-row md:items-end">
             <div>
               <p className="font-mono text-xs font-semibold tracking-wider text-tape uppercase">
-                Field &amp; Data Challenges Handled
+                Occupancy Model Results
               </p>
               <h3 className="type-heading mt-2 text-[clamp(1.5rem,2.3vw,2.1rem)] text-paper">
-                Why standard AI fails in forest monitoring—and how we handle each challenge
+                Site-grouped validation on the Mission 02 dataset
               </h3>
             </div>
-            <span className="font-mono text-xs text-haze">
-              Diagnosed automatically per uploaded dataset
-            </span>
+            <span className="font-mono text-xs text-haze">AUROC · 5-fold GroupKFold · zero spatial leakage</span>
           </div>
 
-          <div className="mt-7 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {MONITORING_CHALLENGES.map((c) => (
-              <div
-                key={c.num}
-                className="flex flex-col justify-between rounded-[0.4rem] border border-mist/15 bg-understory/80 p-5"
+          <ul className="mt-7 grid gap-x-10 gap-y-0 md:grid-cols-2">
+            {MODEL_RESULTS.map((r) => (
+              <li
+                key={r.name}
+                className="flex items-baseline justify-between gap-4 border-b border-mist/12 py-3.5 last:border-b-0"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-tape">{c.num}</span>
-                    <span className="text-[11px] font-medium text-haze">Active Diagnostic</span>
-                  </div>
-                  <h4 className="mt-2 text-lg font-semibold text-paper">{c.challenge}</h4>
-                  <p className="mt-2 text-sm text-haze">{c.problem}</p>
-                </div>
-                <p className="mt-4 border-t border-mist/12 pt-3 text-sm text-paper/90">
-                  <strong className="font-semibold text-tape">Solution:</strong> {c.solution}
-                </p>
-              </div>
+                <span className="min-w-0">
+                  <span className="block font-semibold text-paper">{r.name}</span>
+                  <span className="block text-sm text-haze">{r.note}</span>
+                </span>
+                <span className="tabular font-mono text-lg font-semibold text-tape">{r.auroc}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </section>
   );
 }
-

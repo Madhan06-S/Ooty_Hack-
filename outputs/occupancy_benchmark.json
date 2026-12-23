@@ -1,0 +1,98 @@
+{
+  "leaderboard": [
+    {
+      "model": "LogisticRegression",
+      "auroc": 0.9663,
+      "accuracy": 0.9038,
+      "macro_f1": 0.9037,
+      "brier": 0.0698,
+      "threshold": 0.5
+    },
+    {
+      "model": "LogisticRegression (Calibrated + Tuned Threshold)",
+      "auroc": 0.9658,
+      "accuracy": 0.9062,
+      "macro_f1": 0.9062,
+      "brier": 0.0703,
+      "threshold": 0.41
+    },
+    {
+      "model": "Calibrated Stacked Ensemble (7 Models)",
+      "auroc": 0.9656,
+      "accuracy": 0.9075,
+      "macro_f1": 0.9075,
+      "brier": 0.07,
+      "threshold": 0.44
+    },
+    {
+      "model": "LightGBM",
+      "auroc": 0.964,
+      "accuracy": 0.8962,
+      "macro_f1": 0.8962,
+      "brier": 0.0751,
+      "threshold": 0.5
+    },
+    {
+      "model": "Calibrated Ensemble (ENS5)",
+      "auroc": 0.9634,
+      "accuracy": 0.8992,
+      "macro_f1": 0.899,
+      "brier": 0.0737,
+      "threshold": 0.585
+    },
+    {
+      "model": "XGBoost",
+      "auroc": 0.9632,
+      "accuracy": 0.895,
+      "macro_f1": 0.895,
+      "brier": 0.0741,
+      "threshold": 0.5
+    },
+    {
+      "model": "HistGradientBoosting",
+      "auroc": 0.9623,
+      "accuracy": 0.8921,
+      "macro_f1": 0.8921,
+      "brier": 0.0754,
+      "threshold": 0.5
+    },
+    {
+      "model": "GradientBoosting",
+      "auroc": 0.9615,
+      "accuracy": 0.8888,
+      "macro_f1": 0.8887,
+      "brier": 0.0761,
+      "threshold": 0.5
+    },
+    {
+      "model": "ExtraTrees",
+      "auroc": 0.9583,
+      "accuracy": 0.8917,
+      "macro_f1": 0.8916,
+      "brier": 0.0819,
+      "threshold": 0.5
+    },
+    {
+      "model": "RandomForest",
+      "auroc": 0.9552,
+      "accuracy": 0.8875,
+      "macro_f1": 0.8875,
+      "brier": 0.0833,
+      "threshold": 0.5
+    }
+  ],
+  "production_model": "LogisticRegression (Calibrated + Tuned Threshold)",
+  "feature_count": 97,
+  "evaluation": {
+    "precision": 0.9027,
+    "recall": 0.9095,
+    "macro_f1": 0.9062,
+    "accuracy": 0.9062,
+    "auroc": 0.9658,
+    "brier": 0.0703,
+    "ece": 0.0083,
+    "threshold": 0.41,
+    "model": "LogisticRegression (Calibrated + Tuned Threshold)",
+    "calibrationMethod": "Platt scaling (cross-fitted on OOF scores)"
+  }
+}

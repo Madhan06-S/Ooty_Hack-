@@ -8,10 +8,13 @@ An offline, sampling-bias-corrected biodiversity intelligence platform that comb
   - AUROC: **0.9161**
   - Brier Score: **0.1138**
   - Macro-F1: **0.8424**
-- **Upgraded Multi-Model Benchmark (`src/dataset_solver.py`, normalized keys + temporal/survey context, 5-Fold Site-Grouped CV):**
-  - `LogisticRegression (Normalized + Temporal)`: **0.9645 AUROC** · **90.17% Accuracy** · **0.9016 Macro-F1** · **0.0720 Brier**
-  - `Calibrated Ensemble (ENS5: XGBoost + LightGBM + GBDT + HistGBDT + ExtraTrees)`: **0.9624 AUROC** · **89.17% Accuracy** · **0.8917 Macro-F1** · **0.0750 Brier**
-  - `XGBoost`: **0.9607 AUROC** | `LightGBM`: **0.9603 AUROC** | `ExtraTrees`: **0.9603 AUROC** (`89.50%` Acc) | `GradientBoosting`: **0.9601 AUROC** | `HistGradientBoosting`: **0.9599 AUROC** | `RandomForest`: **0.9534 AUROC**
+- **Upgraded Multi-Model Benchmark (`src/dataset_solver.py`, 97 features: normalized keys, modality-split, temporal and survey context, 5-Fold Site-Grouped CV):**
+  - `LogisticRegression (C=0.1)`: **0.9663 AUROC** · **90.38% Accuracy** · **0.9037 Macro-F1** · **0.0698 Brier**
+  - `LogisticRegression (Calibrated + Tuned Threshold, deployed)`: **0.9658 AUROC** · **90.62% Accuracy** · **0.9062 Macro-F1** · **0.0703 Brier** · **0.0083 ECE** · threshold 0.41
+  - `Calibrated Stacked Ensemble (7 models, LogisticRegression meta-learner)`: **0.9656 AUROC** · **90.75% Accuracy** · **0.9075 Macro-F1** · **0.0700 Brier**
+  - `Calibrated Ensemble (ENS5: XGBoost + LightGBM + GBDT + HistGBDT + ExtraTrees)`: **0.9634 AUROC** · **89.92% Accuracy** · **0.8990 Macro-F1** · **0.0737 Brier**
+  - `LightGBM`: **0.9640 AUROC** | `XGBoost`: **0.9632 AUROC** | `HistGradientBoosting`: **0.9623 AUROC** | `GradientBoosting`: **0.9615 AUROC** | `ExtraTrees`: **0.9583 AUROC** | `RandomForest`: **0.9552 AUROC**
+  - Calibration: Platt scaling fitted on out-of-fold scores (cross-fitted for honest ECE). Decision threshold tuned on OOF macro-F1. Full report: `outputs/occupancy_benchmark.json`.
 - **Baseline Ecological Trends (W0 → W3, 1,200 site-species pairs):**
   - Genuine Losses: **3** (all concentrated at `SITE-074`, `CENTRAL`: `SP06`, `SP08`, `SP09`)
   - Genuine Gains: **12**

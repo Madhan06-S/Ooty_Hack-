@@ -1,16 +1,11 @@
-import { Closing, Footer } from "./components/Closing";
-import { DatasetWorkbench } from "./components/DatasetWorkbench";
-import { Evaluators } from "./components/Evaluators";
-import { Features } from "./components/Features";
-import { Lab } from "./components/Lab";
+import { Architecture } from "./components/Architecture";
+import { Footer } from "./components/Closing";
 import { ModelsSection } from "./components/ModelsSection";
 import { Nav } from "./components/Nav";
-import { Quotes } from "./components/Quotes";
 import { Story } from "./components/Story";
-import { useRise, useSimulation } from "./lib/hooks";
+import { useRise } from "./lib/hooks";
 
 export default function App() {
-  const sim = useSimulation();
   useRise();
 
   return (
@@ -24,13 +19,8 @@ export default function App() {
       <Nav />
       <main id="main">
         <Story />
-        <Lab sim={sim} />
+        <Architecture />
         <ModelsSection />
-        <DatasetWorkbench />
-        <Features sim={sim} />
-        <Evaluators sim={sim} />
-        <Quotes />
-        <Closing />
       </main>
       <Footer />
     </>

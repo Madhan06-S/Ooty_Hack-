@@ -26,6 +26,8 @@ from sklearn.metrics import (
     roc_curve,
 )
 from sklearn.model_selection import GroupKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -118,6 +120,7 @@ def build_feature_table(raw_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list
         "valid_survey",
         "effort_frac",
         "env_quality",
+        "active_minutes",
         "noise_index",
         "obstruction_index",
         "rain_index",
@@ -144,16 +147,40 @@ def build_feature_table(raw_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list
         ev = np.asarray(g.loc[g["valid_survey"] == 1, "event_count"], dtype=float)
         night = (g["time_of_day"] == "NIGHT") & g["score_valid"]
         day = (g["time_of_day"] == "DAY") & g["score_valid"]
+        active = np.asarray(g["active_minutes"], dtype=float)
+        score_in = np.clip(y_sc, 1e-4, 1.0 - 1e-4)
+        logits = np.log(score_in / (1.0 - score_in))
+        audio = g[g["modality"] == "audio"]
+        camera = g[g["modality"] == "camera"]
+        a_sc = np.asarray(audio.loc[audio["score_valid"], "model_score"], dtype=float)
+        a_w = np.asarray(audio.loc[audio["score_valid"], "obs_weight"], dtype=float)
+        a_d = np.asarray(audio.loc[audio["det_valid"], "reported_detection"], dtype=float)
+        a_dw = np.asarray(audio.loc[audio["det_valid"], "obs_weight"], dtype=float)
+        c_sc = np.asarray(camera.loc[camera["score_valid"], "model_score"], dtype=float)
+        c_w = np.asarray(camera.loc[camera["score_valid"], "obs_weight"], dtype=float)
+        c_d = np.asarray(camera.loc[camera["det_valid"], "reported_detection"], dtype=float)
+        c_dw = np.asarray(camera.loc[camera["det_valid"], "obs_weight"], dtype=float)
         return pd.Series(
             {
                 "n_surveys": int(len(g)),
                 "n_valid_surveys": int(g["valid_survey"].sum()),
+                "n_score_rows": int(len(y_sc)),
+                "n_det_rows": int(len(y_det)),
+                "n_positive_dets": int(np.nansum(y_det)) if len(y_det) > 0 else 0,
                 "total_obs_weight": float(g["obs_weight"].sum()),
+                "active_minutes_sum": float(active.sum()),
                 "weighted_det_rate": float(np.average(y_det, weights=w_det)) if w_det.sum() > 0 else 0.0,
                 "weighted_model_score": float(np.average(y_sc, weights=w_sc)) if w_sc.sum() > 0 else 0.0,
+                "logit_model_score": float(np.average(logits, weights=w_sc)) if w_sc.sum() > 0 else 0.0,
                 "max_model_score": float(np.nanmax(y_sc)) if len(y_sc) > 0 else 0.0,
                 "min_model_score": float(np.nanmin(y_sc)) if len(y_sc) > 0 else 0.0,
                 "std_model_score": float(np.nanstd(y_sc)) if len(y_sc) > 1 else 0.0,
+                "median_model_score": float(np.median(y_sc)) if len(y_sc) > 0 else 0.0,
+                "q75_model_score": float(np.quantile(y_sc, 0.75)) if len(y_sc) > 0 else 0.0,
+                "q90_model_score": float(np.quantile(y_sc, 0.90)) if len(y_sc) > 0 else 0.0,
+                "pos50_rate": float((y_sc >= 0.5).mean()) if len(y_sc) > 0 else 0.0,
+                "pos70_rate": float((y_sc >= 0.70).mean()) if len(y_sc) > 0 else 0.0,
+                "pos85_rate": float((y_sc >= 0.85).mean()) if len(y_sc) > 0 else 0.0,
                 "sum_event_count": float(ev.sum()),
                 "max_event_count": float(ev.max()) if len(ev) > 0 else 0.0,
                 "raw_det_any": int(np.nansum(y_det) > 0) if len(y_det) > 0 else 0,
@@ -161,9 +188,18 @@ def build_feature_table(raw_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list
                 "day_mean_score": float(g.loc[day, "model_score"].mean()) if day.any() else 0.0,
                 "mean_env_quality": float(g["env_quality"].mean()),
                 "mean_effort": float(g["effort_frac"].mean()),
+                "mean_mod_suit": float(g["mod_suit"].mean()),
                 "mean_noise": float(g["noise_index"].mean()),
                 "mean_obstruction": float(g["obstruction_index"].mean()),
                 "mean_rain": float(g["rain_index"].mean()),
+                "audio_n": int(len(audio)),
+                "audio_score": float(np.average(a_sc, weights=a_w)) if a_w.sum() > 0 else 0.0,
+                "audio_max_score": float(np.nanmax(a_sc)) if len(a_sc) > 0 else 0.0,
+                "audio_det_rate": float(np.average(a_d, weights=a_dw)) if a_dw.sum() > 0 else 0.0,
+                "camera_n": int(len(camera)),
+                "camera_score": float(np.average(c_sc, weights=c_w)) if c_w.sum() > 0 else 0.0,
+                "camera_max_score": float(np.nanmax(c_sc)) if len(c_sc) > 0 else 0.0,
+                "camera_det_rate": float(np.average(c_d, weights=c_dw)) if c_dw.sum() > 0 else 0.0,
             }
         )
 
@@ -201,6 +237,29 @@ def build_feature_table(raw_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list
     df["ss_max_model_score"] = ss_grp["max_model_score"].transform("max")
     df["delta_canopy_from_init"] = df["canopy_fraction"] - df["initial_canopy"]
     df["site_mean_richness"] = df.groupby(["site_id", "wave"])["weighted_det_rate"].transform("mean")
+
+    # Temporal differences, site/species-relative scores, and ecological interactions (all label-free)
+    df["ss_score_diff_prev"] = df["weighted_model_score"] - df["prev_score"]
+    df["ss_score_diff_next"] = df["next_score"] - df["weighted_model_score"]
+    df["ss_det_diff_prev"] = df["weighted_det_rate"] - df["prev_det"]
+    df["ss_det_diff_next"] = df["next_det"] - df["weighted_det_rate"]
+    df["site_mean_score"] = df.groupby(["site_id", "wave"])["weighted_model_score"].transform("mean")
+    df["sp_mean_score"] = df.groupby(["species_id", "wave"])["weighted_model_score"].transform("mean")
+    df["score_minus_site_wave"] = df["weighted_model_score"] - df["site_mean_score"]
+    df["score_minus_sp_wave"] = df["weighted_model_score"] - df["sp_mean_score"]
+    df["audio_minus_camera"] = df["audio_score"] - df["camera_score"]
+    df["audio_score_x_det"] = df["audio_score"] * df["audio_det_rate"]
+    df["camera_score_x_det"] = df["camera_score"] * df["camera_det_rate"]
+    df["score_x_effort"] = df["weighted_model_score"] * df["mean_effort"]
+    df["det_x_effort"] = df["weighted_det_rate"] * df["mean_effort"]
+    df["score_x_suit"] = df["weighted_model_score"] * df["mean_mod_suit"]
+    df["score_x_canopy"] = df["weighted_model_score"] * df["canopy_fraction"]
+    df["score_x_quality"] = df["weighted_model_score"] * df["mean_env_quality"]
+    df["pos_per_effort"] = df["n_positive_dets"] / df["active_minutes_sum"].clip(lower=1.0)
+    df["log_active_minutes"] = np.log1p(df["active_minutes_sum"])
+    df["log_positive_dets"] = np.log1p(df["n_positive_dets"])
+    df["has_audio"] = (df["audio_n"] > 0).astype(float)
+    df["has_camera"] = (df["camera_n"] > 0).astype(float)
 
     # Deterministic dummy columns so unseen uploaded datasets align cleanly with cached ensemble
     for reg in ["CENTRAL", "NORTH", "SOUTH"]:
@@ -373,50 +432,172 @@ def _build_diagnostics_payload(
     }
 
 
+def _logit(p: np.ndarray | float) -> np.ndarray:
+    p = np.clip(np.asarray(p, dtype=float), 1e-6, 1.0 - 1e-6)
+    return np.log(p / (1.0 - p))
+
+
+def _platt_fit(raw_probs: np.ndarray, y: np.ndarray) -> LogisticRegression:
+    """Fit Platt scaling (logistic regression on the log-odds of raw scores)."""
+    return LogisticRegression(C=100.0, max_iter=1000).fit(
+        _logit(raw_probs).reshape(-1, 1), y
+    )
+
+
+def _platt_apply(calibrator: LogisticRegression, raw_probs: np.ndarray) -> np.ndarray:
+    return calibrator.predict_proba(_logit(raw_probs).reshape(-1, 1))[:, 1]
+
+
+def _crossfit_platt(raw_probs: np.ndarray, y: np.ndarray, groups: np.ndarray) -> np.ndarray:
+    """Calibrated OOF scores without fitting the calibrator on the row it grades."""
+    n_splits = min(5, max(2, len(np.unique(groups))))
+    gkf = GroupKFold(n_splits=n_splits)
+    out = np.zeros(len(y), dtype=float)
+    X = np.asarray(raw_probs, dtype=float).reshape(-1, 1)
+    for tr, va in gkf.split(X, y, groups):
+        cal = _platt_fit(raw_probs[tr], y[tr])
+        out[va] = _platt_apply(cal, raw_probs[va])
+    return out
+
+
+def _tuned_threshold(y: np.ndarray, probs: np.ndarray) -> float:
+    """Pick the decision threshold that maximizes macro-F1 on OOF predictions."""
+    best_t, best_key = 0.5, (-1.0, -1.0)
+    for t in np.arange(0.20, 0.8001, 0.005):
+        pred = probs >= t
+        key = (
+            float(f1_score(y, pred, average="macro")),
+            float(accuracy_score(y, pred)),
+        )
+        if key > best_key:
+            best_t, best_key = float(t), key
+    return best_t
+
+
+def _metric_row(name: str, y: np.ndarray, probs: np.ndarray, threshold: float) -> dict[str, Any]:
+    pred = probs >= threshold
+    return {
+        "model": name,
+        "auroc": round(float(roc_auc_score(y, probs)), 4),
+        "accuracy": round(float(accuracy_score(y, pred)), 4),
+        "macro_f1": round(float(f1_score(y, pred, average="macro")), 4),
+        "brier": round(float(brier_score_loss(y, probs)), 4),
+        "threshold": round(float(threshold), 4),
+    }
+
+
+def _predict_raw(kind: str, fitted_models: dict[str, Any], meta_model: Any, X: np.ndarray) -> np.ndarray:
+    if kind == "stack7":
+        base = np.column_stack([m.predict_proba(X)[:, 1] for m in fitted_models.values()])
+        return meta_model.predict_proba(_logit(base))[:, 1]
+    if kind == "ens5":
+        ens_names = ["XGBoost", "LightGBM", "GradientBoosting", "HistGradientBoosting", "ExtraTrees"]
+        return np.mean([fitted_models[n].predict_proba(X)[:, 1] for n in ens_names], axis=0)
+    if kind.startswith("single:"):
+        return fitted_models[kind.split(":", 1)[1]].predict_proba(X)[:, 1]
+    # Legacy bundle format: plain mean of the stored models
+    return np.mean([m.predict_proba(X)[:, 1] for m in fitted_models.values()], axis=0)
+
+
+def predict_ensemble_raw(state: dict[str, Any], X: np.ndarray) -> np.ndarray:
+    return _predict_raw(
+        state.get("ensemble_kind", "legacy"), state["models"], state.get("meta_model"), X
+    )
+
+
+def predict_calibrated(state: dict[str, Any], X: np.ndarray) -> np.ndarray:
+    """Raw ensemble score -> Platt calibration. Returns calibrated occupancy probability."""
+    raw = predict_ensemble_raw(state, X)
+    calibrator = state.get("calibrator")
+    if calibrator is None:
+        return raw
+    return _platt_apply(calibrator, raw)
+
+
 def _model_builders() -> dict[str, Any]:
     return {
         "XGBoost": lambda: XGBClassifier(
-            n_estimators=300,
-            max_depth=4,
-            learning_rate=0.035,
+            n_estimators=400,
+            max_depth=3,
+            learning_rate=0.03,
             subsample=0.85,
-            colsample_bytree=0.85,
+            colsample_bytree=0.8,
+            min_child_weight=2,
+            reg_lambda=1.0,
             eval_metric="logloss",
             random_state=42,
         ),
         "LightGBM": lambda: LGBMClassifier(
-            n_estimators=300,
+            n_estimators=400,
             max_depth=5,
-            learning_rate=0.035,
-            num_leaves=20,
+            learning_rate=0.03,
+            num_leaves=15,
+            min_child_samples=20,
             subsample=0.85,
-            colsample_bytree=0.85,
+            subsample_freq=1,
+            colsample_bytree=0.8,
+            reg_lambda=1.0,
             verbose=-1,
             random_state=42,
         ),
         "GradientBoosting": lambda: GradientBoostingClassifier(
-            n_estimators=250, max_depth=3, learning_rate=0.04, random_state=42
+            n_estimators=300, max_depth=3, learning_rate=0.035, subsample=0.85, random_state=42
         ),
         "HistGradientBoosting": lambda: HistGradientBoostingClassifier(
-            max_iter=250, max_depth=4, learning_rate=0.04, random_state=42
+            max_iter=350, max_depth=4, learning_rate=0.035, l2_regularization=1.0, random_state=42
         ),
         "ExtraTrees": lambda: ExtraTreesClassifier(
-            n_estimators=350, max_depth=14, random_state=42, n_jobs=-1
+            n_estimators=500, max_depth=14, min_samples_leaf=2, random_state=42, n_jobs=-1
         ),
         "RandomForest": lambda: RandomForestClassifier(
-            n_estimators=350, max_depth=12, random_state=42, n_jobs=-1
+            n_estimators=500, max_depth=14, min_samples_leaf=2, random_state=42, n_jobs=-1
         ),
-        "LogisticRegression": lambda: LogisticRegression(max_iter=1000, random_state=42),
+        "LogisticRegression": lambda: Pipeline(
+            [
+                ("scale", StandardScaler()),
+                ("clf", LogisticRegression(C=0.1, max_iter=3000, random_state=42)),
+            ]
+        ),
     }
 
 
-def train_and_benchmark(raw_dir: Path = DEFAULT_RAW, save_bundle: bool = True) -> dict[str, Any]:
-    """Train all 7 models + top-5 ensemble on CAL sites using 5-fold GroupKFold by site_id."""
-    df, _, feature_cols = build_feature_table(raw_dir)
+def _ece(y: np.ndarray, probs: np.ndarray, n_bins: int = 10) -> tuple[float, list[dict[str, Any]]]:
+    bins: list[dict[str, Any]] = []
+    ece = 0.0
+    n = max(len(y), 1)
+    for b in range(n_bins):
+        lo, hi = b / n_bins, (b + 1) / n_bins
+        mask = (probs >= lo) & (probs <= hi if b == n_bins - 1 else probs < hi)
+        cnt = int(mask.sum())
+        if cnt > 0:
+            mean_p = float(probs[mask].mean())
+            obs_f = float(y[mask].mean())
+            ece += (cnt / n) * abs(obs_f - mean_p)
+            bins.append(
+                {
+                    "bin": f"{lo:.1f}-{hi:.1f}",
+                    "predicted": round(mean_p, 4),
+                    "observed": round(obs_f, 4),
+                    "count": cnt,
+                }
+            )
+    return float(ece), bins
+
+
+def train_and_benchmark(
+    raw_dir: Path = DEFAULT_RAW,
+    save_bundle: bool = True,
+    prebuilt: tuple[pd.DataFrame, list[str]] | None = None,
+) -> dict[str, Any]:
+    """Train 7 base models + calibrated ensembles on CAL sites using 5-fold GroupKFold by site_id."""
+    if prebuilt is None:
+        df, _, feature_cols = build_feature_table(raw_dir)
+    else:
+        df, feature_cols = prebuilt
     cal_mask = df["cal_occupied"].notna()
-    X_cal = df.loc[cal_mask, feature_cols].fillna(0.0).values
-    y_cal = df.loc[cal_mask, "cal_occupied"].astype(int).values
-    groups_cal = df.loc[cal_mask, "site_id"].values
+    X_cal = df.loc[cal_mask, feature_cols].fillna(0.0).to_numpy(dtype=float)
+    y_cal = df.loc[cal_mask, "cal_occupied"].astype(int).to_numpy()
+    groups_cal = df.loc[cal_mask, "site_id"].to_numpy()
 
     n_unique_sites = len(np.unique(groups_cal))
     n_splits = min(5, max(2, n_unique_sites))
@@ -424,46 +605,85 @@ def train_and_benchmark(raw_dir: Path = DEFAULT_RAW, save_bundle: bool = True) -
 
     builders = _model_builders()
     oof_map: dict[str, np.ndarray] = {}
-    leaderboard = []
+    leaderboard: list[dict[str, Any]] = []
 
     for name, mk in builders.items():
         oof = np.zeros(len(y_cal))
         for tr, va in gkf.split(X_cal, y_cal, groups_cal):
             clf = mk()
-            if name == "LogisticRegression":
-                mu = X_cal[tr].mean(axis=0)
-                sd = np.where(X_cal[tr].std(axis=0) < 1e-6, 1.0, X_cal[tr].std(axis=0))
-                clf.fit((X_cal[tr] - mu) / sd, y_cal[tr])
-                oof[va] = clf.predict_proba((X_cal[va] - mu) / sd)[:, 1]
-            else:
-                clf.fit(X_cal[tr], y_cal[tr])
-                oof[va] = clf.predict_proba(X_cal[va])[:, 1]
+            clf.fit(X_cal[tr], y_cal[tr])
+            oof[va] = clf.predict_proba(X_cal[va])[:, 1]
         oof_map[name] = oof
-        leaderboard.append(
-            {
-                "model": name,
-                "auroc": round(float(roc_auc_score(y_cal, oof)), 4),
-                "accuracy": round(float(accuracy_score(y_cal, oof >= 0.5)), 4),
-                "macro_f1": round(float(f1_score(y_cal, oof >= 0.5, average="macro")), 4),
-                "brier": round(float(brier_score_loss(y_cal, oof)), 4),
-            }
-        )
+        leaderboard.append(_metric_row(name, y_cal, oof, 0.5))
 
+    # Candidate 1: ENS5 (top-5 tree models) with Platt calibration on OOF scores
     ens_names = ["XGBoost", "LightGBM", "GradientBoosting", "HistGradientBoosting", "ExtraTrees"]
     ens_oof = np.mean([oof_map[n] for n in ens_names], axis=0)
-    leaderboard.append(
-        {
-            "model": "Calibrated Ensemble (ENS5)",
-            "auroc": round(float(roc_auc_score(y_cal, ens_oof)), 4),
-            "accuracy": round(float(accuracy_score(y_cal, ens_oof >= 0.5)), 4),
-            "macro_f1": round(float(f1_score(y_cal, ens_oof >= 0.5, average="macro")), 4),
-            "brier": round(float(brier_score_loss(y_cal, ens_oof)), 4),
-        }
-    )
-    leaderboard.sort(key=lambda r: r["auroc"], reverse=True)
+    ens_cal_oof = _crossfit_platt(ens_oof, y_cal, groups_cal)
+    ens_thr = _tuned_threshold(y_cal, ens_cal_oof)
+    ens_row = _metric_row("Calibrated Ensemble (ENS5)", y_cal, ens_cal_oof, ens_thr)
+    leaderboard.append(ens_row)
 
-    # Real out-of-fold ROC curve, 10-bin Calibration/ECE, and Confusion Matrix
-    fpr_arr, tpr_arr, _ = roc_curve(y_cal, ens_oof)
+    # Candidate 2: Stacked ensemble (7 base models) with a LogisticRegression meta-learner
+    base_names = list(builders.keys())
+    oof_matrix = np.column_stack([_logit(oof_map[n]) for n in base_names])
+    meta_oof = np.zeros(len(y_cal))
+    for tr, va in gkf.split(oof_matrix, y_cal, groups_cal):
+        meta = LogisticRegression(C=1.0, max_iter=1000)
+        meta.fit(oof_matrix[tr], y_cal[tr])
+        meta_oof[va] = meta.predict_proba(oof_matrix[va])[:, 1]
+    meta_final = LogisticRegression(C=1.0, max_iter=1000).fit(oof_matrix, y_cal)
+    stack_cal_oof = _crossfit_platt(meta_oof, y_cal, groups_cal)
+    stack_thr = _tuned_threshold(y_cal, stack_cal_oof)
+    stack_row = _metric_row("Calibrated Stacked Ensemble (7 Models)", y_cal, stack_cal_oof, stack_thr)
+    leaderboard.append(stack_row)
+
+    # Pick the deployment model by OOF AUROC (3-decimal tie-break) then Brier
+    best_single_name = max(base_names, key=lambda n: roc_auc_score(y_cal, oof_map[n]))
+    single_auroc = float(roc_auc_score(y_cal, oof_map[best_single_name]))
+    candidates = {
+        "stack7": (
+            round(float(roc_auc_score(y_cal, stack_cal_oof)), 3),
+            -float(brier_score_loss(y_cal, stack_cal_oof)),
+        ),
+        "ens5": (
+            round(float(roc_auc_score(y_cal, ens_cal_oof)), 3),
+            -float(brier_score_loss(y_cal, ens_cal_oof)),
+        ),
+        f"single:{best_single_name}": (
+            round(single_auroc, 3),
+            -float(brier_score_loss(y_cal, oof_map[best_single_name])),
+        ),
+    }
+    kind = max(candidates, key=candidates.get)
+
+    if kind == "stack7":
+        prod_name, prod_oof, prod_cal_oof, prod_thr = (
+            stack_row["model"], meta_oof, stack_cal_oof, stack_thr,
+        )
+        prod_row = stack_row
+        meta_model = meta_final
+    elif kind == "ens5":
+        prod_name, prod_oof, prod_cal_oof, prod_thr = (
+            ens_row["model"], ens_oof, ens_cal_oof, ens_thr,
+        )
+        prod_row = ens_row
+        meta_model = None
+    else:
+        prod_oof = oof_map[best_single_name]
+        prod_cal_oof = _crossfit_platt(prod_oof, y_cal, groups_cal)
+        prod_thr = _tuned_threshold(y_cal, prod_cal_oof)
+        prod_name = f"{best_single_name} (Calibrated + Tuned Threshold)"
+        prod_row = _metric_row(prod_name, y_cal, prod_cal_oof, prod_thr)
+        leaderboard.append(prod_row)
+        meta_model = None
+
+    prod_calibrator = _platt_fit(prod_oof, y_cal)
+    # Keep a stable sort: AUROC first, then Brier (lower is better)
+    leaderboard.sort(key=lambda r: (r["auroc"], -r["brier"]), reverse=True)
+
+    # ROC curve, calibration curve/ECE and confusion matrix for the deployment model
+    fpr_arr, tpr_arr, _ = roc_curve(y_cal, prod_cal_oof)
     step = max(1, len(fpr_arr) // 24)
     roc_curve_pts = [
         {"fpr": round(float(fpr_arr[i]), 4), "tpr": round(float(tpr_arr[i]), 4)}
@@ -472,32 +692,14 @@ def train_and_benchmark(raw_dir: Path = DEFAULT_RAW, save_bundle: bool = True) -
     if roc_curve_pts[-1]["fpr"] < 1.0 or roc_curve_pts[-1]["tpr"] < 1.0:
         roc_curve_pts.append({"fpr": 1.0, "tpr": 1.0})
 
-    calib_bins = []
-    ece = 0.0
-    n_cal = max(len(y_cal), 1)
-    for b in range(10):
-        lo, hi = b * 0.1, (b + 1) * 0.1
-        mask = (ens_oof >= lo) & (ens_oof <= hi if b == 9 else ens_oof < hi)
-        cnt = int(mask.sum())
-        if cnt > 0:
-            mean_p = float(ens_oof[mask].mean())
-            obs_f = float(y_cal[mask].mean())
-            ece += (cnt / n_cal) * abs(obs_f - mean_p)
-            calib_bins.append(
-                {
-                    "bin": f"{lo:.1f}-{hi:.1f}",
-                    "predicted": round(mean_p, 4),
-                    "observed": round(obs_f, 4),
-                    "count": cnt,
-                }
-            )
-
-    y_hat = (ens_oof >= 0.5).astype(int)
+    ece, calib_bins = _ece(y_cal, prod_cal_oof)
+    y_hat = (prod_cal_oof >= prod_thr).astype(int)
     cm = confusion_matrix(y_cal, y_hat, labels=[0, 1]).tolist()
 
+    # Fit every base model on all CAL rows for inference
     fitted_models = {}
-    for name in ens_names:
-        clf = builders[name]()
+    for name, mk in builders.items():
+        clf = mk()
         clf.fit(X_cal, y_cal)
         fitted_models[name] = clf
 
@@ -506,30 +708,40 @@ def train_and_benchmark(raw_dir: Path = DEFAULT_RAW, save_bundle: bool = True) -
         "recall": round(float(recall_score(y_cal, y_hat, zero_division=0)), 4),
         "macro_f1": round(float(f1_score(y_cal, y_hat, average="macro", zero_division=0)), 4),
         "accuracy": round(float(accuracy_score(y_cal, y_hat)), 4),
-        "auroc": round(float(roc_auc_score(y_cal, ens_oof)), 4),
-        "brier": round(float(brier_score_loss(y_cal, ens_oof)), 4),
+        "auroc": round(float(roc_auc_score(y_cal, prod_cal_oof)), 4),
+        "brier": round(float(brier_score_loss(y_cal, prod_cal_oof)), 4),
         "ece": round(float(ece), 4),
+        "threshold": round(float(prod_thr), 4),
+        "model": prod_name,
+        "calibrationMethod": "Platt scaling (cross-fitted on OOF scores)",
         "rocCurve": roc_curve_pts,
         "calibrationCurve": calib_bins,
         "confusionMatrix": cm,
         "confusionLabels": ["Absent (0)", "Present (1)"],
     }
 
+    state = {
+        "ensemble_kind": kind,
+        "n_splits": int(n_splits),
+        "models": fitted_models,
+        "meta_model": meta_model,
+        "calibrator": prod_calibrator,
+        "threshold": float(prod_thr),
+    }
+    bundle = {
+        "feature_cols": feature_cols,
+        "leaderboard": leaderboard,
+        "production_model": prod_name,
+        "version": "v3.0 (Platt calibration + tuned threshold)",
+        **state,
+    }
     if save_bundle:
         MODEL_BUNDLE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump(
-            {
-                "feature_cols": feature_cols,
-                "models": fitted_models,
-                "leaderboard": leaderboard,
-            },
-            MODEL_BUNDLE_PATH,
-        )
+        joblib.dump(bundle, MODEL_BUNDLE_PATH)
 
     return {
-        "leaderboard": leaderboard,
-        "feature_cols": feature_cols,
-        "models": fitted_models,
+        **bundle,
+        "productionRow": prod_row,
         "evaluationBundle": eval_bundle,
     }
 
@@ -553,33 +765,35 @@ def solve_dataset_folder(
     has_cal_labels = int(cal_mask.sum()) >= 40 and len(df.loc[cal_mask, "cal_occupied"].unique()) >= 2
 
     if has_cal_labels:
-        bench = train_and_benchmark(input_dir, save_bundle=False)
+        bench = train_and_benchmark(input_dir, save_bundle=False, prebuilt=(df, feature_cols))
         leaderboard = bench["leaderboard"]
-        fitted_models = bench["models"]
         model_feature_cols = bench["feature_cols"]
         eval_bundle = bench.get("evaluationBundle")
+        inference_state = bench
         training_source = f"Trained directly on uploaded CAL labels ({int(cal_mask.sum())} rows)"
     else:
         if not MODEL_BUNDLE_PATH.exists():
             train_and_benchmark(DEFAULT_RAW, save_bundle=True)
         bundle = joblib.load(MODEL_BUNDLE_PATH)
-        fitted_models = bundle["models"]
         model_feature_cols = bundle["feature_cols"]
         leaderboard = bundle["leaderboard"]
         eval_bundle = None
-        training_source = "Transferred pre-trained 5-Model Calibrated Ensemble (ENS5)"
+        inference_state = bundle
+        training_source = "Transferred pre-trained Calibrated Occupancy Ensemble (Platt + tuned threshold)"
 
     for c in model_feature_cols:
         if c not in df.columns:
             df[c] = 0.0
-    X_all = df[model_feature_cols].fillna(0.0).values
+    X_all = df[model_feature_cols].fillna(0.0).to_numpy(dtype=float)
     t0 = time.perf_counter()
-    probs = np.mean([m.predict_proba(X_all)[:, 1] for m in fitted_models.values()], axis=0)
+    probs = predict_calibrated(inference_state, X_all)
     inference_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     if eval_bundle is not None:
         eval_bundle["inferenceLatencyMs"] = inference_ms
         eval_bundle["datasetName"] = dataset_name
-        eval_bundle["modelVersion"] = "ENS5 v2.0 (5-Fold GroupKFold)"
+        eval_bundle["modelVersion"] = str(
+            inference_state.get("version", "v3.0 (Platt calibration + tuned threshold)")
+        )
     df["occ_prob"] = probs
     df["uncertainty"] = 4.0 * df["occ_prob"] * (1.0 - df["occ_prob"]) * np.exp(-0.15 * df["total_obs_weight"])
 
@@ -763,7 +977,10 @@ def solve_dataset_folder(
     sel_df = s_plan[s_plan["selected_for_audit"]]
     reg_counts = sel_df["region"].value_counts().to_dict()
     trend_counts = trend["trend_label"].value_counts().to_dict()
-    top_model = leaderboard[0]
+    prod_name = inference_state.get("production_model")
+    top_model = next(
+        (r for r in leaderboard if r["model"] == prod_name), leaderboard[0]
+    )
 
     try:
         rel_folder = str(output_dir.resolve().relative_to(ROOT.resolve()))
@@ -806,7 +1023,9 @@ def solve_dataset_folder(
                 "brier": top_model["brier"],
                 "macroF1": top_model["macro_f1"],
                 "accuracy": top_model["accuracy"],
-                "folds": 5,
+                "threshold": top_model.get("threshold", 0.5),
+                "model": top_model["model"],
+                "folds": int(inference_state.get("n_splits", 5)),
             },
             "trends": {
                 "STABLE_OR_UNCERTAIN": int(trend_counts.get("STABLE_OR_UNCERTAIN", 0)),

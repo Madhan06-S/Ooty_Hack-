@@ -133,7 +133,7 @@ export function MapCanvas({ survey, showAll = false, walks, label, className }: 
         ctx.fill();
         ctx.beginPath();
         ctx.arc(x, y, R * g, 0, 6.2832);
-        ctx.fillStyle = "#ff4183";
+        ctx.fillStyle = "#ff8fab";
         ctx.fill();
       }
 

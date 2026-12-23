@@ -76,7 +76,7 @@ export function Nav() {
             </a>
           ))}
           <a href="/app" className="btn btn-tape min-h-[2.75rem] px-5">
-            Launch Platform
+            Open Dashboard
           </a>
         </nav>
 

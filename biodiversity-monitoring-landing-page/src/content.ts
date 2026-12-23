@@ -2,10 +2,8 @@ export const EVENT = "OOTY HACKS 2026";
 export const MISSION = "PS2 + Mission 02: Beyond the Canopy";
 
 export const NAV = [
-  { href: "#simulation", label: "Sampling Bias" },
-  { href: "#models", label: "Models & Challenges" },
-  { href: "#workbench", label: "Upload & Results" },
-  { href: "#evaluators", label: "Verification" },
+  { href: "#architecture", label: "Architecture" },
+  { href: "#models", label: "Models Used" },
 ];
 
 export type Quote = { text: string; mark: string; role: string; place: string };

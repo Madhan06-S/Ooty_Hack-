@@ -180,13 +180,13 @@ export function Story() {
                 Beyond the Canopy records wildlife where there’s no signal, then corrects the count for the ground
                 nobody walked.
               </p>
-              <div className="flex flex-wrap gap-2.5 sm:gap-3 lg:shrink-0 lg:flex-nowrap">
+              <div className="mt-14 flex flex-wrap items-center gap-2.5 sm:gap-3 lg:mt-0 lg:shrink-0 lg:flex-nowrap">
                 <a href="/app" className="btn btn-tape">
-                  Launch Platform
+                  Open Dashboard
                   <Arrow />
                 </a>
-                <a href="#simulation" className="btn btn-line bg-mist">
-                  Try simulation
+                <a href="#architecture" className="btn btn-line bg-mist">
+                  See architecture
                   <Arrow down />
                 </a>
               </div>
