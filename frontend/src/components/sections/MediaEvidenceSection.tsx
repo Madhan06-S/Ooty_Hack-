@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AudioLines, Camera, Pause, Play, UploadCloud } from 'lucide-react';
+import { AudioLines, Camera, Pause, Play } from 'lucide-react';
 import { useDataset } from '../../context/DatasetContext';
 import { cosineSimilarity } from '../../lib/platformAnalyzer';
 import type { UploadedAudioItem } from '../../types/platform';
 
-function drawAudio(
+function drawLightAudio(
   waveEl: HTMLCanvasElement | null,
   specEl: HTMLCanvasElement | null,
   item: UploadedAudioItem,
@@ -15,16 +15,16 @@ function drawAudio(
     if (ctx) {
       const w = waveEl.width;
       const h = waveEl.height;
-      ctx.fillStyle = '#0B0E0C';
+      ctx.fillStyle = '#F8F9F7';
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = '#1E2722';
+      ctx.strokeStyle = '#E5E7EB';
       ctx.beginPath();
       ctx.moveTo(0, h / 2);
       ctx.lineTo(w, h / 2);
       ctx.stroke();
 
-      ctx.strokeStyle = '#4E8C6E';
+      ctx.strokeStyle = '#15803D';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       const mid = h / 2;
@@ -36,7 +36,7 @@ function drawAudio(
       });
       ctx.stroke();
 
-      ctx.fillStyle = '#C89B3C';
+      ctx.fillStyle = '#B45309';
       item.events.forEach((ev) => {
         const x = (ev.timeSec / Math.max(item.durationSec, 0.01)) * w;
         ctx.fillRect(x - 1, 0, 2, h);
@@ -44,7 +44,7 @@ function drawAudio(
 
       if (playProgress > 0) {
         const px = Math.min(1, Math.max(0, playProgress)) * w;
-        ctx.fillStyle = '#F2EFE9';
+        ctx.fillStyle = '#111827';
         ctx.fillRect(px - 1, 0, 2, h);
       }
     }
@@ -62,10 +62,10 @@ function drawAudio(
       for (let c = 0; c < cols; c++) {
         for (let b = 0; b < bins; b++) {
           const val = item.spectrogram[c][b];
-          const r = val > 0.65 ? Math.round(180 + val * 70) : Math.round(18 + val * 60);
-          const g = Math.round(28 + val * 145);
-          const bl = Math.round(25 + val * 80);
-          ctx.fillStyle = `rgb(${Math.min(255, r)}, ${Math.min(255, g)}, ${Math.min(255, bl)})`;
+          const r = val > 0.65 ? Math.round(180 + val * 60) : Math.round(240 - val * 180);
+          const g = Math.round(245 - val * 90);
+          const bl = Math.round(240 - val * 165);
+          ctx.fillStyle = `rgb(${Math.max(20, r)}, ${Math.max(60, g)}, ${Math.max(40, bl)})`;
           ctx.fillRect(c * cw, h - (b + 1) * ch, Math.ceil(cw), Math.ceil(ch));
         }
       }
@@ -74,7 +74,7 @@ function drawAudio(
 }
 
 export function MediaEvidenceSection() {
-  const { audioItems, imageItems, uploadMixedFiles, busy } = useDataset();
+  const { audioItems, imageItems } = useDataset();
   const [selectedAudioId, setSelectedAudioId] = useState<string | null>(null);
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -93,7 +93,7 @@ export function MediaEvidenceSection() {
   }, [activeAudio?.id]);
 
   useEffect(() => {
-    if (activeAudio) drawAudio(waveRef.current, specRef.current, activeAudio, playProgress);
+    if (activeAudio) drawLightAudio(waveRef.current, specRef.current, activeAudio, playProgress);
   }, [activeAudio, playProgress]);
 
   const similarImages = useMemo(() => {
@@ -108,62 +108,38 @@ export function MediaEvidenceSection() {
       .slice(0, 3);
   }, [activeImage, imageItems]);
 
-  const onFilePick = (files: FileList | null) => {
-    if (!files?.length) return;
-    void uploadMixedFiles(Array.from(files));
-  };
+  // Strictly hide when zero audio or image files have been uploaded
+  if (audioItems.length === 0 && imageItems.length === 0) return null;
 
   return (
     <section
-      id="sec-media"
-      aria-label="Audio Recordings and Camera-Trap Frames"
-      className="scroll-mt-20 space-y-6 border-t border-[#252E29] pt-10"
+      aria-label="Uploaded Audio and Camera-Trap Media"
+      className="space-y-6 border-t border-[#E5E7EB] pt-12"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="font-mono text-xs tracking-widest text-[#8E9791] uppercase">
-            04 / Field Audio &amp; Camera-Trap Evidence
-          </div>
-          <h2 className="font-display mt-1 text-2xl font-semibold text-[#F2EFE9] sm:text-3xl">
-            Acoustic Waveforms, Spectrograms &amp; Visual Detections
-          </h2>
-        </div>
-
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#252E29] bg-[#131815] px-4 py-2 text-xs font-medium text-[#F2EFE9] transition-colors hover:border-[#4E8C6E]">
-          <UploadCloud className="h-4 w-4 text-[#4E8C6E]" />
-          <span>{busy ? 'Processing...' : 'Add WAV / MP3 or JPG / PNG'}</span>
-          <input
-            type="file"
-            multiple
-            accept="audio/*,.wav,.mp3,.ogg,.flac,image/*,.jpg,.jpeg,.png,.webp"
-            className="hidden"
-            onChange={(e) => onFilePick(e.target.files)}
-          />
-        </label>
+      <div>
+        <h2 className="font-display text-2xl font-semibold text-[#111827] sm:text-3xl">
+          Uploaded Field Media Previews
+        </h2>
+        <p className="mt-1 text-[15px] text-[#4B5563]">
+          Inspect acoustic spectrograms, event timestamps, and camera-trap bounding boxes from your uploaded media files.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Audio Inspector Card */}
-        <div className="rounded-xl border border-[#252E29] bg-[#131815] p-6">
-          <div className="flex items-center justify-between gap-2 border-b border-[#252E29] pb-3">
-            <div className="flex items-center gap-2">
-              <AudioLines className="h-4 w-4 text-[#4E8C6E]" />
-              <h3 className="font-display text-xl font-semibold text-[#F2EFE9]">
-                Audio Analysis ({audioItems.length})
-              </h3>
-            </div>
-            {activeAudio && (
-              <span className="font-mono text-xs text-[#C89B3C]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        {activeAudio && (
+          <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
+            <div className="flex items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
+              <div className="flex items-center gap-2">
+                <AudioLines className="h-4 w-4 text-[#15803D]" />
+                <h3 className="font-display text-xl font-semibold text-[#111827]">
+                  Audio Recording ({audioItems.length})
+                </h3>
+              </div>
+              <span className="font-mono text-xs text-[#4B5563]">
                 SNR {activeAudio.snrDb} dB · {activeAudio.peakFreqHz} Hz
               </span>
-            )}
-          </div>
+            </div>
 
-          {!activeAudio ? (
-            <p className="mt-6 text-sm text-[#8E9791]">
-              No WAV or MP3 files attached yet. Use &ldquo;Add WAV / MP3 or JPG / PNG&rdquo; above to inspect waveforms, spectrograms, and acoustic events.
-            </p>
-          ) : (
             <div className="mt-4 space-y-4">
               {audioItems.length > 1 && (
                 <div className="flex flex-wrap gap-1.5">
@@ -172,10 +148,10 @@ export function MediaEvidenceSection() {
                       key={a.id}
                       type="button"
                       onClick={() => setSelectedAudioId(a.id)}
-                      className={`cursor-pointer rounded px-2.5 py-1 font-mono text-xs ${
+                      className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium ${
                         a.id === activeAudio.id
-                          ? 'bg-[#4E8C6E] text-[#0B0E0C]'
-                          : 'border border-[#252E29] bg-[#0B0E0C] text-[#B4BBB6]'
+                          ? 'bg-[#15803D] text-white'
+                          : 'border border-[#E5E7EB] bg-[#F8F9F7] text-[#4B5563]'
                       }`}
                     >
                       {a.filename}
@@ -185,17 +161,15 @@ export function MediaEvidenceSection() {
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-mono text-sm font-semibold text-[#F2EFE9]">
-                  {activeAudio.predictedSpecies}
-                </div>
+                <div className="font-semibold text-[#111827]">{activeAudio.predictedSpecies}</div>
                 <div className="flex flex-wrap gap-1.5">
-                  <span className="rounded bg-[#0B0E0C] px-2 py-0.5 font-mono text-xs text-[#4E8C6E]">
+                  <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-medium text-[#15803D]">
                     {(activeAudio.confidence * 100).toFixed(0)}% conf
                   </span>
                   {activeAudio.challenges.map((ch) => (
                     <span
                       key={ch}
-                      className="rounded border border-[#C89B3C]/40 bg-[#C89B3C]/10 px-2 py-0.5 text-xs text-[#C89B3C]"
+                      className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-medium text-[#B45309]"
                     >
                       {ch}
                     </span>
@@ -206,17 +180,17 @@ export function MediaEvidenceSection() {
               <canvas
                 ref={waveRef}
                 width={640}
-                height={96}
-                className="w-full rounded-lg border border-[#252E29]"
+                height={92}
+                className="w-full rounded-lg border border-[#E5E7EB]"
               />
               <canvas
                 ref={specRef}
                 width={640}
-                height={110}
-                className="w-full rounded-lg border border-[#252E29]"
+                height={108}
+                className="w-full rounded-lg border border-[#E5E7EB]"
               />
 
-              <div className="flex items-center gap-3 rounded-lg border border-[#252E29] bg-[#0B0E0C] p-2.5">
+              <div className="flex items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-2.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -225,7 +199,7 @@ export function MediaEvidenceSection() {
                     if (el.paused) void el.play();
                     else el.pause();
                   }}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded bg-[#4E8C6E] px-2.5 py-1 text-xs font-semibold text-[#0B0E0C]"
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md bg-[#15803D] px-3 py-1.5 text-xs font-medium text-white"
                 >
                   {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                   <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -247,51 +221,24 @@ export function MediaEvidenceSection() {
                   className="h-8 min-w-0 flex-1"
                 />
               </div>
-
-              {activeAudio.events.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {activeAudio.events.map((ev) => (
-                    <button
-                      key={`${ev.timeSec}-${ev.label}`}
-                      type="button"
-                      onClick={() => {
-                        if (audioRef.current) {
-                          audioRef.current.currentTime = ev.timeSec;
-                          void audioRef.current.play();
-                        }
-                      }}
-                      className="cursor-pointer rounded border border-[#252E29] bg-[#0B0E0C] px-2.5 py-1 font-mono text-xs text-[#F2EFE9] hover:border-[#4E8C6E]"
-                    >
-                      {ev.timeSec}s · {ev.label}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
-          )}
-        </div>
-
-        {/* Camera-Trap Frame Inspector Card */}
-        <div className="rounded-xl border border-[#252E29] bg-[#131815] p-6">
-          <div className="flex items-center justify-between gap-2 border-b border-[#252E29] pb-3">
-            <div className="flex items-center gap-2">
-              <Camera className="h-4 w-4 text-[#4E8C6E]" />
-              <h3 className="font-display text-xl font-semibold text-[#F2EFE9]">
-                Camera-Trap Frames ({imageItems.length})
-              </h3>
-            </div>
-            {activeImage && (
-              <span className="font-mono text-xs text-[#4E8C6E]">
-                Blur {activeImage.blurScore} · Bright {activeImage.brightness}
-              </span>
-            )}
           </div>
+        )}
 
-          {!activeImage ? (
-            <p className="mt-6 text-sm text-[#8E9791]">
-              No JPG or PNG photos attached yet. Use &ldquo;Add WAV / MP3 or JPG / PNG&rdquo; above to inspect bounding boxes, blur/darkness quality checks, and visual similarity retrieval.
-            </p>
-          ) : (
+        {activeImage && (
+          <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
+            <div className="flex items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
+              <div className="flex items-center gap-2">
+                <Camera className="h-4 w-4 text-[#15803D]" />
+                <h3 className="font-display text-xl font-semibold text-[#111827]">
+                  Camera-Trap Frame ({imageItems.length})
+                </h3>
+              </div>
+              <span className="font-mono text-xs text-[#4B5563]">
+                Blur {activeImage.blurScore} · Brightness {activeImage.brightness}
+              </span>
+            </div>
+
             <div className="mt-4 space-y-4">
               {imageItems.length > 1 && (
                 <div className="flex flex-wrap gap-1.5">
@@ -300,10 +247,10 @@ export function MediaEvidenceSection() {
                       key={im.id}
                       type="button"
                       onClick={() => setSelectedImageId(im.id)}
-                      className={`cursor-pointer rounded px-2.5 py-1 font-mono text-xs ${
+                      className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium ${
                         im.id === activeImage.id
-                          ? 'bg-[#4E8C6E] text-[#0B0E0C]'
-                          : 'border border-[#252E29] bg-[#0B0E0C] text-[#B4BBB6]'
+                          ? 'bg-[#15803D] text-white'
+                          : 'border border-[#E5E7EB] bg-[#F8F9F7] text-[#4B5563]'
                       }`}
                     >
                       {im.filename}
@@ -313,17 +260,15 @@ export function MediaEvidenceSection() {
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-mono text-sm font-semibold text-[#F2EFE9]">
-                  {activeImage.predictedSpecies}
-                </div>
+                <div className="font-semibold text-[#111827]">{activeImage.predictedSpecies}</div>
                 <div className="flex flex-wrap gap-1.5">
-                  <span className="rounded bg-[#0B0E0C] px-2 py-0.5 font-mono text-xs text-[#4E8C6E]">
+                  <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-medium text-[#15803D]">
                     {(activeImage.confidence * 100).toFixed(0)}% conf
                   </span>
                   {activeImage.challenges.map((c) => (
                     <span
                       key={c}
-                      className="rounded border border-[#C89B3C]/40 bg-[#C89B3C]/10 px-2 py-0.5 text-xs text-[#C89B3C]"
+                      className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-medium text-[#B45309]"
                     >
                       {c}
                     </span>
@@ -331,7 +276,7 @@ export function MediaEvidenceSection() {
                 </div>
               </div>
 
-              <div className="flex justify-center overflow-hidden rounded-lg border border-[#252E29] bg-[#0B0E0C] p-2">
+              <div className="flex justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-3">
                 <div className="relative inline-block">
                   <img
                     src={activeImage.previewUrl}
@@ -352,8 +297,8 @@ export function MediaEvidenceSection() {
                           width={Math.max(0.01, box.x2 - box.x1)}
                           height={Math.max(0.01, box.y2 - box.y1)}
                           fill="none"
-                          stroke="#4E8C6E"
-                          strokeWidth={0.01}
+                          stroke="#15803D"
+                          strokeWidth={0.012}
                         />
                       ))}
                     </svg>
@@ -362,34 +307,29 @@ export function MediaEvidenceSection() {
               </div>
 
               {similarImages.length > 0 && (
-                <div>
-                  <div className="mb-2 text-xs font-medium text-[#8E9791]">
-                    Similar Uploaded Frames
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    {similarImages.map(({ item, similarity }) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setSelectedImageId(item.id)}
-                        className="cursor-pointer rounded border border-[#252E29] bg-[#0B0E0C] p-1.5 text-left hover:border-[#4E8C6E]"
-                      >
-                        <img
-                          src={item.previewUrl}
-                          alt={item.filename}
-                          className="h-16 w-full rounded object-cover"
-                        />
-                        <div className="mt-1 truncate font-mono text-[10px] text-[#4E8C6E]">
-                          {(similarity * 100).toFixed(0)}% match
-                        </div>
-                      </button>
-                    ))}
-                  </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {similarImages.map(({ item, similarity }) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setSelectedImageId(item.id)}
+                      className="cursor-pointer rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-1.5 text-left hover:border-[#15803D]"
+                    >
+                      <img
+                        src={item.previewUrl}
+                        alt={item.filename}
+                        className="h-16 w-full rounded object-cover"
+                      />
+                      <div className="mt-1 truncate text-xs font-medium text-[#15803D]">
+                        {(similarity * 100).toFixed(0)}% similar
+                      </div>
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );

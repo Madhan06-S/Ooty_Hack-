@@ -5,21 +5,21 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #0B0E0C;
-  --color-card: #131815;
-  --color-elevated: #19201C;
-  --color-rule: #252E29;
-  --color-parchment: #F2EFE9;
-  --color-stone: #B4BBB6;
-  --color-sage: #4E8C6E;
-  --color-ochre: #C89B3C;
-  --color-terracotta: #C84B31;
+  --color-canvas: #F8F9F7;
+  --color-surface: #FFFFFF;
+  --color-rule: #E5E7EB;
+  --color-ink: #111827;
+  --color-slate: #4B5563;
+  --color-forest: #15803D;
+  --color-coral: #B91C1C;
+  --color-amber: #B45309;
 }
 
 @layer base {
   html {
-    background-color: #0B0E0C;
-    color: #B4BBB6;
+    scroll-behavior: smooth;
+    background-color: #F8F9F7;
+    color: #4B5563;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 15px;
     line-height: 1.6;
@@ -28,8 +28,8 @@
   body {
     margin: 0;
     overflow-x: clip;
-    background-color: #0B0E0C;
-    color: #B4BBB6;
+    background-color: #F8F9F7;
+    color: #4B5563;
   }
 
   h1,
@@ -38,7 +38,7 @@
   h4 {
     font-family: "Newsreader", Georgia, serif;
     letter-spacing: -0.015em;
-    color: #F2EFE9;
+    color: #111827;
   }
 
   ::-webkit-scrollbar {
@@ -47,16 +47,16 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #0B0E0C;
+    background: #F8F9F7;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #252E29;
+    background: #D1D5DB;
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #3B4941;
+    background: #9CA3AF;
   }
 }
 

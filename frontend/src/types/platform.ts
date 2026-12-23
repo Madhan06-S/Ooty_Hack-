@@ -17,6 +17,9 @@ export type OpenSetStatus =
   | 'AMBIGUOUS';
 
 export type HumanReviewStatus =
+  | 'Needs Review'
+  | 'Confirmed'
+  | 'Audit Scheduled'
   | 'Needs review'
   | 'Under investigation'
   | 'Confirmed known species'

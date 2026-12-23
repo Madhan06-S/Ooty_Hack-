@@ -8,27 +8,32 @@ import { UnknownAndFusionSection } from './components/sections/UnknownAndFusionS
 import { MediaEvidenceSection } from './components/sections/MediaEvidenceSection';
 import { MapAuditAndReviewSection } from './components/sections/MapAuditAndReviewSection';
 
-function SinglePageDossier() {
+function LightConservationDashboard() {
   const { status } = useDataset();
 
   return (
-    <div className="min-h-screen w-full bg-[#0B0E0C] text-[#B4BBB6]">
+    <div className="min-h-screen w-full bg-[#F8F9F7] text-[#4B5563]">
       <UnifiedHeader />
 
-      <main className="mx-auto w-full max-w-[1380px] space-y-12 px-5 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-[1360px] space-y-10 px-5 py-12 sm:px-8">
         <UploadAndValidationSection />
 
         {status === 'LIVE_DATASET_LOADED' ? (
           <>
             <OverviewAndSpeciesSection />
+            <MediaEvidenceSection />
             <ModelsAndMetricsSection />
             <UnknownAndFusionSection />
-            <MediaEvidenceSection />
             <MapAuditAndReviewSection />
           </>
         ) : (
-          <div className="rounded-xl border border-[#252E29] bg-[#131815]/60 px-6 py-5 text-sm text-[#8E9791]">
-            All species breakdowns, model leaderboards, ROC/calibration curves, unknown biological clusters, waveforms, camera-trap bounding boxes, spatial maps, and field audit recommendations render right below on this single page as soon as you upload your files.
+          <div className="rounded-xl border border-[#E5E7EB] bg-white p-10 text-center shadow-sm">
+            <h2 className="font-display text-2xl font-semibold text-[#111827]">
+              Ready for Your Conservation Dataset
+            </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-[15px] text-[#4B5563]">
+              Upload your Mission CSV folder, unified manifest, evaluation JSON report, audio clips, or camera-trap images above. Once validated, your Overview KPIs, Species &amp; Model performance, Unknown Clusters, and Field Audit Plan will appear automatically.
+            </p>
           </div>
         )}
       </main>
@@ -40,7 +45,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <DatasetProvider>
-        <SinglePageDossier />
+        <LightConservationDashboard />
       </DatasetProvider>
     </MotionConfig>
   );
