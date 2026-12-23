@@ -1,0 +1,290 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Anek Latin";
+  src: url("./assets/fonts/anek-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 85% 110%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Anek Tamil";
+  src: url("./assets/fonts/anek-tamil.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF;
+}
+
+/*
+  Colours are sampled from the relief map of the Nilgiris used on the page.
+  Pink is flagging tape: the one colour in a forest that a person put there.
+  It only ever marks something recorded, or the button that records it.
+*/
+@theme {
+  --font-sans: "Anek Latin", "Anek Tamil", ui-sans-serif, system-ui, sans-serif;
+
+  --color-mist: #e6edeb;
+  --color-paper: #f6f9f7;
+  --color-ink: #0b2a28;
+  --color-soft: #3d5754;
+  --color-shola: #0e3a32;
+  --color-understory: #0a2b26;
+  --color-moss: #1b5447;
+  --color-haze: #a9c4bb;
+  --color-straw: #dbe2ba;
+  --color-tape: #ff4183;
+  --color-tape-deep: #b5124c;
+
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-mist);
+    color: var(--color-ink);
+    font-size: 100%;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (min-width: 40rem) {
+    html {
+      font-size: 106.25%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-tape);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}
+
+/* Type */
+@utility type-display {
+  font-size: clamp(2.25rem, 11.6vw, 3.6rem);
+  font-weight: 500;
+  font-stretch: 98%;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  @media (min-width: 48rem) {
+    font-size: clamp(2.75rem, 6.35vw, 6.25rem);
+    font-stretch: 110%;
+    letter-spacing: -0.042em;
+  }
+}
+
+@utility type-title {
+  font-size: clamp(2.05rem, 4.3vw, 4.1rem);
+  font-weight: 500;
+  font-stretch: 100%;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  @media (min-width: 48rem) {
+    font-stretch: 110%;
+    letter-spacing: -0.036em;
+  }
+}
+
+@utility type-heading {
+  font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+  font-weight: 600;
+  font-stretch: 104%;
+  line-height: 1.15;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+@utility type-lead {
+  font-size: clamp(1.1rem, 1.35vw, 1.28rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@utility type-note {
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+@utility tabular {
+  font-feature-settings: "tnum" 1;
+}
+
+/* Layout */
+@utility shell {
+  width: 100%;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (min-width: 48rem) {
+    padding-inline: 2.5rem;
+  }
+  @media (min-width: 80rem) {
+    padding-inline: 4rem;
+  }
+}
+
+/* Controls */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.1rem;
+  padding: 0.65rem 0.95rem 0.6rem;
+  border-radius: 0.8rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  transition:
+    background-color 180ms,
+    border-color 180ms,
+    transform 180ms var(--ease-settle);
+  &:active {
+    transform: translateY(1px);
+  }
+  @media (min-width: 26rem) {
+    padding-inline: 1.35rem;
+  }
+}
+
+@utility btn-tape {
+  background: var(--color-tape);
+  color: var(--color-ink);
+  &:hover {
+    background: #ff6299;
+  }
+  &:focus-visible {
+    outline-color: var(--color-ink);
+    border-radius: 0.8rem;
+  }
+}
+
+@utility btn-line {
+  border: 1.5px solid color-mix(in srgb, currentColor 34%, transparent);
+  &:hover {
+    border-color: currentColor;
+    background: color-mix(in srgb, currentColor 6%, transparent);
+  }
+  &:focus-visible {
+    border-radius: 0.8rem;
+  }
+}
+
+/* Native range input, restyled. The filled part is set with --fill. */
+.slider {
+  --fill: 50%;
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: grab;
+}
+.slider:active {
+  cursor: grabbing;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--color-ink) var(--fill),
+    color-mix(in srgb, var(--color-ink) 22%, transparent) var(--fill)
+  );
+}
+.slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+.slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-ink);
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-top: calc(2px - 0.8rem);
+  border-radius: 50%;
+  background: var(--color-ink);
+  border: 5px solid var(--color-mist);
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+.slider::-moz-range-thumb {
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  background: var(--color-ink);
+  border: 5px solid var(--color-mist);
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+.slider:focus-visible {
+  outline-offset: 0;
+  border-radius: 0.5rem;
+}
+
+/* A strip of flagging tape pulled across a phrase once it scrolls into view. */
+.tape {
+  color: inherit;
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
+  background: linear-gradient(var(--color-tape), var(--color-tape)) no-repeat 0 54% / 0% 82%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 900ms var(--ease-settle) 120ms;
+}
+.tape[data-on] {
+  background-size: 100% 82%;
+}
+
+/* The closing photograph moves a little slower than the page. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(-7%) scale(1.16);
+  }
+  to {
+    transform: translateY(7%) scale(1.16);
+  }
+}

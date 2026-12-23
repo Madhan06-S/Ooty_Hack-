@@ -1,3 +1,4 @@
+import importlib
 import json
 import shutil
 from datetime import datetime
@@ -165,3 +166,76 @@ async def solve_uploaded_dataset(
     )
     result["slug"] = slug
     return result
+
+
+@app.post("/api/datasets/media-analyze")
+async def analyze_uploaded_media(
+    file: UploadFile = File(...),
+):
+    """Run real acoustic SNR/F0 extraction or image blur/YOLO QA on a single uploaded recording or camera frame."""
+    ext = Path(file.filename or "").suffix.lower()
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    tmp_dir = DATASETS_DIR / "_media_tmp"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    target_path = tmp_dir / f"upload_{stamp}{ext}"
+    target_path.write_bytes(await file.read())
+
+    try:
+        mod2 = importlib.import_module("src.02_modality_preprocessing")
+        if ext in {".wav", ".mp3", ".flac", ".ogg", ".m4a"}:
+            mod5 = importlib.import_module("src.05_biological_consistency")
+            audio_res = mod2.preprocess_audio(f"media_{stamp}", str(target_path))
+            morph = mod5.extract_acoustic_morphology(str(target_path))
+            return {
+                "kind": "audio",
+                "filename": file.filename,
+                "audio_quality": audio_res.get("audio_quality"),
+                "audio_snr_db": audio_res.get("audio_snr_db"),
+                "f0_median_hz": morph.get("f0_median_hz"),
+                "spectral_centroid_hz": morph.get("spectral_centroid_hz"),
+                "duration_s": morph.get("duration_s"),
+                "environmental_noise_flag": (audio_res.get("audio_snr_db") or 0.0) < 3.0,
+            }
+        if ext in {".jpg", ".jpeg", ".png", ".webp"}:
+            img_res = mod2.preprocess_image(f"media_{stamp}", str(target_path))
+            blur = float(img_res.get("image_blur_score") or 0.0)
+            bboxes = []
+            if mod2.YOLO_MODEL is not None:
+                try:
+                    import cv2
+
+                    raw_img = cv2.imread(str(target_path))
+                    if raw_img is not None:
+                        ih, iw = raw_img.shape[:2]
+                        yres = mod2.YOLO_MODEL(raw_img, verbose=False)
+                        names = getattr(yres[0], "names", {})
+                        for box in yres[0].boxes:
+                            x1, y1, x2, y2 = box.xyxy[0].tolist()
+                            cls_id = int(box.cls[0].item())
+                            bboxes.append(
+                                {
+                                    "x1": round(x1 / max(iw, 1), 4),
+                                    "y1": round(y1 / max(ih, 1), 4),
+                                    "x2": round(x2 / max(iw, 1), 4),
+                                    "y2": round(y2 / max(ih, 1), 4),
+                                    "conf": round(float(box.conf[0].item()), 4),
+                                    "label": str(names.get(cls_id, f"class_{cls_id}")),
+                                }
+                            )
+                except Exception:
+                    bboxes = []
+            return {
+                "kind": "image",
+                "filename": file.filename,
+                "image_quality": img_res.get("image_quality"),
+                "image_blur_score": blur,
+                "low_quality_flag": blur < 45.0,
+                "yolo_available": mod2.YOLO_MODEL is not None,
+                "bboxes": bboxes,
+            }
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported media extension '{ext}'. Upload WAV/MP3 audio or JPG/PNG/WEBP image.",
+        )
+    finally:
+        target_path.unlink(missing_ok=True)

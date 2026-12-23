@@ -7,6 +7,11 @@ __pycache__/
 # Node / Frontend
 frontend/node_modules/
 frontend/dist/
+biodiversity-monitoring-landing-page/node_modules/
+biodiversity-monitoring-landing-page/dist/
+biodiversity-monitoring-landing-page/.shots/
+biodiversity-monitoring-landing-page.zip
+*.tsbuildinfo
 
 # OS
 .DS_Store

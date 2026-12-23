@@ -1,51 +1,68 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: "Newsreader", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #0B0E0C;
+  --color-card: #131815;
+  --color-elevated: #19201C;
+  --color-rule: #252E29;
+  --color-parchment: #F2EFE9;
+  --color-stone: #B4BBB6;
+  --color-sage: #4E8C6E;
+  --color-ochre: #C89B3C;
+  --color-terracotta: #C84B31;
 }
 
 @layer base {
   html {
-    background-color: #F8FAFC;
-    color: #475569;
+    background-color: #0B0E0C;
+    color: #B4BBB6;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 15px;
     line-height: 1.6;
-    scroll-behavior: smooth;
   }
 
   body {
+    margin: 0;
     overflow-x: clip;
-    background-color: #F8FAFC;
+    background-color: #0B0E0C;
+    color: #B4BBB6;
   }
 
-  h1, h2, h3, h4 {
-    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-    letter-spacing: -0.025em;
-    color: #0F172A;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Newsreader", Georgia, serif;
+    letter-spacing: -0.015em;
+    color: #F2EFE9;
   }
 
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
+
   ::-webkit-scrollbar-track {
-    background: #F1F5F9;
+    background: #0B0E0C;
   }
+
   ::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
+    background: #252E29;
     border-radius: 9999px;
   }
+
   ::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8;
+    background: #3B4941;
   }
 }
 
 .font-display {
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-  letter-spacing: -0.025em;
+  font-family: "Newsreader", Georgia, serif;
+  letter-spacing: -0.015em;
 }
 
 .tabular-nums {
