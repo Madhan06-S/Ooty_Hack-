@@ -1,61 +1,37 @@
-import { useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { DatasetProvider, useDataset } from './context/DatasetContext';
-import { Sidebar } from './components/Sidebar';
-import { TopBar } from './components/TopBar';
-import { OverviewDashboardPage } from './pages/OverviewDashboardPage';
-import { AudioIntelligencePage } from './pages/AudioIntelligencePage';
-import { ImageIntelligencePage } from './pages/ImageIntelligencePage';
-import { UnknownDiscoveryPage } from './pages/UnknownDiscoveryPage';
-import { MultimodalFusionPage } from './pages/MultimodalFusionPage';
-import { BiodiversityMapPage } from './pages/BiodiversityMapPage';
-import { ModelEvaluationPage } from './pages/ModelEvaluationPage';
-import { ResearchWorkspacePage } from './pages/ResearchWorkspacePage';
-import { DatasetManagementPage } from './pages/DatasetManagementPage';
-import { SystemSettingsPage } from './pages/SystemSettingsPage';
+import { UnifiedHeader } from './components/UnifiedHeader';
+import { UploadAndValidationSection } from './components/sections/UploadAndValidationSection';
+import { OverviewAndSpeciesSection } from './components/sections/OverviewAndSpeciesSection';
+import { ModelsAndMetricsSection } from './components/sections/ModelsAndMetricsSection';
+import { UnknownAndFusionSection } from './components/sections/UnknownAndFusionSection';
+import { MediaEvidenceSection } from './components/sections/MediaEvidenceSection';
+import { MapAuditAndReviewSection } from './components/sections/MapAuditAndReviewSection';
 
-function PlatformShell() {
-  const { route } = useDataset();
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const renderPage = () => {
-    switch (route) {
-      case 'overview':
-        return <OverviewDashboardPage />;
-      case 'audio':
-        return <AudioIntelligencePage />;
-      case 'image':
-        return <ImageIntelligencePage />;
-      case 'unknown':
-        return <UnknownDiscoveryPage />;
-      case 'fusion':
-        return <MultimodalFusionPage />;
-      case 'map':
-        return <BiodiversityMapPage />;
-      case 'evaluation':
-        return <ModelEvaluationPage />;
-      case 'workspace':
-        return <ResearchWorkspacePage />;
-      case 'datasets':
-        return <DatasetManagementPage />;
-      case 'settings':
-        return <SystemSettingsPage />;
-    }
-  };
+function SinglePageDossier() {
+  const { status } = useDataset();
 
   return (
-    <div className="flex min-h-screen w-full bg-[#0B0E0C] text-[#B4BBB6]">
-      <Sidebar
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
-      />
+    <div className="min-h-screen w-full bg-[#0B0E0C] text-[#B4BBB6]">
+      <UnifiedHeader />
 
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-72">
-        <TopBar onOpenMobile={() => setMobileOpen(true)} />
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-5 sm:p-7">
-          {renderPage()}
-        </main>
-      </div>
+      <main className="mx-auto w-full max-w-[1380px] space-y-12 px-5 py-8 sm:px-8">
+        <UploadAndValidationSection />
+
+        {status === 'LIVE_DATASET_LOADED' ? (
+          <>
+            <OverviewAndSpeciesSection />
+            <ModelsAndMetricsSection />
+            <UnknownAndFusionSection />
+            <MediaEvidenceSection />
+            <MapAuditAndReviewSection />
+          </>
+        ) : (
+          <div className="rounded-xl border border-[#252E29] bg-[#131815]/60 px-6 py-5 text-sm text-[#8E9791]">
+            All species breakdowns, model leaderboards, ROC/calibration curves, unknown biological clusters, waveforms, camera-trap bounding boxes, spatial maps, and field audit recommendations render right below on this single page as soon as you upload your files.
+          </div>
+        )}
+      </main>
     </div>
   );
 }
@@ -64,7 +40,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <DatasetProvider>
-        <PlatformShell />
+        <SinglePageDossier />
       </DatasetProvider>
     </MotionConfig>
   );
