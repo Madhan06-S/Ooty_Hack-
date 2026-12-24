@@ -1,0 +1,33 @@
+# Core Scientific & ML Modeling
+numpy>=2.0.0
+pandas>=2.2.0
+scipy>=1.14.0
+scikit-learn>=1.5.0
+lightgbm>=4.5.0
+xgboost>=2.1.0
+joblib>=1.4.0
+PyYAML>=6.0.2
+
+# Multimodal Perception & Open-Set Discovery
+torch>=2.4.0
+torchvision>=0.19.0
+open_clip_torch>=2.26.0
+ultralytics>=8.3.0
+umap-learn>=0.5.6
+hdbscan>=0.8.38
+librosa>=0.10.2
+soundfile>=0.12.1
+noisereduce>=3.0.2
+opencv-python>=4.10.0
+pillow>=10.4.0
+matplotlib>=3.9.0
+datasets>=3.0.0
+
+# API Backend & Schema Validation
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.12
+pydantic>=2.9.0
+
+# Verification & Testing
+pytest>=8.3.0
