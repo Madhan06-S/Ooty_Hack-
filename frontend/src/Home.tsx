@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {ArrowDown, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, MapPin, Volume2, ScanLine, Route, Github, Download} from 'lucide-react';
 import Brand from './components/Brand';
 import FieldScene from './components/FieldScene';
-import summary from './overview.json';
+import summary from './generated/overview.json';
 
 const plates=[
   ['sambar','Sambar deer','Rusa unicolor'],

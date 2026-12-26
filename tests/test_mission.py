@@ -54,7 +54,14 @@ def test_full_mission():
             assert v[0][2]==1 and v[-1][2]==0 and v[-1][0]>=.6
     plan=data['summary']['audit']
     assert plan['budgetUsed']<=30 and min(plan['regions'].values())>=2
-    assert data['summary']==json.loads(Path('frontend/src/overview.json').read_text())
+    # Check the served report against the independently exported survey tables.
+    mission = Path("outputs/mission")
+    grid = pd.read_csv(mission / "occupancy_predictions.csv")
+    trends = pd.read_csv(mission / "ecological_trends.csv")
+    assert len(grid) == data["summary"]["dataset"]["totalObservations"] == 4800
+    assert grid.loc[grid.split == "BLIND", "cal_occupied"].isna().all()
+    assert trends.trend_label.value_counts().to_dict() == data["summary"]["trends"]
+    assert len(trends) == len(pairs)
     assert data['evaluationBundle']==client.get('/api/benchmark').json()['evaluation']
 
 

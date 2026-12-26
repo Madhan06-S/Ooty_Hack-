@@ -16,26 +16,27 @@ def test_schema_validation():
     assert obs.species_label == "UNKNOWN"
 
 
-def test_sqlite_init():
+def test_sqlite_init(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     db_path = init_db()
     assert Path(db_path).exists()
 
 
 def test_configs_exist():
-    for cfg in ["configs/audio.yaml", "configs/vision.yaml", "configs/fusion.yaml"]:
+    for cfg in ["research/configs/audio.yaml", "research/configs/vision.yaml", "research/configs/fusion.yaml"]:
         assert Path(cfg).exists()
 
 
 def test_outputs_exist():
-    report = Path("outputs/evaluation_report.json")
+    report = Path("outputs/research/media/evaluation_report.json")
     assert report.exists()
     data = json.loads(report.read_text())
     assert "known_species_metrics" in data
 
 
 def test_mission02_baseline_and_constraints():
-    summary_path = Path("outputs/ghost_population/ghost_population_summary.json")
-    plan_path = Path("outputs/ghost_population/audit_site_plan.csv")
+    summary_path = Path("outputs/research/baseline/ghost_population_summary.json")
+    plan_path = Path("outputs/research/baseline/audit_site_plan.csv")
     assert summary_path.exists()
     assert plan_path.exists()
 
@@ -56,7 +57,7 @@ def test_mission02_baseline_and_constraints():
 
 
 def test_multimodel_occupancy_benchmark():
-    bench_path = Path("outputs/occupancy_benchmark.json")
+    bench_path = Path("outputs/research/occupancy_benchmark.json")
     assert bench_path.exists()
     bench = json.loads(bench_path.read_text())
     assert bench["feature_count"] == 97
@@ -69,7 +70,7 @@ def test_multimodel_occupancy_benchmark():
 
 
 def test_real_camera_trap_clusters():
-    clusters_path = Path("outputs/hf_real_clusters_summary.json")
+    clusters_path = Path("outputs/research/camera/hf_real_clusters_summary.json")
     assert clusters_path.exists()
     data = json.loads(clusters_path.read_text())
     assert data["total_real_images"] == 200

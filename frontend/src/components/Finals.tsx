@@ -3,7 +3,7 @@ import {ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, CirclePlay, Ro
 import {useDataset} from '../context/DatasetContext';
 import {minBudget} from '../lib/fieldPlan';
 import type {AnalyzedPlatformDataset as Survey, SurveyPair} from '../types/platform';
-import nested from '../nested.json';
+import nested from '../generated/nested.json';
 
 const percent=(n:number)=>(100*n).toFixed(1)+'%';
 const end=(p:SurveyPair)=>p.values[p.values.length-1];

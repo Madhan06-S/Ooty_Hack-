@@ -1,0 +1,26 @@
+{
+  "pipeline_status": "READY_FOR_REAL_DATA",
+  "note": "Smoke-test / baseline validation metrics generated locally. Swap in official dataset in data/01_raw/ to re-run.",
+  "known_species_metrics": {
+    "macro_f1_clean": 0.9662,
+    "balanced_accuracy_clean": 0.9667,
+    "macro_f1_noisy": 0.8561,
+    "noise_robustness_delta": 0.1101
+  },
+  "open_set_metrics": {
+    "auroc_known_vs_unknown": 1.0,
+    "method": "Mahalanobis distance on L2-normalized embeddings"
+  },
+  "clustering_metrics": {
+    "n_clusters": 2,
+    "silhouette_score": 0.9703
+  },
+  "biological_consistency_check": {
+    "compatible_score": 0.9971,
+    "mismatch_score": 0.0003
+  },
+  "artifacts": {
+    "priority_queue": "outputs/research/media/investigation_priority.csv",
+    "roc_plot": "outputs/research/media/plots/osr_roc_curve.png"
+  }
+}

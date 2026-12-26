@@ -52,5 +52,6 @@ def evaluate():
 if __name__ == '__main__':
     result = evaluate()
     print(result)
-    (ROOT/'outputs'/'hosted_nested.json').write_text(json.dumps(result, indent=2))
-    (ROOT/'frontend/src/nested.json').write_text(json.dumps(result, indent=2))
+    dest = ROOT / 'outputs' / 'mission'
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / 'nested_validation.json').write_text(json.dumps(result, indent=2))

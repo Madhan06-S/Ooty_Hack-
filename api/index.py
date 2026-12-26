@@ -10,7 +10,8 @@ from tempfile import TemporaryDirectory
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUTS = ROOT / "outputs"
+MISSION = ROOT / "outputs" / "mission"
+RESEARCH = ROOT / "outputs" / "research"
 REQUIRED = {"sites.csv", "species.csv", "habitat_by_wave.csv", "surveys.csv", "detector_outputs.csv"}
 app = FastAPI(title="Beyond the Canopy", version="2.0.0")
 
@@ -24,22 +25,22 @@ def health():
 
 @app.get("/api/benchmark")
 def benchmark():
-    legacy = json.loads((OUTPUTS / "occupancy_benchmark.json").read_text())
-    hosted = json.loads((OUTPUTS / "hosted_benchmark.json").read_text())
-    hosted["nested_validation"] = json.loads((OUTPUTS / "hosted_nested.json").read_text())
+    legacy = json.loads((RESEARCH / "occupancy_benchmark.json").read_text())
+    hosted = json.loads((MISSION / "benchmark.json").read_text())
+    hosted["nested_validation"] = json.loads((MISSION / "nested_validation.json").read_text())
     hosted["offline_benchmark"] = legacy
     return hosted
 
 
 @app.get("/report")
 def report():
-    return json.loads((OUTPUTS / "evaluation_report.json").read_text())
+    return json.loads((RESEARCH / "media/evaluation_report.json").read_text())
 
 
 @app.get("/priority-queue")
 def priority_queue():
     import pandas as pd
-    return pd.read_csv(OUTPUTS / "investigation_priority.csv").to_dict(orient="records")
+    return pd.read_csv(RESEARCH / "media/investigation_priority.csv").to_dict(orient="records")
 
 
 @app.get("/api/datasets")
@@ -68,7 +69,7 @@ def solve(files: list[UploadFile] = File(...), dataset_name: str = Form("uploade
         # Match all supplied files byte-for-byte. A separate five-file run
         # uses transfer inference, without scoring the upload against CAL.
         labelled = 'reference_occupancy.csv' in uploads
-        saved = OUTPUTS / ('mission/summary.json' if labelled else 'transfer.json')
+        saved = MISSION / ('summary.json' if labelled else 'transfer.json')
         if saved.is_file() and all((root/n).read_bytes()==(ROOT/'data/01_raw'/n).read_bytes()
                                    for n in uploads):
             from src.field_plan import revise_plan

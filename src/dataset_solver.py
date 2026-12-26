@@ -8,10 +8,10 @@ from typing import Any
 import joblib
 if __package__:
     from .field_plan import optimize_plan
-    from .survey_inputs import read_visits
+    from .survey_inputs import read_visits, require_columns
 else:
     from field_plan import optimize_plan
-    from survey_inputs import read_visits
+    from survey_inputs import read_visits, require_columns
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import (
@@ -74,7 +74,6 @@ def build_feature_table(raw_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list
     sites = pd.read_csv(raw_dir / "sites.csv")
     species = pd.read_csv(raw_dir / "species.csv")
     habitat = pd.read_csv(raw_dir / "habitat_by_wave.csv")
-    from .survey_inputs import require_columns
     require_columns(sites, "sites.csv", [
         "site_id", "region", "elevation_m", "initial_canopy", "initial_isolation", "audit_cost"])
     require_columns(species, "species.csv", [

@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Download, Radio, Search} from 'lucide-react';
 import type {AnalyzedPlatformDataset as Survey, SurveyPair} from '../types/platform';
 import observations from '../observations.json';
-import nested from '../nested.json';
+import nested from '../generated/nested.json';
 
 const label={loss:'Potential loss',gain:'Potential gain',other:'Stable or uncertain',ghost:'Ghost signal'};
 const pct=(v:number)=>(100*v).toFixed(1)+'%';

@@ -65,7 +65,7 @@ def health():
 
 @app.get("/report")
 def get_evaluation_report():
-    path = Path("outputs/evaluation_report.json")
+    path = Path("outputs/research/media/evaluation_report.json")
     if not path.exists():
         return {"status": "not_generated"}
     return json.loads(path.read_text())
@@ -73,7 +73,7 @@ def get_evaluation_report():
 
 @app.get("/priority-queue")
 def get_priority_queue():
-    path = Path("outputs/investigation_priority.csv")
+    path = Path("outputs/research/media/investigation_priority.csv")
     if not path.exists():
         return {"status": "not_generated"}
     return pd.read_csv(path).to_dict(orient="records")
@@ -181,9 +181,9 @@ async def analyze_uploaded_media(
     target_path.write_bytes(await file.read())
 
     try:
-        mod2 = importlib.import_module("src.02_modality_preprocessing")
+        mod2 = importlib.import_module("research.multimodal.02_modality_preprocessing")
         if ext in {".wav", ".mp3", ".flac", ".ogg", ".m4a"}:
-            mod5 = importlib.import_module("src.05_biological_consistency")
+            mod5 = importlib.import_module("research.multimodal.05_biological_consistency")
             audio_res = mod2.preprocess_audio(f"media_{stamp}", str(target_path))
             morph = mod5.extract_acoustic_morphology(str(target_path))
             return {

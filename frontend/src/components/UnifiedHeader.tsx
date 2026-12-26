@@ -3,7 +3,7 @@ import { Download, SlidersHorizontal, UploadCloud, X } from 'lucide-react';
 import { useDataset } from '../context/DatasetContext';
 
 import Brand from './Brand';
-import nested from '../nested.json';
+import nested from '../generated/nested.json';
 
 export function UnifiedHeader() {
   const {

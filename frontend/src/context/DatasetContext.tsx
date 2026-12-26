@@ -1,5 +1,5 @@
 import {scenario} from '../lib/fieldPlan';
-import snapshot from '../sample.json';
+import snapshot from '../generated/sample.json';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   adaptBackendResponse,

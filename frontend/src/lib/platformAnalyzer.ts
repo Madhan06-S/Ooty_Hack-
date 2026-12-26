@@ -1,5 +1,5 @@
 import {optimize} from './fieldPlan';
-import calSites from '../cal-sites.json';
+import calSites from '../generated/cal-sites.json';
 import type { SurveyPair } from '../types/platform';
 import type {
   AnalyzedPlatformDataset,

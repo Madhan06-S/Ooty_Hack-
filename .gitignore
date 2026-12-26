@@ -1,26 +1,34 @@
-# Python / Virtualenv
+# Local Python environments, tests and editor files
+.venv/
 venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-
-# Node / Frontend
-frontend/node_modules/
-frontend/dist/
-biodiversity-monitoring-landing-page/node_modules/
-biodiversity-monitoring-landing-page/dist/
-biodiversity-monitoring-landing-page/.shots/
-biodiversity-monitoring-landing-page.zip
-*.tsbuildinfo
-
-# OS
+.coverage
 .DS_Store
 
-# Downloaded model weights & raw streamed image cache
-*.pt
-*.tar.gz
-models/ghost_population_ens5.joblib
-outputs/datasets/
-data/01_raw/hf_images/
+# Vite and generated browser assets
+node_modules/
+frontend/dist/
+frontend/src/generated/
+frontend/public/*.zip
+frontend/public/observations.csv
+*.tsbuildinfo
+
+# Local credentials and hosting configuration
 .vercel/
 .env*
+!.env.example
+
+# Local runs, downloaded weights and intermediate features
+/models/
+*.pt
+*.joblib
+*.tar.gz
+*.db
+*.db-*
+*.sqlite*
+data/01_raw/hf_images/
+data/02_cleaned/
+data/03_features/
+outputs/datasets/
