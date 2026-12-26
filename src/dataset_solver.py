@@ -1,13 +1,19 @@
 import json
+from functools import lru_cache
 import re
 import time
 from pathlib import Path
 from typing import Any
 
 import joblib
+if __package__:
+    from .field_plan import optimize_plan
+    from .survey_inputs import read_visits
+else:
+    from field_plan import optimize_plan
+    from survey_inputs import read_visits
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMClassifier
 from sklearn.ensemble import (
     ExtraTreesClassifier,
     GradientBoostingClassifier,
@@ -28,7 +34,6 @@ from sklearn.metrics import (
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from xgboost import XGBClassifier
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RAW = ROOT / "data" / "01_raw"
@@ -69,8 +74,21 @@ def build_feature_table(raw_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list
     sites = pd.read_csv(raw_dir / "sites.csv")
     species = pd.read_csv(raw_dir / "species.csv")
     habitat = pd.read_csv(raw_dir / "habitat_by_wave.csv")
-    surveys = pd.read_csv(raw_dir / "surveys.csv")
-    det = pd.read_csv(raw_dir / "detector_outputs.csv")
+    from .survey_inputs import require_columns
+    require_columns(sites, "sites.csv", [
+        "site_id", "region", "elevation_m", "initial_canopy", "initial_isolation", "audit_cost"])
+    require_columns(species, "species.csv", [
+        "species_id", "guild", "audio_suitability", "camera_suitability", "conservation_weight"])
+    require_columns(habitat, "habitat_by_wave.csv", [
+        "site_id", "wave", "canopy_fraction", "fragmentation", "disturbance_index", "water_availability"])
+    surveys, det = read_visits(raw_dir)
+    species = species[['species_id','guild','audio_suitability','camera_suitability','conservation_weight']]
+    hcols = ['canopy_fraction','fragmentation','disturbance_index','water_availability']
+    habitat = habitat[['site_id','wave',*hcols]].copy()
+    for col in hcols:
+        series = pd.to_numeric(habitat[col],errors='coerce')
+        habitat[col] = series.where(series.between(0,1))
+
     ref_path = raw_dir / "reference_occupancy.csv"
     ref = pd.read_csv(ref_path) if ref_path.exists() else None
 
@@ -84,9 +102,33 @@ def build_feature_table(raw_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list
     )
     det = _normalize_keys(det, ["survey_id", "species_id"])
     if ref is not None:
+        require_columns(ref, "reference_occupancy.csv", ["site_id", "species_id", "wave", "occupied"])
         ref = _normalize_keys(ref, ["site_id", "species_id", "wave"])
-        ref = ref.drop_duplicates(["site_id", "species_id", "wave"])
+        if 'split' in sites:
+            ref = ref[ref.site_id.isin(sites.loc[sites.split.astype(str).str.upper().str.strip().eq('CAL'),'site_id'])]
+        if 'split' in ref:
+            ref = ref[ref.split.astype(str).str.upper().str.strip().eq('CAL')]
+        ref = ref[['site_id','species_id','wave','occupied']].drop_duplicates()
+        ref["occupied"] = pd.to_numeric(ref.occupied,errors="coerce")
+        ref = ref.dropna(subset=["occupied"])
+        if not ref.occupied.isin([0,1]).all() or ref.duplicated(["site_id","species_id","wave"]).any():
+            raise ValueError("Invalid or conflicting CAL labels")
+        # The official benchmark has no split column. Its supplied reference
+        # file defines the only site IDs eligible for supervised development.
+        official_sites = set(pd.read_csv(DEFAULT_RAW / "sites.csv").site_id)
+        if set(sites.site_id).intersection(official_sites):
+            allowed = set(pd.read_csv(DEFAULT_RAW / "reference_occupancy.csv",usecols=["site_id"]).site_id)
+            ref = ref[~ref.site_id.isin(official_sites - allowed)]
 
+    # Bound the grid and join after removing identical normalized rows.
+    if habitat.wave.nunique()>32 or not 1<=len(species)<=100:
+        raise ValueError('Survey grid too large')
+
+    if len(sites) * len(species) * habitat["wave"].nunique() > 45_000:
+        raise ValueError("Survey grid too large")
+    multiplicity = det["survey_id"].map(surveys["survey_id"].value_counts()).fillna(1)
+    if multiplicity.sum() > 250_000 or sites["site_id"].duplicated().any() or species["species_id"].duplicated().any():
+        raise ValueError("Survey join too large or duplicate site/species key")
     habitat = habitat.groupby(["site_id", "wave"], as_index=False).mean(numeric_only=True)
 
     det["reported_detection"] = (
@@ -139,71 +181,55 @@ def build_feature_table(raw_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list
     if "time_of_day" not in d.columns:
         d["time_of_day"] = "DAY"
 
-    def agg_group(g: pd.DataFrame) -> pd.Series:
-        w_det = np.asarray(g.loc[g["det_valid"], "obs_weight"], dtype=float)
-        y_det = np.asarray(g.loc[g["det_valid"], "reported_detection"], dtype=float)
-        w_sc = np.asarray(g.loc[g["score_valid"], "obs_weight"], dtype=float)
-        y_sc = np.asarray(g.loc[g["score_valid"], "model_score"], dtype=float)
-        ev = np.asarray(g.loc[g["valid_survey"] == 1, "event_count"], dtype=float)
-        night = (g["time_of_day"] == "NIGHT") & g["score_valid"]
-        day = (g["time_of_day"] == "DAY") & g["score_valid"]
-        active = np.asarray(g["active_minutes"], dtype=float)
-        score_in = np.clip(y_sc, 1e-4, 1.0 - 1e-4)
-        logits = np.log(score_in / (1.0 - score_in))
-        audio = g[g["modality"] == "audio"]
-        camera = g[g["modality"] == "camera"]
-        a_sc = np.asarray(audio.loc[audio["score_valid"], "model_score"], dtype=float)
-        a_w = np.asarray(audio.loc[audio["score_valid"], "obs_weight"], dtype=float)
-        a_d = np.asarray(audio.loc[audio["det_valid"], "reported_detection"], dtype=float)
-        a_dw = np.asarray(audio.loc[audio["det_valid"], "obs_weight"], dtype=float)
-        c_sc = np.asarray(camera.loc[camera["score_valid"], "model_score"], dtype=float)
-        c_w = np.asarray(camera.loc[camera["score_valid"], "obs_weight"], dtype=float)
-        c_d = np.asarray(camera.loc[camera["det_valid"], "reported_detection"], dtype=float)
-        c_dw = np.asarray(camera.loc[camera["det_valid"], "obs_weight"], dtype=float)
-        return pd.Series(
-            {
-                "n_surveys": int(len(g)),
-                "n_valid_surveys": int(g["valid_survey"].sum()),
-                "n_score_rows": int(len(y_sc)),
-                "n_det_rows": int(len(y_det)),
-                "n_positive_dets": int(np.nansum(y_det)) if len(y_det) > 0 else 0,
-                "total_obs_weight": float(g["obs_weight"].sum()),
-                "active_minutes_sum": float(active.sum()),
-                "weighted_det_rate": float(np.average(y_det, weights=w_det)) if w_det.sum() > 0 else 0.0,
-                "weighted_model_score": float(np.average(y_sc, weights=w_sc)) if w_sc.sum() > 0 else 0.0,
-                "logit_model_score": float(np.average(logits, weights=w_sc)) if w_sc.sum() > 0 else 0.0,
-                "max_model_score": float(np.nanmax(y_sc)) if len(y_sc) > 0 else 0.0,
-                "min_model_score": float(np.nanmin(y_sc)) if len(y_sc) > 0 else 0.0,
-                "std_model_score": float(np.nanstd(y_sc)) if len(y_sc) > 1 else 0.0,
-                "median_model_score": float(np.median(y_sc)) if len(y_sc) > 0 else 0.0,
-                "q75_model_score": float(np.quantile(y_sc, 0.75)) if len(y_sc) > 0 else 0.0,
-                "q90_model_score": float(np.quantile(y_sc, 0.90)) if len(y_sc) > 0 else 0.0,
-                "pos50_rate": float((y_sc >= 0.5).mean()) if len(y_sc) > 0 else 0.0,
-                "pos70_rate": float((y_sc >= 0.70).mean()) if len(y_sc) > 0 else 0.0,
-                "pos85_rate": float((y_sc >= 0.85).mean()) if len(y_sc) > 0 else 0.0,
-                "sum_event_count": float(ev.sum()),
-                "max_event_count": float(ev.max()) if len(ev) > 0 else 0.0,
-                "raw_det_any": int(np.nansum(y_det) > 0) if len(y_det) > 0 else 0,
-                "night_mean_score": float(g.loc[night, "model_score"].mean()) if night.any() else 0.0,
-                "day_mean_score": float(g.loc[day, "model_score"].mean()) if day.any() else 0.0,
-                "mean_env_quality": float(g["env_quality"].mean()),
-                "mean_effort": float(g["effort_frac"].mean()),
-                "mean_mod_suit": float(g["mod_suit"].mean()),
-                "mean_noise": float(g["noise_index"].mean()),
-                "mean_obstruction": float(g["obstruction_index"].mean()),
-                "mean_rain": float(g["rain_index"].mean()),
-                "audio_n": int(len(audio)),
-                "audio_score": float(np.average(a_sc, weights=a_w)) if a_w.sum() > 0 else 0.0,
-                "audio_max_score": float(np.nanmax(a_sc)) if len(a_sc) > 0 else 0.0,
-                "audio_det_rate": float(np.average(a_d, weights=a_dw)) if a_dw.sum() > 0 else 0.0,
-                "camera_n": int(len(camera)),
-                "camera_score": float(np.average(c_sc, weights=c_w)) if c_w.sum() > 0 else 0.0,
-                "camera_max_score": float(np.nanmax(c_sc)) if len(c_sc) > 0 else 0.0,
-                "camera_det_rate": float(np.average(c_d, weights=c_dw)) if c_dw.sum() > 0 else 0.0,
-            }
-        )
+    # Aggregate columns in batches instead of constructing a DataFrame for every
+    # site/species/wave. Invalid scores must not contribute to any denominator.
+    keys = [d[c] for c in ("site_id", "species_id", "wave")]
+    groups = d.groupby(keys)
+    score = d["model_score"].where(d["score_valid"])
+    detection = d["reported_detection"].where(d["det_valid"])
+    events = d["event_count"].where(d["valid_survey"] == 1)
+    scores = score.groupby(keys)
 
-    agg = d.groupby(["site_id", "species_id", "wave"], as_index=False).apply(agg_group, include_groups=False)
+    def weighted(values):
+        weights = d["obs_weight"].where(values.notna())
+        total = weights.groupby(keys).sum()
+        return (values * weights).groupby(keys).sum().div(total.where(total > 0)).fillna(0)
+
+    agg = groups.agg(
+        n_surveys=("valid_survey", "size"), n_valid_surveys=("valid_survey", "sum"),
+        n_score_rows=("score_valid", "sum"), n_det_rows=("det_valid", "sum"),
+    )
+    agg["n_positive_dets"] = detection.groupby(keys).sum().astype(int)
+    agg["total_obs_weight"] = groups["obs_weight"].sum()
+    agg["active_minutes_sum"] = groups["active_minutes"].sum()
+    agg["weighted_det_rate"] = weighted(detection)
+    agg["weighted_model_score"] = weighted(score)
+    clipped = score.clip(1e-4, 1 - 1e-4)
+    agg["logit_model_score"] = weighted(np.log(clipped / (1 - clipped)))
+    agg["max_model_score"] = scores.max()
+    agg["min_model_score"] = scores.min()
+    agg["std_model_score"] = scores.std(ddof=0)
+    agg["median_model_score"] = scores.median()
+    agg["q75_model_score"] = scores.quantile(.75)
+    agg["q90_model_score"] = scores.quantile(.90)
+    for cutoff in (50, 70, 85):
+        agg[f"pos{cutoff}_rate"] = (score >= cutoff / 100).groupby(keys).sum() / agg["n_score_rows"]
+    agg["sum_event_count"] = events.groupby(keys).sum()
+    agg["max_event_count"] = events.groupby(keys).max()
+    agg["raw_det_any"] = (agg["n_positive_dets"] > 0).astype(float)
+    for period in ("night", "day"):
+        agg[f"{period}_mean_score"] = score.where(d["time_of_day"] == period.upper()).groupby(keys).mean()
+    for name, col in (("env_quality", "env_quality"), ("effort", "effort_frac"),
+                      ("mod_suit", "mod_suit"), ("noise", "noise_index"),
+                      ("obstruction", "obstruction_index"), ("rain", "rain_index")):
+        agg[f"mean_{name}"] = groups[col].mean()
+    for modality in ("audio", "camera"):
+        mask = d["modality"] == modality
+        agg[f"{modality}_n"] = mask.groupby(keys).sum()
+        agg[f"{modality}_score"] = weighted(score.where(mask))
+        agg[f"{modality}_max_score"] = score.where(mask).groupby(keys).max()
+        agg[f"{modality}_det_rate"] = weighted(detection.where(mask))
+    agg = agg.fillna(0).astype(float).reset_index()
     waves = sorted(habitat["wave"].unique())
     grid = (
         sites[["site_id", "region", "elevation_m", "initial_canopy", "initial_isolation", "audit_cost"]]
@@ -353,7 +379,7 @@ def _build_diagnostics_payload(
                 "camera_suitability": round(cam_s, 3),
                 "dominantModality": dom_mod,
                 "rawDetections": int(sdf["raw_det_any"].sum()) if len(sdf) else 0,
-                "rawDetectionRate": round(float(sdf["raw_det_any"].mean()), 4) if len(sdf) else 0.0,
+                "rawDetectionRate": round(float(sdf["raw_det_any"].mean()), 4) if sdf.raw_det_any.notna().any() else None,
                 "meanOccProb": round(float(sdf["occ_prob"].mean()), 4) if len(sdf) else 0.0,
                 "meanUncertainty": round(float(sdf["uncertainty"].mean()), 4) if len(sdf) else 0.0,
                 "genuineLosses": int(t_counts.get("GENUINE_LOSS", 0)),
@@ -413,7 +439,7 @@ def _build_diagnostics_payload(
             "severity": "HIGH" if (~cal_mask).mean() > 0.5 else "MEDIUM",
             "metric": f"{int((~cal_mask).sum()):,} blind rows · {high_uncert_pairs:,} high-uncertainty checks",
             "summary": "Unlabelled remote transects cannot be checked naively without leaking spatial patterns across folds.",
-            "mitigation": "5-fold GroupKFold by site_id prevents spatial leakage; audit optimizer targets highest uncertainty per unit cost.",
+            "mitigation": "Hold out entire sites in validation. Prioritize uncertainty, potential losses and misleading drops within the field budget.",
         },
         {
             "id": "data_hygiene",
@@ -439,7 +465,7 @@ def _logit(p: np.ndarray | float) -> np.ndarray:
 
 def _platt_fit(raw_probs: np.ndarray, y: np.ndarray) -> LogisticRegression:
     """Fit Platt scaling (logistic regression on the log-odds of raw scores)."""
-    return LogisticRegression(C=100.0, max_iter=1000).fit(
+    return LogisticRegression(C=10.0, max_iter=1000).fit(
         _logit(raw_probs).reshape(-1, 1), y
     )
 
@@ -514,7 +540,16 @@ def predict_calibrated(state: dict[str, Any], X: np.ndarray) -> np.ndarray:
     return _platt_apply(calibrator, raw)
 
 
+def _logistic_model() -> Pipeline:
+    return Pipeline([
+        ("scale", StandardScaler()),
+        ("clf", LogisticRegression(C=0.075, max_iter=3000, random_state=42)),
+    ])
+
+
 def _model_builders() -> dict[str, Any]:
+    from lightgbm import LGBMClassifier
+    from xgboost import XGBClassifier
     return {
         "XGBoost": lambda: XGBClassifier(
             n_estimators=400,
@@ -552,12 +587,7 @@ def _model_builders() -> dict[str, Any]:
         "RandomForest": lambda: RandomForestClassifier(
             n_estimators=500, max_depth=14, min_samples_leaf=2, random_state=42, n_jobs=-1
         ),
-        "LogisticRegression": lambda: Pipeline(
-            [
-                ("scale", StandardScaler()),
-                ("clf", LogisticRegression(C=0.1, max_iter=3000, random_state=42)),
-            ]
-        ),
+        "LogisticRegression": _logistic_model,
     }
 
 
@@ -588,14 +618,21 @@ def train_and_benchmark(
     raw_dir: Path = DEFAULT_RAW,
     save_bundle: bool = True,
     prebuilt: tuple[pd.DataFrame, list[str]] | None = None,
+    *, compact: bool = False,
 ) -> dict[str, Any]:
     """Train 7 base models + calibrated ensembles on CAL sites using 5-fold GroupKFold by site_id."""
     if prebuilt is None:
         df, _, feature_cols = build_feature_table(raw_dir)
     else:
         df, feature_cols = prebuilt
+    if compact:
+        from src.visit_evidence import prepare_visits, VisitEvidence
+        df, extra, visits = prepare_visits(df, raw_dir)
+        feature_cols = feature_cols + extra
     cal_mask = df["cal_occupied"].notna()
-    X_cal = df.loc[cal_mask, feature_cols].fillna(0.0).to_numpy(dtype=float)
+    rows = np.flatnonzero(cal_mask)
+    matrix = df[feature_cols].fillna(0.0).to_numpy(dtype=float)
+    X_cal = matrix[rows]
     y_cal = df.loc[cal_mask, "cal_occupied"].astype(int).to_numpy()
     groups_cal = df.loc[cal_mask, "site_id"].to_numpy()
 
@@ -603,7 +640,8 @@ def train_and_benchmark(
     n_splits = min(5, max(2, n_unique_sites))
     gkf = GroupKFold(n_splits=n_splits)
 
-    builders = _model_builders()
+    name_compact = "Tree and smooth visit evidence + logistic regression"
+    builders = {name_compact: _logistic_model} if compact else _model_builders()
     oof_map: dict[str, np.ndarray] = {}
     leaderboard: list[dict[str, Any]] = []
 
@@ -611,51 +649,60 @@ def train_and_benchmark(
         oof = np.zeros(len(y_cal))
         for tr, va in gkf.split(X_cal, y_cal, groups_cal):
             clf = mk()
-            clf.fit(X_cal[tr], y_cal[tr])
-            oof[va] = clf.predict_proba(X_cal[va])[:, 1]
+            features = X_cal
+            if compact:
+                evidence = VisitEvidence().fit(visits, df.cal_occupied.to_numpy(), rows[tr])
+                features = evidence.transform(visits, df, matrix)[rows]
+            clf.fit(features[tr], y_cal[tr])
+            oof[va] = clf.predict_proba(features[va])[:, 1]
         oof_map[name] = oof
         leaderboard.append(_metric_row(name, y_cal, oof, 0.5))
 
-    # Candidate 1: ENS5 (top-5 tree models) with Platt calibration on OOF scores
-    ens_names = ["XGBoost", "LightGBM", "GradientBoosting", "HistGradientBoosting", "ExtraTrees"]
-    ens_oof = np.mean([oof_map[n] for n in ens_names], axis=0)
-    ens_cal_oof = _crossfit_platt(ens_oof, y_cal, groups_cal)
-    ens_thr = _tuned_threshold(y_cal, ens_cal_oof)
-    ens_row = _metric_row("Calibrated Ensemble (ENS5)", y_cal, ens_cal_oof, ens_thr)
-    leaderboard.append(ens_row)
+    if compact:
+        # Vercel fits only the selected production estimator, with the same CV and calibration.
+        best_single_name = name_compact
+        kind = f"single:{best_single_name}"
+    else:
+        # Candidate 1: ENS5 (top-5 tree models) with Platt calibration on OOF scores
+        ens_names = ["XGBoost", "LightGBM", "GradientBoosting", "HistGradientBoosting", "ExtraTrees"]
+        ens_oof = np.mean([oof_map[n] for n in ens_names], axis=0)
+        ens_cal_oof = _crossfit_platt(ens_oof, y_cal, groups_cal)
+        ens_thr = _tuned_threshold(y_cal, ens_cal_oof)
+        ens_row = _metric_row("Calibrated Ensemble (ENS5)", y_cal, ens_cal_oof, ens_thr)
+        leaderboard.append(ens_row)
 
-    # Candidate 2: Stacked ensemble (7 base models) with a LogisticRegression meta-learner
-    base_names = list(builders.keys())
-    oof_matrix = np.column_stack([_logit(oof_map[n]) for n in base_names])
-    meta_oof = np.zeros(len(y_cal))
-    for tr, va in gkf.split(oof_matrix, y_cal, groups_cal):
-        meta = LogisticRegression(C=1.0, max_iter=1000)
-        meta.fit(oof_matrix[tr], y_cal[tr])
-        meta_oof[va] = meta.predict_proba(oof_matrix[va])[:, 1]
-    meta_final = LogisticRegression(C=1.0, max_iter=1000).fit(oof_matrix, y_cal)
-    stack_cal_oof = _crossfit_platt(meta_oof, y_cal, groups_cal)
-    stack_thr = _tuned_threshold(y_cal, stack_cal_oof)
-    stack_row = _metric_row("Calibrated Stacked Ensemble (7 Models)", y_cal, stack_cal_oof, stack_thr)
-    leaderboard.append(stack_row)
+        # Candidate 2: Stacked ensemble (7 base models) with a LogisticRegression meta-learner
+        base_names = list(builders.keys())
+        oof_matrix = np.column_stack([_logit(oof_map[n]) for n in base_names])
+        meta_oof = np.zeros(len(y_cal))
+        for tr, va in gkf.split(oof_matrix, y_cal, groups_cal):
+            meta = LogisticRegression(C=1.0, max_iter=1000)
+            meta.fit(oof_matrix[tr], y_cal[tr])
+            meta_oof[va] = meta.predict_proba(oof_matrix[va])[:, 1]
+        meta_final = LogisticRegression(C=1.0, max_iter=1000).fit(oof_matrix, y_cal)
+        stack_cal_oof = _crossfit_platt(meta_oof, y_cal, groups_cal)
+        stack_thr = _tuned_threshold(y_cal, stack_cal_oof)
+        stack_row = _metric_row("Calibrated Stacked Ensemble (7 Models)", y_cal, stack_cal_oof, stack_thr)
+        leaderboard.append(stack_row)
 
-    # Pick the deployment model by OOF AUROC (3-decimal tie-break) then Brier
-    best_single_name = max(base_names, key=lambda n: roc_auc_score(y_cal, oof_map[n]))
-    single_auroc = float(roc_auc_score(y_cal, oof_map[best_single_name]))
-    candidates = {
-        "stack7": (
-            round(float(roc_auc_score(y_cal, stack_cal_oof)), 3),
-            -float(brier_score_loss(y_cal, stack_cal_oof)),
-        ),
-        "ens5": (
-            round(float(roc_auc_score(y_cal, ens_cal_oof)), 3),
-            -float(brier_score_loss(y_cal, ens_cal_oof)),
-        ),
-        f"single:{best_single_name}": (
-            round(single_auroc, 3),
-            -float(brier_score_loss(y_cal, oof_map[best_single_name])),
-        ),
-    }
-    kind = max(candidates, key=candidates.get)
+        # Pick the deployment model by OOF AUROC (3-decimal tie-break) then Brier
+        best_single_name = max(base_names, key=lambda n: roc_auc_score(y_cal, oof_map[n]))
+        single_auroc = float(roc_auc_score(y_cal, oof_map[best_single_name]))
+        candidates = {
+            "stack7": (
+                round(float(roc_auc_score(y_cal, stack_cal_oof)), 3),
+                -float(brier_score_loss(y_cal, stack_cal_oof)),
+            ),
+            "ens5": (
+                round(float(roc_auc_score(y_cal, ens_cal_oof)), 3),
+                -float(brier_score_loss(y_cal, ens_cal_oof)),
+            ),
+            f"single:{best_single_name}": (
+                round(single_auroc, 3),
+                -float(brier_score_loss(y_cal, oof_map[best_single_name])),
+            ),
+        }
+        kind = max(candidates, key=candidates.get)
 
     if kind == "stack7":
         prod_name, prod_oof, prod_cal_oof, prod_thr = (
@@ -697,6 +744,10 @@ def train_and_benchmark(
     cm = confusion_matrix(y_cal, y_hat, labels=[0, 1]).tolist()
 
     # Fit every base model on all CAL rows for inference
+    evidence = None
+    if compact:
+        evidence = VisitEvidence().fit(visits, df.cal_occupied.to_numpy(), rows)
+        X_cal = evidence.transform(visits, df, matrix)[rows]
     fitted_models = {}
     for name, mk in builders.items():
         clf = mk()
@@ -724,6 +775,7 @@ def train_and_benchmark(
         "ensemble_kind": kind,
         "n_splits": int(n_splits),
         "models": fitted_models,
+        "visit_model": evidence,
         "meta_model": meta_model,
         "calibrator": prod_calibrator,
         "threshold": float(prod_thr),
@@ -732,7 +784,7 @@ def train_and_benchmark(
         "feature_cols": feature_cols,
         "leaderboard": leaderboard,
         "production_model": prod_name,
-        "version": "v3.0 (Platt calibration + tuned threshold)",
+        "version": "v6.0 · Combined visit evidence" if compact else "v3.0 (Platt calibration + tuned threshold)",
         **state,
     }
     if save_bundle:
@@ -742,8 +794,14 @@ def train_and_benchmark(
     return {
         **bundle,
         "productionRow": prod_row,
+        "development_scores": prod_cal_oof,
         "evaluationBundle": eval_bundle,
     }
+
+
+@lru_cache(maxsize=1)
+def _reference_model():
+    return train_and_benchmark(DEFAULT_RAW, save_bundle=False, compact=True)
 
 
 def solve_dataset_folder(
@@ -751,6 +809,7 @@ def solve_dataset_folder(
     output_dir: Path,
     dataset_name: str,
     budget_limit: int = 30,
+    *, compact: bool = False,
 ) -> dict[str, Any]:
     """
     Solve an uploaded dataset in total isolation inside output_dir:
@@ -765,27 +824,35 @@ def solve_dataset_folder(
     has_cal_labels = int(cal_mask.sum()) >= 40 and len(df.loc[cal_mask, "cal_occupied"].unique()) >= 2
 
     if has_cal_labels:
-        bench = train_and_benchmark(input_dir, save_bundle=False, prebuilt=(df, feature_cols))
+        bench = train_and_benchmark(input_dir, save_bundle=False, prebuilt=(df, feature_cols), compact=compact)
         leaderboard = bench["leaderboard"]
         model_feature_cols = bench["feature_cols"]
         eval_bundle = bench.get("evaluationBundle")
         inference_state = bench
         training_source = f"Trained directly on uploaded CAL labels ({int(cal_mask.sum())} rows)"
     else:
-        if not MODEL_BUNDLE_PATH.exists():
-            train_and_benchmark(DEFAULT_RAW, save_bundle=True)
-        bundle = joblib.load(MODEL_BUNDLE_PATH)
+        if compact:
+            bundle = _reference_model()
+        else:
+            if not MODEL_BUNDLE_PATH.exists():
+                train_and_benchmark(DEFAULT_RAW, save_bundle=True)
+            bundle = joblib.load(MODEL_BUNDLE_PATH)
         model_feature_cols = bundle["feature_cols"]
         leaderboard = bundle["leaderboard"]
         eval_bundle = None
         inference_state = bundle
-        training_source = "Transferred pre-trained Calibrated Occupancy Ensemble (Platt + tuned threshold)"
+        training_source = f"Transferred pre-trained {bundle.get('production_model', 'Occupancy Ensemble')}"
 
+    if compact:
+        from src.visit_evidence import prepare_visits
+        df, _, visits = prepare_visits(df, input_dir)
     for c in model_feature_cols:
         if c not in df.columns:
             df[c] = 0.0
     X_all = df[model_feature_cols].fillna(0.0).to_numpy(dtype=float)
     t0 = time.perf_counter()
+    if compact:
+        X_all = inference_state["visit_model"].transform(visits, df, X_all)
     probs = predict_calibrated(inference_state, X_all)
     inference_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     if eval_bundle is not None:
@@ -794,8 +861,14 @@ def solve_dataset_folder(
         eval_bundle["modelVersion"] = str(
             inference_state.get("version", "v3.0 (Platt calibration + tuned threshold)")
         )
+    # Never use fitted-on-self CAL predictions in the ecological assessment.
+    if has_cal_labels:
+        probs[cal_mask.to_numpy()] = bench["development_scores"]
     df["occ_prob"] = probs
-    df["uncertainty"] = 4.0 * df["occ_prob"] * (1.0 - df["occ_prob"]) * np.exp(-0.15 * df["total_obs_weight"])
+    # Normalized Bernoulli variance, with survey effort reported separately.
+    df["uncertainty"] = 4.0 * df["occ_prob"] * (1.0 - df["occ_prob"])
+    df["split"] = np.where(cal_mask, "CAL", "BLIND") if has_cal_labels else "UNLABELLED"
+    df.loc[df["n_det_rows"] == 0,"raw_det_any"] = np.nan
 
     occ_out = output_dir / "occupancy_predictions.csv"
     df[
@@ -809,6 +882,8 @@ def solve_dataset_folder(
             "raw_det_any",
             "total_obs_weight",
             "cal_occupied",
+            "split",
+            "n_valid_surveys",
         ]
     ].to_csv(occ_out, index=False)
 
@@ -819,6 +894,7 @@ def solve_dataset_folder(
 
     trend = pd.DataFrame(
         {
+            "split": p_first["split"],
             "prob_start": p_first["occ_prob"],
             "prob_end": p_last["occ_prob"],
             "raw_start": p_first["raw_det_any"],
@@ -836,11 +912,11 @@ def solve_dataset_folder(
     )
 
     def classify_trend(r: pd.Series) -> str:
-        if r["delta_prob"] <= -0.25:
+        if r["prob_start"] >= .65 and r["prob_end"] <= .35:
             return "GENUINE_LOSS"
-        if (r["raw_start"] == 1 and r["raw_end"] == 0) and (r["prob_end"] >= 0.45):
+        if r["raw_start"] == 1 and r["raw_end"] == 0 and r["prob_end"] >= .60:
             return "GHOST_POPULATION_MISLEADING_DROP"
-        if r["delta_prob"] >= 0.25:
+        if r["prob_start"] <= .35 and r["prob_end"] >= .65:
             return "GENUINE_GAIN"
         return "STABLE_OR_UNCERTAIN"
 
@@ -869,24 +945,10 @@ def solve_dataset_folder(
 
     s_plan = sites_raw.merge(site_score, on="site_id", how="left")
     s_plan["priority_score"] = s_plan["priority_score"].fillna(0.0)
-    s_plan["audit_cost"] = pd.to_numeric(s_plan["audit_cost"], errors="coerce").fillna(1).astype(int)
-    s_plan["value_per_cost"] = s_plan["priority_score"] / s_plan["audit_cost"].replace(0, 1)
-
-    selected: list[str] = []
-    used_cost = 0
-    for _, g in s_plan.groupby("region"):
-        picks = g.sort_values(["audit_cost", "value_per_cost"], ascending=[True, False]).head(2)
-        for _, row in picks.iterrows():
-            if used_cost + int(row["audit_cost"]) <= budget_limit:
-                selected.append(row["site_id"])
-                used_cost += int(row["audit_cost"])
-
-    rem = s_plan[~s_plan["site_id"].isin(selected)].sort_values("value_per_cost", ascending=False)
-    for _, row in rem.iterrows():
-        c = int(row["audit_cost"])
-        if used_cost + c <= budget_limit:
-            selected.append(row["site_id"])
-            used_cost += c
+    s_plan["audit_cost"] = pd.to_numeric(s_plan["audit_cost"], errors="raise")
+    s_plan["value_per_cost"] = s_plan["priority_score"] / s_plan["audit_cost"]
+    selected, used_cost = optimize_plan(s_plan, budget_limit)
+    s_plan["audit_cost"] = s_plan["audit_cost"].astype(int)
 
     s_plan["selected_for_audit"] = s_plan["site_id"].isin(selected)
     s_plan = s_plan.sort_values(["selected_for_audit", "priority_score"], ascending=[False, False]).reset_index(drop=True)
@@ -895,9 +957,12 @@ def solve_dataset_folder(
 
     loss_map: dict[str, list[str]] = {}
     gain_map: dict[str, list[str]] = {}
+    ghost_map: dict[str, list[str]] = {}
     for _, r in trend.iterrows():
         if r["trend_label"] == "GENUINE_LOSS":
             loss_map.setdefault(r["site_id"], []).append(r["species_id"])
+        elif r["trend_label"] == "GHOST_POPULATION_MISLEADING_DROP":
+            ghost_map.setdefault(r["site_id"], []).append(r["species_id"])
         elif r["trend_label"] == "GENUINE_GAIN":
             gain_map.setdefault(r["site_id"], []).append(r["species_id"])
 
@@ -905,13 +970,17 @@ def solve_dataset_folder(
     for idx, row in s_plan.iterrows():
         sid = row["site_id"]
         if sid in loss_map:
-            reason = f"{len(loss_map[sid])} genuine local losses ({', '.join(sorted(loss_map[sid]))})"
+            count = len(loss_map[sid])
+            noun = "loss" if count==1 else "losses"
+            reason = f"{count} potential local {noun} ({', '.join(sorted(loss_map[sid]))})"
+        elif sid in ghost_map:
+            reason = f"Possible missed detections ({', '.join(ghost_map[sid])})"
         elif sid in gain_map:
-            reason = f"Genuine recovery ({', '.join(sorted(gain_map[sid]))}) + uncertainty"
+            reason = f"Potential recovery ({', '.join(sorted(gain_map[sid]))}) + uncertainty"
         elif row["selected_for_audit"]:
-            reason = "High value/cost priority & regional coverage" if idx < 5 else "Budget-optimal uncertainty reduction"
+            reason = "High value/cost priority & regional coverage" if idx < 5 else "Uncertainty and regional coverage"
         else:
-            reason = "Deferred (cost/value ratio below cutoff)"
+            reason = "Deferred under budget and coverage constraints"
         audit_sites.append(
             {
                 "rank": idx + 1,
@@ -921,10 +990,13 @@ def solve_dataset_folder(
                 "initial_canopy": round(float(row["initial_canopy"]), 3),
                 "initial_isolation": round(float(row["initial_isolation"]), 3),
                 "audit_cost": int(row["audit_cost"]),
+                "exactPriority": float(row["priority_score"]),
                 "priority_score": round(float(row["priority_score"]), 2),
                 "value_per_cost": round(float(row["value_per_cost"]), 2),
                 "selected_for_audit": bool(row["selected_for_audit"]),
                 "reason": reason,
+                "ghosts": len(ghost_map.get(sid,[])),
+                "losses": len(loss_map.get(sid,[])),
             }
         )
 
@@ -941,7 +1013,7 @@ def solve_dataset_folder(
                 "meanRain": round(float(sw["rain_index"].mean()), 3) if len(sw) else 0.0,
                 "meanNoise": round(float(sw["noise_index"].mean()), 3) if len(sw) else 0.0,
                 "meanObstruction": round(float(sw["obstruction_index"].mean()), 3) if len(sw) else 0.0,
-                "rawDetRate": round(float(dw["raw_det_any"].mean()), 4) if len(dw) else 0.0,
+                "rawDetRate": round(float(dw["raw_det_any"].mean()), 4) if dw.raw_det_any.notna().any() else None,
                 "meanOccProb": round(float(dw["occ_prob"].mean()), 4) if len(dw) else 0.0,
                 "meanUncertainty": round(float(dw["uncertainty"].mean()), 4) if len(dw) else 0.0,
                 "meanObsWeight": round(float(dw["total_obs_weight"].mean()), 4) if len(dw) else 0.0,
@@ -965,8 +1037,8 @@ def solve_dataset_folder(
                 "prob_start": round(float(r["prob_start"]), 4),
                 "prob_end": round(float(r["prob_end"]), 4),
                 "delta_prob": round(float(r["delta_prob"]), 4),
-                "raw_start": int(r["raw_start"]),
-                "raw_end": int(r["raw_end"]),
+                "raw_start": int(r["raw_start"]) if pd.notna(r["raw_start"]) else None,
+                "raw_end": int(r["raw_end"]) if pd.notna(r["raw_end"]) else None,
                 "obs_w_start": round(float(r["obs_w_start"]), 3),
                 "obs_w_end": round(float(r["obs_w_end"]), 3),
                 "uncertainty_end": round(float(r["uncertainty_end"]), 3),
@@ -998,7 +1070,23 @@ def solve_dataset_folder(
         has_cal_labels=has_cal_labels,
     )
 
+    # Wire format keeps W0..W3 probabilities, normalized uncertainty,
+    # detection status and effective effort together for each pair.
+    series = {}
+    for row in df.itertuples():
+        series.setdefault((row.site_id,row.species_id), []).append([
+            round(row.occ_prob,6), round(row.uncertainty,5),
+            int(row.raw_det_any) if pd.notna(row.raw_det_any) else None,
+            round(row.total_obs_weight,4),
+        ])
+    names = {"GENUINE_LOSS":"loss","GENUINE_GAIN":"gain",
+             "GHOST_POPULATION_MISLEADING_DROP":"ghost","STABLE_OR_UNCERTAIN":"other"}
+    pairs = [dict(site=row.site_id, species=row.species_id, region=row.region, split=row.split,
+                  trend=names[row.trend_label], values=series[row.site_id,row.species_id])
+             for row in trend.itertuples()]
     payload = {
+        "pairs": pairs,
+        "cleaning": surveys.attrs.get("cleaned",{}),
         "datasetName": dataset_name,
         "folderPath": rel_folder,
         "trainingSource": training_source,
@@ -1031,8 +1119,11 @@ def solve_dataset_folder(
                 "STABLE_OR_UNCERTAIN": int(trend_counts.get("STABLE_OR_UNCERTAIN", 0)),
                 "GENUINE_GAIN": int(trend_counts.get("GENUINE_GAIN", 0)),
                 "GENUINE_LOSS": int(trend_counts.get("GENUINE_LOSS", 0)),
+                "GHOST_POPULATION_MISLEADING_DROP": int(trend_counts.get("GHOST_POPULATION_MISLEADING_DROP", 0)),
             },
             "audit": {
+                "objective": round(float(sel_df.priority_score.sum()),4),
+                "method": "Exact dynamic programming",
                 "budgetLimit": budget_limit,
                 "budgetUsed": int(used_cost),
                 "sitesSelected": int(len(sel_df)),
@@ -1049,7 +1140,7 @@ def solve_dataset_folder(
         "waveDiagnostics": wave_diagnostics,
         "auditSites": audit_sites,
     }
-    (output_dir / "summary.json").write_text(json.dumps(payload, indent=2))
+    (output_dir / "summary.json").write_text(json.dumps(payload, indent=2, allow_nan=False))
     return payload
 
 

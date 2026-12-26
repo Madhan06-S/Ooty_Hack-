@@ -1,5 +1,8 @@
+import {scenario} from '../lib/fieldPlan';
+import snapshot from '../sample.json';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
+  adaptBackendResponse,
   analyzeAudioFile,
   analyzeImageFile,
   analyzeUploadedFiles,
@@ -11,7 +14,6 @@ import type {
   PlatformRoute,
   PlatformSettings,
   UmapPoint,
-  UnknownCandidateMember,
   UnknownClusterGroup,
   UploadedAudioItem,
   UploadedImageItem,
@@ -25,7 +27,7 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   unknownNoveltyThreshold: 0.52,
   ambiguousMargin: 0.15,
   noiseSnrMinDb: 3.0,
-  maskCoordinates: false,
+  localOnly: false,
 };
 
 interface DatasetContextValue {
@@ -33,6 +35,8 @@ interface DatasetContextValue {
   setRoute: (r: PlatformRoute) => void;
   status: 'AWAITING_UPLOAD' | 'LIVE_DATASET_LOADED';
   dataset: AnalyzedPlatformDataset | null;
+  changeBudget: (units:number)=>void;
+  originalBudget: number;
   audioItems: UploadedAudioItem[];
   imageItems: UploadedImageItem[];
   busy: boolean;
@@ -49,9 +53,16 @@ interface DatasetContextValue {
 
 const DatasetContext = createContext<DatasetContextValue | null>(null);
 
+function sampleSurvey(){
+  return adaptBackendResponse({...snapshot,slug:'sample-nilgiris'},snapshot.datasetName,
+    new Map([['sites.csv','site_id,region']]),{});
+}
+
 export function DatasetProvider({ children }: { children: ReactNode }) {
   const [route, setRoute] = useState<PlatformRoute>('overview');
-  const [dataset, setDataset] = useState<AnalyzedPlatformDataset | null>(null);
+  const [source, setDataset] = useState<AnalyzedPlatformDataset | null>(() => location.search.includes('upload=1') ? null : sampleSurvey());
+  const [budget,changeBudget]=useState<number>();
+  const dataset=useMemo(()=>source&&budget!==undefined?scenario(source,budget):source,[source,budget]);
   const [audioItems, setAudioItems] = useState<UploadedAudioItem[]>([]);
   const [imageItems, setImageItems] = useState<UploadedImageItem[]>([]);
   const [busy, setBusy] = useState(false);
@@ -127,8 +138,10 @@ export function DatasetProvider({ children }: { children: ReactNode }) {
         );
       }
 
+      if (dataset?.slug==='sample-nilgiris' && !tabularFiles.length) setDataset(null);
       if (tabularFiles.length > 0) {
-        const analyzed = await analyzeUploadedFiles(tabularFiles, datasetName, budgetLimit);
+        const analyzed = await analyzeUploadedFiles(tabularFiles, datasetName, budgetLimit, settings.localOnly);
+        changeBudget(undefined);
         setDataset(analyzed);
       }
 
@@ -145,6 +158,8 @@ export function DatasetProvider({ children }: { children: ReactNode }) {
         );
         setImageItems((prev) => [...prev, ...parsedImgs]);
       }
+      history.replaceState(null, '', '/app' + (tabularFiles.length ? '#overview' : '#media'));
+      window.dispatchEvent(new Event('hashchange'));
     } catch (err) {
       if (err instanceof PlatformValidationError) {
         setValidationError(err);
@@ -160,101 +175,15 @@ export function DatasetProvider({ children }: { children: ReactNode }) {
     audioItems.forEach((a) => URL.revokeObjectURL(a.url));
     imageItems.forEach((img) => URL.revokeObjectURL(img.previewUrl));
     setDataset(null);
+    location.hash = 'upload';
     setAudioItems([]);
     setImageItems([]);
     setValidationError(null);
   };
 
-  // Merge UMAP points & Unknown clusters from uploaded dataset + live uploaded audio/images
-  const combinedUmapPoints = useMemo<UmapPoint[]>(() => {
-    const pts: UmapPoint[] = [...(dataset?.umapPoints ?? [])];
-    audioItems.forEach((a, i) => {
-      pts.push({
-        id: a.id,
-        x: a.umap.x,
-        y: a.umap.y,
-        clusterId: a.status === 'UNKNOWN_CANDIDATE' ? 10 : a.status === 'ENVIRONMENTAL_NOISE' ? -1 : 11,
-        kind: 'audio',
-        nearestKnown: a.predictedSpecies,
-        similarityScore: Number((1 - a.noveltyScore).toFixed(3)),
-        noveltyScore: a.noveltyScore,
-        status: a.status,
-      });
-      void i;
-    });
-    imageItems.forEach((im) => {
-      pts.push({
-        id: im.id,
-        x: im.umap.x,
-        y: im.umap.y,
-        clusterId: im.status === 'UNKNOWN_CANDIDATE' ? 20 : im.status === 'ENVIRONMENTAL_NOISE' ? -1 : 21,
-        kind: 'image',
-        nearestKnown: im.predictedSpecies,
-        similarityScore: Number((1 - im.noveltyScore).toFixed(3)),
-        noveltyScore: im.noveltyScore,
-        status: im.status,
-      });
-    });
-    return pts;
-  }, [dataset, audioItems, imageItems]);
-
-  const combinedClusters = useMemo<UnknownClusterGroup[]>(() => {
-    const base = [...(dataset?.unknownClusters ?? [])];
-
-    const mediaUnknownMembers: UnknownCandidateMember[] = [];
-    audioItems
-      .filter((a) => a.status === 'UNKNOWN_CANDIDATE' || a.status === 'AMBIGUOUS')
-      .forEach((a) => {
-        mediaUnknownMembers.push({
-          id: a.id,
-          kind: 'audio',
-          label: a.filename,
-          nearestKnown: a.predictedSpecies,
-          similarityScore: Number((1 - a.noveltyScore).toFixed(3)),
-          noveltyScore: a.noveltyScore,
-          biologicalConfidence: a.confidence,
-          clusterStability: 0.78,
-          status: a.status,
-          audioId: a.id,
-          contextNote: `${a.durationSec}s · SNR ${a.snrDb} dB · Peak ${a.peakFreqHz} Hz`,
-        });
-      });
-    imageItems
-      .filter((im) => im.status === 'UNKNOWN_CANDIDATE' || im.status === 'AMBIGUOUS')
-      .forEach((im) => {
-        mediaUnknownMembers.push({
-          id: im.id,
-          kind: 'image',
-          label: im.filename,
-          nearestKnown: im.predictedSpecies,
-          similarityScore: Number((1 - im.noveltyScore).toFixed(3)),
-          noveltyScore: im.noveltyScore,
-          biologicalConfidence: im.confidence,
-          clusterStability: 0.75,
-          status: im.status,
-          imageId: im.id,
-          contextNote: `${im.width}×${im.height} · Blur ${im.blurScore} · Bright ${im.brightness}`,
-        });
-      });
-
-    if (mediaUnknownMembers.length > 0) {
-      base.unshift({
-        clusterId: 10,
-        name: 'Cluster M · Uploaded Media Unknowns',
-        count: mediaUnknownMembers.length,
-        stability: 0.77,
-        meanNovelty: Number(
-          (
-            mediaUnknownMembers.reduce((s, m) => s + m.noveltyScore, 0) /
-            mediaUnknownMembers.length
-          ).toFixed(3)
-        ),
-        nearestKnown: mediaUnknownMembers[0].nearestKnown,
-        members: mediaUnknownMembers,
-      });
-    }
-    return base;
-  }, [dataset, audioItems, imageItems]);
+  // Only display clusters supplied by a real analysis.
+  const combinedUmapPoints = useMemo(()=>dataset?.umapPoints??[],[dataset]);
+  const combinedClusters = useMemo(()=>dataset?.unknownClusters??[],[dataset]);
 
   const status: 'AWAITING_UPLOAD' | 'LIVE_DATASET_LOADED' =
     dataset !== null || audioItems.length > 0 || imageItems.length > 0
@@ -267,7 +196,7 @@ export function DatasetProvider({ children }: { children: ReactNode }) {
         route,
         setRoute,
         status,
-        dataset,
+        dataset,changeBudget,originalBudget:source?.summary.budgetLimit??30,
         audioItems,
         imageItems,
         busy,

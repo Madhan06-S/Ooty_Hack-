@@ -18,16 +18,16 @@ export function ModelsAndMetricsSection() {
 
   return (
     <section
-      id="models"
+      id="model-results"
       aria-label="Models and Species Breakdown"
       className="scroll-mt-20 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12"
     >
-      {/* Left 7 Cols: Species Occupancy Breakdown Table */}
-      <article className="flex flex-col gap-4 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)] lg:col-span-7">
+      {/* Left 7 Cols: Species occupancy Table */}
+      {species.length>0&&<article className="flex flex-col gap-4 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)] lg:col-span-7">
         <header className="flex items-center justify-between gap-4">
           <div>
             <h2 className="text-[18px] font-semibold text-[#111827]">
-              Species Occupancy Breakdown
+              Species occupancy
             </h2>
             <p className="text-[13px] text-[#4B5563]">
               {species.length} monitored indicator species · Bias-adjusted occupancy vs. raw detections
@@ -64,36 +64,37 @@ export function ModelsAndMetricsSection() {
                   <tr key={sp.species_id} className="transition-colors duration-150 hover:bg-[#F8F9F7]">
                     <td className="px-4 py-3">
                       <div className="font-mono text-[13px] font-semibold text-[#111827]">
-                        {sp.species_id}
+                        {dataset.pairs?<a className="site-link" href={'#evidence?site='+encodeURIComponent(sp.species_id)}>{sp.species_id} ↗</a>:sp.species_id}
                       </div>
                       <div className="text-[12px] text-[#4B5563]">
                         {sp.guild} · {sp.dominantModality}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right text-[14px] text-[#4B5563] tabular-nums">
-                      {(sp.rawDetectionRate * 100).toFixed(1)}%
+                      {Number.isFinite(sp.rawDetectionRate)?(sp.rawDetectionRate * 100).toFixed(1)+'%':'—'}
                     </td>
                     <td className="px-4 py-3 text-right text-[14px] font-semibold text-[#15803D] tabular-nums">
-                      {(sp.meanOccProb * 100).toFixed(1)}%
+                      {Number.isFinite(sp.meanOccProb)?(sp.meanOccProb * 100).toFixed(1)+'%':'—'}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1.5">
                         {isLoss && (
                           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDEA] px-2.5 py-0.5 text-[12px] font-medium whitespace-nowrap text-[#690005]">
                             <span className="h-1.5 w-1.5 rounded-full bg-[#B91C1C]" aria-hidden />
-                            Genuine Loss ({sp.genuineLosses})
+                            Likely loss ({sp.genuineLosses})
                           </span>
                         )}
                         {isGain && (
                           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4E5] px-2.5 py-0.5 text-[12px] font-medium whitespace-nowrap text-[#003916]">
                             <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" aria-hidden />
-                            Verified Gain ({sp.genuineGains})
+                            Likely gain ({sp.genuineGains})
                           </span>
                         )}
-                        {!isLoss && !isGain && (
+                        {sp.ghostDrops>0&&<span className="badge ghost">Ghost ({sp.ghostDrops})</span>}
+                        {!isLoss && !isGain && !sp.ghostDrops && (
                           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDE5] px-2.5 py-0.5 text-[12px] font-medium whitespace-nowrap text-[#532200]">
                             <span className="h-1.5 w-1.5 rounded-full bg-[#B45309]" aria-hidden />
-                            {sp.ghostDrops > 0 ? `Effort Bias (${sp.ghostDrops})` : 'Stable'}
+                            {dataset.pairs?'Stable or uncertain':'—'}
                           </span>
                         )}
                       </div>
@@ -104,55 +105,30 @@ export function ModelsAndMetricsSection() {
             </tbody>
           </table>
         </div>
-      </article>
+      </article>}
 
-      {/* Right 5 Cols: Model Performance + Confusion Matrix + ROC Curve */}
-      <article className="flex flex-col justify-between gap-6 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)] lg:col-span-5">
+      {/* Right 5 Cols: Model performance + Confusion Matrix + ROC Curve */}
+      <article className="flex flex-col gap-6 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)] lg:col-span-5">
         <header className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-[18px] font-semibold text-[#111827]">Model Performance</h2>
+            <h2 className="text-[18px] font-semibold text-[#111827]">Model performance</h2>
             <p className="text-[13px] text-[#4B5563]">
               {eb
-                ? `${eb.modelVersion} · Site-grouped OOF validation`
+                ? `${eb.modelVersion} `
                 : 'No ground-truth validation labels uploaded'}
             </p>
           </div>
           <span className="shrink-0 whitespace-nowrap rounded-md bg-[#F3F4F6] px-2.5 py-0.5 font-mono text-[12px] font-medium text-[#111827]">
-            {eb ? '5-Fold CV' : 'Blind'}
+            {eb ? 'Validation' : 'Blind'}
           </span>
         </header>
 
         {eb ? (
           <>
-            {/* 4 Key Metrics Strip */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-3">
-                <div className="text-[12px] font-medium text-[#4B5563]">Macro-F1</div>
-                <div className="mt-0.5 text-[18px] font-semibold text-[#111827] tabular-nums">
-                  {eb.macro_f1.toFixed(2)}
-                </div>
-              </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-3">
-                <div className="text-[12px] font-medium text-[#4B5563]">Precision</div>
-                <div className="mt-0.5 text-[18px] font-semibold text-[#111827] tabular-nums">
-                  {eb.precision.toFixed(2)}
-                </div>
-              </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-3">
-                <div className="text-[12px] font-medium text-[#4B5563]">Recall</div>
-                <div className="mt-0.5 text-[18px] font-semibold text-[#111827] tabular-nums">
-                  {eb.recall.toFixed(2)}
-                </div>
-              </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F9F7] p-3">
-                <div className="text-[12px] font-medium text-[#15803D]">AUROC</div>
-                <div className="mt-0.5 text-[18px] font-semibold text-[#15803D] tabular-nums">
-                  {eb.auroc.toFixed(2)}
-                </div>
-              </div>
-            </div>
-
-            {/* Confusion Matrix */}
+            {dataset.executionMode==='python-backend'&&<p className="text-[13px] text-[#46635c]">
+              Boosted trees and logistic models compare detector readings with survey conditions. A two-state filter adds evidence from earlier and later waves. Platt scaling calibrates probabilities. The confusion matrix and ROC curve use the main validation run.
+            </p>}
+            {eb.confusionMatrix.length>0&&(
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <h3 className="text-[13px] font-medium text-[#111827]">Confusion Matrix</h3>
@@ -205,12 +181,13 @@ export function ModelsAndMetricsSection() {
               </div>
             </div>
 
-            {/* ROC Curve with Subtle Green Area */}
+            )}
+            {eb.rocCurve.length>0&&(
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <h3 className="text-[13px] font-medium text-[#111827]">ROC Curve</h3>
                 <span className="font-mono text-[12px] font-medium text-[#15803D]">
-                  AUC = {eb.auroc.toFixed(4)}
+                  AUC = {Number.isFinite(eb.auroc)?eb.auroc.toFixed(4):'—'}
                 </span>
               </div>
               <div className="h-36 w-full rounded-lg border border-[#E5E7EB] bg-white p-2">
@@ -241,6 +218,7 @@ export function ModelsAndMetricsSection() {
                 </ResponsiveContainer>
               </div>
             </div>
+            )}
           </>
         ) : (
           <div className="rounded-lg border border-dashed border-[#D1D5DB] bg-[#F8F9F7] p-6 text-center text-[13px] text-[#4B5563]">

@@ -32,14 +32,14 @@ export function UnknownAndFusionSection() {
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="text-[18px] font-semibold text-[#111827]">
-                Unknown Discovery (UMAP)
+                Media pattern explorer
               </h2>
               <p className="text-[13px] text-[#4B5563]">
-                Unfamiliar embeddings projected into 2D latent space ({combinedUmapPoints.length} flagged)
+                Heuristic similarity view ({combinedUmapPoints.length} flagged)
               </p>
             </div>
             <span className="rounded-full bg-[#E8F4E5] px-2.5 py-0.5 text-[12px] font-medium text-[#003916]">
-              {combinedClusters.length} Stable Clusters
+              {combinedClusters.length} Pattern groups
             </span>
           </header>
 
@@ -47,8 +47,8 @@ export function UnknownAndFusionSection() {
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart margin={{ top: 10, right: 16, bottom: 10, left: 0 }}>
                 <CartesianGrid stroke="#F3F4F6" />
-                <XAxis type="number" dataKey="x" name="UMAP-1" stroke="#4B5563" tick={{ fontSize: 11 }} />
-                <YAxis type="number" dataKey="y" name="UMAP-2" stroke="#4B5563" tick={{ fontSize: 11 }} />
+                <XAxis type="number" dataKey="x" name="Feature 1" stroke="#4B5563" tick={{ fontSize: 11 }} />
+                <YAxis type="number" dataKey="y" name="Feature 2" stroke="#4B5563" tick={{ fontSize: 11 }} />
                 <Tooltip
                   cursor={{ strokeDasharray: '3 3' }}
                   contentStyle={{
@@ -82,7 +82,7 @@ export function UnknownAndFusionSection() {
           <header>
             <h2 className="text-[18px] font-semibold text-[#111827]">Cluster Summary</h2>
             <p className="text-[13px] text-[#4B5563]">
-              HDBSCAN stability &amp; novelty score across unknown groupings
+              Review uncertain media grouped by similarity.
             </p>
           </header>
 
@@ -116,9 +116,9 @@ export function UnknownAndFusionSection() {
                   </div>
                   <div className="shrink-0 text-right">
                     <div className="text-[18px] font-semibold text-[#15803D] tabular-nums">
-                      {(c.stability * 100).toFixed(0)}%
+                      {c.count}
                     </div>
-                    <div className="text-[11px] font-medium text-[#4B5563]">Stability</div>
+                    <div className="text-[11px] font-medium text-[#4B5563]">Items</div>
                   </div>
                 </button>
               );
@@ -139,7 +139,7 @@ export function UnknownAndFusionSection() {
               {activeCluster.name} — Filtered Observations ({activeCluster.members.length})
             </h3>
             <span className="rounded-full bg-[#FFEDE5] px-2.5 py-0.5 text-[12px] font-medium text-[#532200]">
-              Stability {(activeCluster.stability * 100).toFixed(0)}% · Mean Novelty {activeCluster.meanNovelty}
+              Mean novelty {activeCluster.meanNovelty}
             </span>
           </div>
 

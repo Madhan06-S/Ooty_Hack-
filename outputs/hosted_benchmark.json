@@ -1,0 +1,221 @@
+{
+  "production_model": "Tree and smooth visit evidence + logistic regression (Calibrated + Tuned Threshold)",
+  "leaderboard": [
+    {
+      "model": "Tree and smooth visit evidence + logistic regression",
+      "auroc": 0.9744,
+      "accuracy": 0.9187,
+      "macro_f1": 0.9187,
+      "brier": 0.06,
+      "threshold": 0.5
+    },
+    {
+      "model": "Tree and smooth visit evidence + logistic regression (Calibrated + Tuned Threshold)",
+      "auroc": 0.9742,
+      "accuracy": 0.9225,
+      "macro_f1": 0.9225,
+      "brier": 0.0601,
+      "threshold": 0.45
+    }
+  ],
+  "evaluation": {
+    "precision": 0.9171,
+    "recall": 0.9279,
+    "macro_f1": 0.9225,
+    "accuracy": 0.9225,
+    "auroc": 0.9742,
+    "brier": 0.0601,
+    "ece": 0.0112,
+    "threshold": 0.45,
+    "model": "Tree and smooth visit evidence + logistic regression (Calibrated + Tuned Threshold)",
+    "calibrationMethod": "Platt scaling (cross-fitted on OOF scores)",
+    "rocCurve": [
+      {
+        "fpr": 0.0,
+        "tpr": 0.0
+      },
+      {
+        "fpr": 0.0008,
+        "tpr": 0.6781
+      },
+      {
+        "fpr": 0.0058,
+        "tpr": 0.736
+      },
+      {
+        "fpr": 0.0099,
+        "tpr": 0.7603
+      },
+      {
+        "fpr": 0.0166,
+        "tpr": 0.7921
+      },
+      {
+        "fpr": 0.0207,
+        "tpr": 0.808
+      },
+      {
+        "fpr": 0.0282,
+        "tpr": 0.8265
+      },
+      {
+        "fpr": 0.034,
+        "tpr": 0.85
+      },
+      {
+        "fpr": 0.0398,
+        "tpr": 0.86
+      },
+      {
+        "fpr": 0.0447,
+        "tpr": 0.8718
+      },
+      {
+        "fpr": 0.0547,
+        "tpr": 0.8894
+      },
+      {
+        "fpr": 0.0646,
+        "tpr": 0.8994
+      },
+      {
+        "fpr": 0.0721,
+        "tpr": 0.907
+      },
+      {
+        "fpr": 0.0795,
+        "tpr": 0.9237
+      },
+      {
+        "fpr": 0.0936,
+        "tpr": 0.9321
+      },
+      {
+        "fpr": 0.1185,
+        "tpr": 0.9388
+      },
+      {
+        "fpr": 0.1334,
+        "tpr": 0.9455
+      },
+      {
+        "fpr": 0.1442,
+        "tpr": 0.9514
+      },
+      {
+        "fpr": 0.174,
+        "tpr": 0.9581
+      },
+      {
+        "fpr": 0.1955,
+        "tpr": 0.964
+      },
+      {
+        "fpr": 0.2171,
+        "tpr": 0.9707
+      },
+      {
+        "fpr": 0.2767,
+        "tpr": 0.9757
+      },
+      {
+        "fpr": 0.3248,
+        "tpr": 0.9807
+      },
+      {
+        "fpr": 0.3985,
+        "tpr": 0.9866
+      },
+      {
+        "fpr": 0.4747,
+        "tpr": 0.9908
+      },
+      {
+        "fpr": 0.7084,
+        "tpr": 0.9966
+      },
+      {
+        "fpr": 1.0,
+        "tpr": 1.0
+      }
+    ],
+    "calibrationCurve": [
+      {
+        "bin": "0.0-0.1",
+        "predicted": 0.0252,
+        "observed": 0.0306,
+        "count": 882
+      },
+      {
+        "bin": "0.1-0.2",
+        "predicted": 0.142,
+        "observed": 0.131,
+        "count": 145
+      },
+      {
+        "bin": "0.2-0.3",
+        "predicted": 0.2478,
+        "observed": 0.2299,
+        "count": 87
+      },
+      {
+        "bin": "0.3-0.4",
+        "predicted": 0.3475,
+        "observed": 0.2642,
+        "count": 53
+      },
+      {
+        "bin": "0.4-0.5",
+        "predicted": 0.4493,
+        "observed": 0.4821,
+        "count": 56
+      },
+      {
+        "bin": "0.5-0.6",
+        "predicted": 0.5527,
+        "observed": 0.5161,
+        "count": 62
+      },
+      {
+        "bin": "0.6-0.7",
+        "predicted": 0.652,
+        "observed": 0.6667,
+        "count": 63
+      },
+      {
+        "bin": "0.7-0.8",
+        "predicted": 0.7441,
+        "observed": 0.7797,
+        "count": 59
+      },
+      {
+        "bin": "0.8-0.9",
+        "predicted": 0.8539,
+        "observed": 0.8173,
+        "count": 104
+      },
+      {
+        "bin": "0.9-1.0",
+        "predicted": 0.9871,
+        "observed": 0.991,
+        "count": 889
+      }
+    ],
+    "confusionMatrix": [
+      [
+        1107,
+        100
+      ],
+      [
+        86,
+        1107
+      ]
+    ],
+    "confusionLabels": [
+      "Absent (0)",
+      "Present (1)"
+    ],
+    "datasetName": "The Ghost Population",
+    "modelVersion": "v6.0 \u00b7 Combined visit evidence"
+  }
+}

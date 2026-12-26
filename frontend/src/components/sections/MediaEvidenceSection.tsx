@@ -164,7 +164,7 @@ export function MediaEvidenceSection() {
                 <div className="font-semibold text-[#111827]">{activeAudio.predictedSpecies}</div>
                 <div className="flex flex-wrap gap-1.5">
                   <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-medium text-[#15803D]">
-                    {(activeAudio.confidence * 100).toFixed(0)}% conf
+                    {(activeAudio.qualityScore * 100).toFixed(0)}% quality
                   </span>
                   {activeAudio.challenges.map((ch) => (
                     <span
@@ -263,7 +263,7 @@ export function MediaEvidenceSection() {
                 <div className="font-semibold text-[#111827]">{activeImage.predictedSpecies}</div>
                 <div className="flex flex-wrap gap-1.5">
                   <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-medium text-[#15803D]">
-                    {(activeImage.confidence * 100).toFixed(0)}% conf
+                    {(activeImage.qualityScore * 100).toFixed(0)}% quality
                   </span>
                   {activeImage.challenges.map((c) => (
                     <span

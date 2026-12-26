@@ -22,3 +22,5 @@ biodiversity-monitoring-landing-page.zip
 models/ghost_population_ens5.joblib
 outputs/datasets/
 data/01_raw/hf_images/
+.vercel/
+.env*

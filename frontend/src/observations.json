@@ -1,0 +1,358 @@
+{
+  "dataset": "https://doi.org/10.15468/ab3s5x",
+  "date": "2026-12-24",
+  "queries": [
+    "https://api.gbif.org/v1/occurrence/search?country=IN&stateProvince=Tamil+Nadu&scientificName=Axis+axis&limit=100&year=2015%2C2025&license=CC0_1_0&basisOfRecord=HUMAN_OBSERVATION",
+    "https://api.gbif.org/v1/occurrence/search?country=IN&stateProvince=Tamil+Nadu&scientificName=Elephas+maximus&limit=100&year=2015%2C2025&license=CC0_1_0&basisOfRecord=HUMAN_OBSERVATION",
+    "https://api.gbif.org/v1/occurrence/search?country=IN&stateProvince=Tamil+Nadu&scientificName=Ratufa+indica&limit=100&year=2015%2C2025&license=CC0_1_0&basisOfRecord=HUMAN_OBSERVATION",
+    "https://api.gbif.org/v1/occurrence/search?country=IN&stateProvince=Tamil+Nadu&scientificName=Rusa+unicolor&limit=100&year=2015%2C2025&license=CC0_1_0&basisOfRecord=HUMAN_OBSERVATION",
+    "https://api.gbif.org/v1/occurrence/search?country=IN&stateProvince=Tamil+Nadu&scientificName=Semnopithecus+johnii&limit=100&year=2015%2C2025&license=CC0_1_0&basisOfRecord=HUMAN_OBSERVATION"
+  ],
+  "records": [
+    {
+      "key": "5840310427",
+      "species": "Axis axis",
+      "year": 2025
+    },
+    {
+      "key": "5168309562",
+      "species": "Elephas maximus",
+      "year": 2025
+    },
+    {
+      "key": "5188066666",
+      "species": "Elephas maximus",
+      "year": 2025
+    },
+    {
+      "key": "5920116493",
+      "species": "Elephas maximus",
+      "year": 2025
+    },
+    {
+      "key": "5838226184",
+      "species": "Ratufa indica",
+      "year": 2025
+    },
+    {
+      "key": "5938571045",
+      "species": "Ratufa indica",
+      "year": 2025
+    },
+    {
+      "key": "5063651462",
+      "species": "Rusa unicolor",
+      "year": 2025
+    },
+    {
+      "key": "5920024202",
+      "species": "Semnopithecus johnii",
+      "year": 2025
+    },
+    {
+      "key": "4891694505",
+      "species": "Axis axis",
+      "year": 2024
+    },
+    {
+      "key": "4946714552",
+      "species": "Axis axis",
+      "year": 2024
+    },
+    {
+      "key": "5007496857",
+      "species": "Axis axis",
+      "year": 2024
+    },
+    {
+      "key": "4993948683",
+      "species": "Axis axis",
+      "year": 2024
+    },
+    {
+      "key": "4994155935",
+      "species": "Axis axis",
+      "year": 2024
+    },
+    {
+      "key": "4994248594",
+      "species": "Axis axis",
+      "year": 2024
+    },
+    {
+      "key": "5230246080",
+      "species": "Elephas maximus",
+      "year": 2024
+    },
+    {
+      "key": "4982188258",
+      "species": "Elephas maximus",
+      "year": 2024
+    },
+    {
+      "key": "5007510447",
+      "species": "Elephas maximus",
+      "year": 2024
+    },
+    {
+      "key": "4952942557",
+      "species": "Ratufa indica",
+      "year": 2024
+    },
+    {
+      "key": "4926212190",
+      "species": "Semnopithecus johnii",
+      "year": 2024
+    },
+    {
+      "key": "4507666610",
+      "species": "Axis axis",
+      "year": 2023
+    },
+    {
+      "key": "4507671693",
+      "species": "Axis axis",
+      "year": 2023
+    },
+    {
+      "key": "4507890667",
+      "species": "Axis axis",
+      "year": 2023
+    },
+    {
+      "key": "4507915605",
+      "species": "Axis axis",
+      "year": 2023
+    },
+    {
+      "key": "4162278915",
+      "species": "Elephas maximus",
+      "year": 2023
+    },
+    {
+      "key": "4171585503",
+      "species": "Elephas maximus",
+      "year": 2023
+    },
+    {
+      "key": "4507650597",
+      "species": "Elephas maximus",
+      "year": 2023
+    },
+    {
+      "key": "4029059192",
+      "species": "Ratufa indica",
+      "year": 2023
+    },
+    {
+      "key": "4091411529",
+      "species": "Ratufa indica",
+      "year": 2023
+    },
+    {
+      "key": "4091452495",
+      "species": "Ratufa indica",
+      "year": 2023
+    },
+    {
+      "key": "4507879657",
+      "species": "Ratufa indica",
+      "year": 2023
+    },
+    {
+      "key": "4029304020",
+      "species": "Rusa unicolor",
+      "year": 2023
+    },
+    {
+      "key": "4091854450",
+      "species": "Semnopithecus johnii",
+      "year": 2023
+    },
+    {
+      "key": "3759916085",
+      "species": "Axis axis",
+      "year": 2022
+    },
+    {
+      "key": "3759968072",
+      "species": "Axis axis",
+      "year": 2022
+    },
+    {
+      "key": "3873187169",
+      "species": "Axis axis",
+      "year": 2022
+    },
+    {
+      "key": "3873229083",
+      "species": "Axis axis",
+      "year": 2022
+    },
+    {
+      "key": "3873666119",
+      "species": "Axis axis",
+      "year": 2022
+    },
+    {
+      "key": "3873266026",
+      "species": "Elephas maximus",
+      "year": 2022
+    },
+    {
+      "key": "3873646060",
+      "species": "Elephas maximus",
+      "year": 2022
+    },
+    {
+      "key": "3759996090",
+      "species": "Ratufa indica",
+      "year": 2022
+    },
+    {
+      "key": "3966574813",
+      "species": "Ratufa indica",
+      "year": 2022
+    },
+    {
+      "key": "3963368910",
+      "species": "Ratufa indica",
+      "year": 2022
+    },
+    {
+      "key": "3963355164",
+      "species": "Semnopithecus johnii",
+      "year": 2022
+    },
+    {
+      "key": "3966396765",
+      "species": "Semnopithecus johnii",
+      "year": 2022
+    },
+    {
+      "key": "5868052167",
+      "species": "Semnopithecus johnii",
+      "year": 2022
+    },
+    {
+      "key": "3963649152",
+      "species": "Semnopithecus johnii",
+      "year": 2022
+    },
+    {
+      "key": "3398685244",
+      "species": "Axis axis",
+      "year": 2021
+    },
+    {
+      "key": "3398709261",
+      "species": "Axis axis",
+      "year": 2021
+    },
+    {
+      "key": "3398728210",
+      "species": "Axis axis",
+      "year": 2021
+    },
+    {
+      "key": "3398758234",
+      "species": "Axis axis",
+      "year": 2021
+    },
+    {
+      "key": "3031978985",
+      "species": "Elephas maximus",
+      "year": 2021
+    },
+    {
+      "key": "3097145477",
+      "species": "Elephas maximus",
+      "year": 2021
+    },
+    {
+      "key": "4034733478",
+      "species": "Elephas maximus",
+      "year": 2021
+    },
+    {
+      "key": "3031980977",
+      "species": "Rusa unicolor",
+      "year": 2021
+    },
+    {
+      "key": "3124588253",
+      "species": "Rusa unicolor",
+      "year": 2021
+    },
+    {
+      "key": "3416121737",
+      "species": "Semnopithecus johnii",
+      "year": 2021
+    },
+    {
+      "key": "2596101415",
+      "species": "Axis axis",
+      "year": 2020
+    },
+    {
+      "key": "2596318650",
+      "species": "Axis axis",
+      "year": 2020
+    },
+    {
+      "key": "2596240575",
+      "species": "Elephas maximus",
+      "year": 2020
+    },
+    {
+      "key": "2596130777",
+      "species": "Ratufa indica",
+      "year": 2020
+    },
+    {
+      "key": "2596402844",
+      "species": "Ratufa indica",
+      "year": 2020
+    },
+    {
+      "key": "3017978993",
+      "species": "Ratufa indica",
+      "year": 2020
+    },
+    {
+      "key": "2597707545",
+      "species": "Rusa unicolor",
+      "year": 2020
+    },
+    {
+      "key": "2597837960",
+      "species": "Semnopithecus johnii",
+      "year": 2020
+    },
+    {
+      "key": "4034633394",
+      "species": "Semnopithecus johnii",
+      "year": 2020
+    },
+    {
+      "key": "3097297373",
+      "species": "Semnopithecus johnii",
+      "year": 2019
+    },
+    {
+      "key": "4034661330",
+      "species": "Axis axis",
+      "year": 2017
+    },
+    {
+      "key": "3321121469",
+      "species": "Rusa unicolor",
+      "year": 2017
+    },
+    {
+      "key": "3032087653",
+      "species": "Rusa unicolor",
+      "year": 2017
+    }
+  ]
+}

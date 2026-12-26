@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix frontend --no-audit --no-fund",
+  "buildCommand": "npm run build --prefix frontend",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 120,
+      "excludeFiles": "{frontend/**,tests/**,models/**,biodiversity-monitoring-landing-page/**,data/02_cleaned/**,data/03_features/**,data/01_raw/audio/**,data/01_raw/images/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/app/:path*", "destination": "/index.html" },
+    { "source": "/api/:path*", "destination": "/api/index" },
+    { "source": "/health", "destination": "/api/index" },
+    { "source": "/report", "destination": "/api/index" },
+    { "source": "/priority-queue", "destination": "/api/index" }
+  ]
+}

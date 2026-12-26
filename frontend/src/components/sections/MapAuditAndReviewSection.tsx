@@ -14,7 +14,9 @@ const STATUS_CHOICES: Array<{ value: HumanReviewStatus; label: string }> = [
 export function MapAuditAndReviewSection() {
   const { dataset, expertReviews, setReviewStatus } = useDataset();
   const [regionFilter, setRegionFilter] = useState<'ALL' | 'NORTH' | 'CENTRAL' | 'SOUTH'>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const target=new URLSearchParams(location.hash.split('?')[1]).get('site')??'';
+  const [plannedOnly,setPlannedOnly]=useState(!target);
+  const [searchQuery, setSearchQuery] = useState(target);
   const [sortKey, setSortKey] = useState<SortKey>('rank');
   const [sortAsc, setSortAsc] = useState(true);
 
@@ -23,6 +25,7 @@ export function MapAuditAndReviewSection() {
   const filteredAndSorted = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = auditSites.filter((s) => {
+      if (plannedOnly && !s.selected_for_audit) return false;
       if (regionFilter !== 'ALL' && s.region !== regionFilter) return false;
       if (
         q &&
@@ -45,7 +48,7 @@ export function MapAuditAndReviewSection() {
         ? String(av).localeCompare(String(bv))
         : String(bv).localeCompare(String(av));
     });
-  }, [auditSites, regionFilter, searchQuery, sortKey, sortAsc]);
+  }, [auditSites, plannedOnly, regionFilter, searchQuery, sortKey, sortAsc]);
 
   if (!dataset || auditSites.length === 0) return null;
 
@@ -68,15 +71,15 @@ export function MapAuditAndReviewSection() {
   };
 
   return (
-    <section id="audit-plan" aria-label="Field Audit Plan" className="scroll-mt-20 flex flex-col gap-6">
+    <section id="field-results" aria-label="Field Audit Plan" className="scroll-mt-20 flex flex-col gap-6">
       {/* Top 5 + 7 Split: Budget Progress Bar + Regional Allocation */}
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+      <div className={dataset.pairs?.length?"hidden":"grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12"}>
         <article className="flex flex-col justify-between gap-4 rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04)] lg:col-span-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-[18px] font-semibold text-[#111827]">Field Audit Budget</h2>
               <p className="text-[13px] text-[#4B5563]">
-                Optimal site allocation under {budgetLimit}-unit cap
+                Site allocation under {budgetLimit}-unit cap
               </p>
             </div>
             <span className="text-[18px] font-semibold text-[#15803D] tabular-nums">
@@ -137,10 +140,10 @@ export function MapAuditAndReviewSection() {
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-[18px] font-semibold text-[#111827]">
-              Priority Forest Sites for Field Audit
+              Field visit priorities
             </h2>
             <p className="text-[13px] text-[#4B5563]">
-              Ranked by expected biodiversity information gain per audit unit
+              Select a site ID to inspect its survey evidence.
             </p>
           </div>
 
@@ -162,6 +165,7 @@ export function MapAuditAndReviewSection() {
               ))}
             </div>
 
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={plannedOnly} onChange={e=>setPlannedOnly(e.target.checked)}/>Selected only</label>
             <div className="relative w-56">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#6E7887]" />
               <input
@@ -216,13 +220,11 @@ export function MapAuditAndReviewSection() {
             <tbody className="divide-y divide-[#E5E7EB]">
               {filteredAndSorted.map((site) => {
                 const isLoss = site.reason.toLowerCase().includes('loss');
-                const saved = expertReviews[site.site_id];
+                const saved = expertReviews[dataset.slug + ':' + site.site_id];
                 const currentStatus: HumanReviewStatus =
                   saved === 'Team Dispatched' || saved === 'Pending Audit' || saved === 'Verified'
                     ? saved
-                    : site.selected_for_audit
-                      ? 'Team Dispatched'
-                      : 'Pending Audit';
+                    : 'Pending Audit';
 
                 return (
                   <tr key={site.site_id} className="transition-colors duration-150 hover:bg-[#F8F9F7]">
@@ -230,7 +232,7 @@ export function MapAuditAndReviewSection() {
                       #{String(site.rank).padStart(2, '0')}
                     </td>
                     <td className="px-4 py-3.5 font-mono text-[12px] font-medium whitespace-nowrap text-[#111827]">
-                      {site.site_id}
+                      {dataset.pairs?<a className="site-link" href={'#evidence?site='+encodeURIComponent(site.site_id)}>{site.site_id} ↗</a>:site.site_id}{!site.selected_for_audit && <small className="block">Deferred</small>}
                     </td>
                     <td className="px-4 py-3.5 text-[14px] whitespace-nowrap text-[#111827]">{site.region}</td>
                     <td className="px-4 py-3.5 text-right text-[14px] whitespace-nowrap text-[#4B5563] tabular-nums">
@@ -256,7 +258,7 @@ export function MapAuditAndReviewSection() {
                         aria-label={`Review Status for ${site.site_id}`}
                         value={currentStatus}
                         onChange={(e) =>
-                          setReviewStatus(site.site_id, e.target.value as HumanReviewStatus)
+                          setReviewStatus(dataset.slug + ':' + site.site_id, e.target.value as HumanReviewStatus)
                         }
                         className="rounded-md border border-[#E5E7EB] bg-white py-1.5 pr-7 pl-2.5 text-[12px] font-medium text-[#111827] focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] focus:outline-none"
                       >
@@ -270,6 +272,7 @@ export function MapAuditAndReviewSection() {
                   </tr>
                 );
               })}
+              {!filteredAndSorted.length && <tr><td colSpan={8} className="p-8 text-center">No matching sites. Clear your search or change filters.</td></tr>}
             </tbody>
           </table>
         </div>

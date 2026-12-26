@@ -34,7 +34,7 @@ export interface PlatformSettings {
   unknownNoveltyThreshold: number;
   ambiguousMargin: number;
   noiseSnrMinDb: number;
-  maskCoordinates: boolean;
+  localOnly: boolean;
 }
 
 export interface UploadedAudioItem {
@@ -137,7 +137,7 @@ export interface SpeciesSummaryItem {
   conservation_weight: number;
   audio_suitability: number;
   camera_suitability: number;
-  dominantModality: 'Audio' | 'Camera' | 'Multimodal';
+  dominantModality: 'Audio' | 'Camera' | 'Multimodal' | 'Unspecified';
   rawDetections: number;
   rawDetectionRate: number;
   meanOccProb: number;
@@ -242,6 +242,7 @@ export interface MapObservationItem {
 }
 
 export interface AuditSiteItem {
+  exactPriority?: number;
   rank: number;
   site_id: string;
   region: 'NORTH' | 'CENTRAL' | 'SOUTH';
@@ -261,6 +262,7 @@ export interface WaveDiagnosticItem {
   meanNoise: number;
   meanObstruction: number;
   rawDetRate: number;
+  meanObsWeight?: number;
   meanOccProb: number;
   meanUncertainty: number;
 }
@@ -288,7 +290,21 @@ export interface RecentDiscoveryItem {
   timestamp: string;
 }
 
+export interface SurveyPair {
+  site: string
+  species: string
+  region: string
+  split: string
+  trend: 'loss' | 'gain' | 'ghost' | 'other'
+  values: [number, number, number|null, number][]
+}
+
 export interface AnalyzedPlatformDataset {
+  pairs?: SurveyPair[]
+  cleaning?: Record<string,number>
+  officialInputs?: boolean
+  computation?: string
+  planMethod?: string
   slug: string;
   datasetName: string;
   uploadedAt: string;
